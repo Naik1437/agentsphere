@@ -125,11 +125,6 @@ jobs:
           (cd apps/api && npm ci --silent && npm audit --omit=dev --audit-level=high)
           (cd apps/web && npm ci --silent && npm audit --omit=dev --audit-level=high)
           pip install pip-audit && pip-audit -r services/ai/requirements.txt
-      - name: Trivy filesystem scan (vulnerabilities, secrets, misconfig)
-        uses: aquasecurity/trivy-action@0.28.0
+      - name: Trivy filesystem scan (vulnerabilities, secrets, misconfig; reported, non-blocking)
         continue-on-error: true
-        with:
-          scan-type: fs
-          scanners: vuln,secret,misconfig
-          severity: HIGH,CRITICAL
-          exit-code: "0"
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 0 /src
