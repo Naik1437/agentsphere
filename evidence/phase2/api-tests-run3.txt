@@ -1,0 +1,73 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runs retrieve -> generate, persists trace, tokens and cost 284ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runaway tool loop is stopped by the step bound 88ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > stops at the token budget 66ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > fails on deadline (timeout) 45ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > invalid state transitions are rejected 2ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > malformed model output: two in a row fails safely; one then valid recovers 130ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > unauthorized tool (not on the agent allowlist) is denied and audited, never executed 58ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > a tool that belongs to another tenant cannot be invoked even by exact name 53ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > invalid tool arguments (injection-style path) are rejected before any call 99ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > prompt injection in a retrieved document cannot trigger a sensitive tool without approval 77ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > secrets in model output are redacted before persisting 58ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > approval pause -> authorized approval -> resume; tool runs exactly once 900ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > requester cannot approve their own execution 186ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > rejection ends the execution without running the tool 197ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > tool actions are idempotent across re-execution of the same step 97ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancellation during a model call stops the run and is not overwritten 50ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancel API: authorized, tenant-scoped, race-safe, terminal is 409 388ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > worker restart: an expired lease is resumed from the persisted cursor; a live lease is not duplicated 99ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > concurrent workers: exactly one executes the run 235ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > parallel creates can never exceed the daily token limit 117ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > simulated monthly spend limit is enforced 37ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > idempotency key: concurrent duplicates create one execution 79ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > suspended tenant cannot start executions 28ms
+ ✓ test/business.test.ts > SSRF guard > blocks private, loopback, metadata and non-http targets 6ms
+ ✓ test/business.test.ts > SSRF guard > only explicitly internal sandbox hosts bypass the private check 1ms
+ ✓ test/business.test.ts > SSRF guard > tool registration rejects unsafe URLs (API level) 411ms
+ ✓ test/business.test.ts > SSRF guard > real HTTP tool call to the sandbox succeeds, is authenticated, and replays idempotently 93ms
+ ✓ test/business.test.ts > SSRF guard > tool call failure surfaces as an error, bounded by timeout/retry 907ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > validates types, patterns, ranges, required and unknown keys 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > wraps and neutralizes untrusted text 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > redacts keys and tokens 0ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > prompt versions are immutable in the DB, need a different approver, and activation requires approval 447ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > concurrent prompt creation yields unique, gapless versions 278ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > tool schema versions are append-only and immutable 192ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > attaching another tenant's tool to an agent is rejected 160ms
+ ✓ test/business.test.ts > workflow builder validation > rejects invalid workflows, accepts structured ones, enforces ownership and roles 503ms
+ ✓ test/business.test.ts > members, provider configs, usage > owner manages members; deactivation revokes sessions; self-lockout prevented 711ms
+ ✓ test/business.test.ts > members, provider configs, usage > provider config requires the tenant's own secret 246ms
+ ✓ test/business.test.ts > members, provider configs, usage > usage dashboard, subscription simulation and limits 265ms
+ ✓ test/business.test.ts > members, provider configs, usage > list endpoints paginate and filter 116ms
+ ✓ test/business.test.ts > uploads: validation and isolation > rejects bad names/types/sizes/empty/duplicates and foreign sources 554ms
+ ✓ test/business.test.ts > uploads: validation and isolation > cross-tenant access to executions, approvals and ids is 404/empty 161ms
+ ✓ test/business.test.ts > uploads: validation and isolation > API keys cannot start executions or approve (scope escalation) 154ms
+ ✓ test/business.test.ts > uploads: validation and isolation > platform admin can list anomalies and suspend; others cannot 216ms
+ ✓ test/business.test.ts > observability > exposes prometheus metrics 27ms
+ ✓ test/foundation.test.ts > health > health and readiness 238ms
+ ✓ test/foundation.test.ts > authentication > rejects wrong password and unknown tenant with the same generic error 249ms
+ ✓ test/foundation.test.ts > authentication > rejects malformed login input with 400 and no stack 8ms
+ ✓ test/foundation.test.ts > authentication > rejects missing/forged tokens 9ms
+ ✓ test/foundation.test.ts > authentication > rotates refresh tokens and revokes the family on reuse 173ms
+ ✓ test/foundation.test.ts > authentication > logout revokes the refresh token 130ms
+ ✓ test/foundation.test.ts > authentication > rate limits repeated logins 906ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > builder/owner may create agents; operator/auditor may not 299ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > only owner creates secrets; only owner/auditor read audit; only platform admin lists tenants 328ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant B cannot read, list or fetch tenant A's agent 232ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant cannot be spoofed via body/query/header 106ms
+ ✓ test/foundation.test.ts > tenant isolation > cross-tenant audit visibility is empty of other tenants' actions 112ms
+ ✓ test/foundation.test.ts > secrets and API keys > encrypts secrets at rest and never returns the value 214ms
+ ✓ test/foundation.test.ts > secrets and API keys > scoped API key: allowed scope works, other endpoints forbidden, revoked key rejected 248ms
+ ✓ test/foundation.test.ts > secrets and API keys > api key from tenant A only sees tenant A agents 118ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > records auth and secret events 5ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > audit log is append-only at the database level 8ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > CHECK constraint rejects negative token usage 5ms
+
+ Test Files  3 passed (3)
+      Tests  63 passed (63)
+   Start at  08:07:34
+   Duration  17.09s (tests 74%, import 20%, transform 6%)
+

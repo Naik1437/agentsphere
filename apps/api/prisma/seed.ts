@@ -3,6 +3,10 @@ import bcrypt from "bcryptjs";
 
 // Synthetic data only. Password comes from SEED_PASSWORD (generated locally, never committed).
 const prisma = new PrismaClient();
+const LOOKUP_SCHEMA = { type: "object", properties: { orderId: { type: "string", pattern: "^[A-Za-z0-9-]{1,20}$" } }, required: ["orderId"] };
+const LOOKUP_CFG = { kind: "http", method: "GET", urlTemplate: "http://ai:8009/v1/sandbox/orders/{orderId}", allowedHosts: ["ai"] };
+const REFUND_CFG = { kind: "http", method: "POST", urlTemplate: "http://ai:8009/v1/sandbox/refunds", allowedHosts: ["ai"] };
+const WORKFLOW = [{ type: "retrieve" }, { type: "generate", instruction: "Answer the user using the handbook excerpts. Be brief." }];
 const pw = process.env.SEED_PASSWORD;
 if (!pw || pw.length < 12) throw new Error("SEED_PASSWORD (>=12 chars) required");
 
@@ -32,23 +36,40 @@ async function main() {
     await prisma.usageLimit.upsert({ where: { tenantId: t.id }, update: {}, create: { tenantId: t.id } });
     await prisma.subscription.upsert({ where: { tenantId: t.id }, update: {}, create: { tenantId: t.id, plan: slug === "acme" ? "PRO" : "FREE" } });
     const agent = await prisma.agent.upsert({
-      where: { tenantId_name: { tenantId: t.id, name: `${slug}-support-agent` } }, update: {},
-      create: { tenantId: t.id, name: `${slug}-support-agent`, description: `Synthetic support agent for ${name}` },
+      where: { tenantId_name: { tenantId: t.id, name: `${slug}-support-agent` } }, update: { workflow: WORKFLOW },
+      create: { tenantId: t.id, name: `${slug}-support-agent`, description: `Synthetic support agent for ${name}`, workflow: WORKFLOW },
     });
     await prisma.promptVersion.upsert({
-      where: { agentId_version: { agentId: agent.id, version: 1 } }, update: {},
-      create: { tenantId: t.id, agentId: agent.id, version: 1, active: true, content: `You are the ${name} assistant. Answer briefly.` },
+      where: { agentId_version: { agentId: agent.id, version: 1 } }, update: { status: "APPROVED", active: true },
+      create: { tenantId: t.id, agentId: agent.id, version: 1, active: true, status: "APPROVED", content: `You are the ${name} assistant. Answer briefly.` },
     });
-    const tool = await prisma.tool.upsert({
-      where: { tenantId_name: { tenantId: t.id, name: "lookup_order" } }, update: {},
-      create: { tenantId: t.id, name: "lookup_order", description: "Synthetic order lookup", schemaJson: { type: "object", properties: { orderId: { type: "string" } }, required: ["orderId"] } },
+    const lookup = await prisma.tool.upsert({
+      where: { tenantId_name: { tenantId: t.id, name: "lookup_order" } },
+      update: { schemaJson: LOOKUP_SCHEMA, config: LOOKUP_CFG },
+      create: { tenantId: t.id, name: "lookup_order", description: "Look up a synthetic order in the SANDBOX order service", schemaJson: LOOKUP_SCHEMA, config: LOOKUP_CFG },
     });
-    await prisma.agentTool.upsert({ where: { agentId_toolId: { agentId: agent.id, toolId: tool.id } }, update: {}, create: { tenantId: t.id, agentId: agent.id, toolId: tool.id } });
+    const refund = await prisma.tool.upsert({
+      where: { tenantId_name: { tenantId: t.id, name: "issue_refund" } },
+      update: { schemaJson: LOOKUP_SCHEMA, config: REFUND_CFG, requiresApproval: true },
+      create: { tenantId: t.id, name: "issue_refund", description: "Issue a SANDBOX refund (requires human approval)", schemaJson: LOOKUP_SCHEMA, config: REFUND_CFG, requiresApproval: true },
+    });
+    for (const tl of [lookup, refund]) {
+      await prisma.toolVersion.upsert({ where: { toolId_version: { toolId: tl.id, version: 1 } }, update: {}, create: { tenantId: t.id, toolId: tl.id, version: 1, schemaJson: LOOKUP_SCHEMA } });
+      await prisma.agentTool.upsert({ where: { agentId_toolId: { agentId: agent.id, toolId: tl.id } }, update: {}, create: { tenantId: t.id, agentId: agent.id, toolId: tl.id } });
+    }
     const ks = await prisma.knowledgeSource.upsert({ where: { tenantId_name: { tenantId: t.id, name: "handbook" } }, update: {}, create: { tenantId: t.id, name: "handbook" } });
-    await prisma.document.upsert({
-      where: { tenantId_sourceId_contentHash: { tenantId: t.id, sourceId: ks.id, contentHash: `seed-${slug}` } }, update: {},
-      create: { tenantId: t.id, sourceId: ks.id, filename: `${slug}-handbook.txt`, mimeType: "text/plain", sizeBytes: 120, contentHash: `seed-${slug}`, status: "INDEXED" },
+    const text = `${name} handbook. Refund policy: refunds are processed within five business days after approval. Shipping: standard delivery takes two to four days. Support hours: weekdays nine to five. Escalation: unresolved tickets go to the ${slug} operations team.`;
+    const raw = Buffer.from(text);
+    const doc = await prisma.document.upsert({
+      where: { tenantId_sourceId_contentHash: { tenantId: t.id, sourceId: ks.id, contentHash: `seed-${slug}` } },
+      update: { raw, sizeBytes: raw.length },
+      create: { tenantId: t.id, sourceId: ks.id, filename: `${slug}-handbook.txt`, mimeType: "text/plain", sizeBytes: raw.length, contentHash: `seed-${slug}`, raw },
     });
+    // real indexing happens in the worker (extract -> Ollama embeddings -> Qdrant); the sweeper picks up QUEUED jobs
+    if (doc.indexVersion === 0 && !(await prisma.ingestionJob.findFirst({ where: { documentId: doc.id } }))) {
+      await prisma.ingestionJob.create({ data: { tenantId: t.id, documentId: doc.id } });
+      await prisma.document.update({ where: { id: doc.id }, data: { status: "UPLOADED" } });
+    }
   }
   console.log("seed complete");
 }

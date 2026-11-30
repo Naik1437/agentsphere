@@ -37,7 +37,7 @@ def test_mock_embedding_is_768d():
 
 
 def test_ollama_outage_falls_back_to_labeled_mock(monkeypatch):
-    async def boom(_):
+    async def boom(*_a):
         raise httpx.ConnectError("down")
     monkeypatch.setattr(main, "ollama_generate", boom)
     r = client.post("/v1/generate", json={"prompt": "hi"}, headers=H).json()
@@ -45,7 +45,7 @@ def test_ollama_outage_falls_back_to_labeled_mock(monkeypatch):
 
 
 def test_ollama_outage_without_fallback_is_502(monkeypatch):
-    async def boom(_):
+    async def boom(*_a):
         raise httpx.ConnectError("down")
     monkeypatch.setattr(main, "ollama_generate", boom)
     assert client.post("/v1/generate", json={"prompt": "hi", "allow_fallback": False}, headers=H).status_code == 502

@@ -1,0 +1,36 @@
+import { Queue } from "bullmq";
+import { config } from "../config";
+import { Deps, GenOut, Hit } from "./engine";
+import { redis } from "./infra";
+
+export const EMBED_PROVIDER = () => (process.env.EMBED_PROVIDER === "mock" ? "mock" : "ollama");
+
+export async function aiPost<T>(path: string, body: unknown, timeoutMs = 90_000): Promise<{ status: number; body: T }> {
+  const r = await fetch(`${config.AI_SERVICE_URL}${path}`, {
+    method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
+    headers: { "content-type": "application/json", "x-service-token": config.AI_SERVICE_TOKEN },
+  });
+  return { status: r.status, body: (await r.json().catch(() => ({}))) as T };
+}
+
+export const realDeps: Deps = {
+  async generate(prompt, maxTokens, provider) {
+    const r = await aiPost<GenOut & { detail?: unknown }>("/v1/generate", { prompt, provider, max_tokens: maxTokens, allow_fallback: true }, 90_000);
+    if (r.status !== 200) throw new Error("provider_unavailable");
+    return r.body;
+  },
+  async search(tenantId, query, k) {
+    const r = await aiPost<{ hits: Hit[] }>("/v1/search", { tenant_id: tenantId, query, k, provider: EMBED_PROVIDER() }, 60_000);
+    if (r.status !== 200) throw new Error("search_unavailable");
+    return r.body.hits;
+  },
+};
+
+const opts = { attempts: 3, backoff: { type: "exponential", delay: 1000 }, removeOnComplete: 500, removeOnFail: 500 };
+let _ing: Queue | undefined, _exe: Queue | undefined;
+export const ingestionQueue = () => (_ing ??= new Queue("ingestion", { connection: redis.duplicate() }));
+export const executionsQueue = () => (_exe ??= new Queue("executions", { connection: redis.duplicate() }));
+const off = () => process.env.QUEUE_DISABLED === "1"; // tests drive the engine directly
+export const enqueueIngestion = async (jobId: string) => off() ? undefined : ingestionQueue().add("ingest", { jobId }, { ...opts, jobId: `ing-${jobId}` });
+// unique job id per enqueue: a resumed execution must be allowed to run again
+export const enqueueExecution = async (executionId: string) => off() ? undefined : executionsQueue().add("run", { executionId }, { ...opts, jobId: `exe-${executionId}-${Date.now()}` });

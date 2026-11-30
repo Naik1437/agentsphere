@@ -38,6 +38,18 @@ enum DocumentStatus {
   FAILED
 }
 
+enum PromptStatus {
+  DRAFT
+  APPROVED
+}
+
+enum JobStatus {
+  QUEUED
+  RUNNING
+  SUCCEEDED
+  FAILED
+}
+
 enum PlanTier {
   FREE
   PRO
@@ -49,6 +61,7 @@ model Tenant {
   slug       String   @unique
   name       String
   isPlatform Boolean  @default(false)
+  suspended  Boolean  @default(false)
   createdAt  DateTime @default(now())
 
   users            User[]
@@ -70,6 +83,9 @@ model Tenant {
   promptVersions   PromptVersion[]
   agentTools       AgentTool[]
   refreshTokens    RefreshToken[]
+  toolVersions     ToolVersion[]
+  ingestionJobs    IngestionJob[]
+  toolActions      ToolAction[]
 }
 
 model User {
@@ -161,6 +177,7 @@ model Agent {
   description      String?
   providerConfigId String?
   maxSteps         Int      @default(8)
+  workflow         Json     @default("[]")
   archived         Boolean  @default(false)
   createdAt        DateTime @default(now())
   updatedAt        DateTime @updatedAt
@@ -181,6 +198,8 @@ model PromptVersion {
   version   Int
   content   String
   active    Boolean  @default(false)
+  status    PromptStatus @default(DRAFT)
+  approvedBy String?
   createdBy String?
   createdAt DateTime @default(now())
 
@@ -199,10 +218,13 @@ model Tool {
   schemaJson       Json
   schemaVersion    Int      @default(1)
   requiresApproval Boolean  @default(false)
+  config           Json     @default("{}")
   createdAt        DateTime @default(now())
 
   tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   agentTools AgentTool[]
+  versions   ToolVersion[]
+  actions    ToolAction[]
 
   @@unique([tenantId, name])
 }
@@ -241,12 +263,18 @@ model Document {
   mimeType    String
   sizeBytes   Int
   contentHash String
+  raw         Bytes?
+  errorMessage String?
+  chunkCount  Int            @default(0)
+  indexVersion Int           @default(0)
+  metadata    Json?
   status      DocumentStatus @default(UPLOADED)
   createdAt   DateTime       @default(now())
 
   tenant Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   source KnowledgeSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
   chunks Chunk[]
+  jobs   IngestionJob[]
 
   @@unique([tenantId, sourceId, contentHash])
   @@index([tenantId])
@@ -277,6 +305,16 @@ model Execution {
   input          String
   output         String?
   stepCount      Int             @default(0)
+  cursor         Int             @default(0)
+  createdBy      String?
+  tokenBudget    Int             @default(2000)
+  reservedTokens Int             @default(0)
+  tokensUsed     Int             @default(0)
+  costMicros     BigInt          @default(0)
+  timeoutSeconds Int             @default(120)
+  deadlineAt     DateTime?
+  lockedUntil    DateTime?
+  error          String?
   trace          Json?
   startedAt      DateTime?
   finishedAt     DateTime?
@@ -286,6 +324,7 @@ model Execution {
   agent          Agent           @relation(fields: [agentId], references: [id], onDelete: Cascade)
   tokenUsage     TokenUsage[]
   approvalEvents ApprovalEvent[]
+  toolActions    ToolAction[]
 
   @@unique([tenantId, idempotencyKey])
   @@index([tenantId, createdAt])
@@ -313,6 +352,7 @@ model ApprovalEvent {
   tenantId    String
   executionId String
   decision    ApprovalDecision
+  stepIdx     Int?
   actorId     String?
   reason      String?
   createdAt   DateTime         @default(now())
@@ -373,4 +413,56 @@ model FailedJob {
   tenant Tenant? @relation(fields: [tenantId], references: [id], onDelete: SetNull)
 
   @@index([queue, recovered])
+}
+
+model ToolVersion {
+  id         String   @id @default(uuid())
+  tenantId   String
+  toolId     String
+  version    Int
+  schemaJson Json
+  createdBy  String?
+  createdAt  DateTime @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tool   Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@unique([toolId, version])
+  @@index([tenantId])
+}
+
+model IngestionJob {
+  id         String    @id @default(uuid())
+  tenantId   String
+  documentId String
+  status     JobStatus @default(QUEUED)
+  attempts   Int       @default(0)
+  error      String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  tenant   Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  document Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
+  @@index([documentId])
+}
+
+model ToolAction {
+  id          String   @id @default(uuid())
+  tenantId    String
+  executionId String
+  stepIdx     Int
+  toolId      String?
+  toolName    String
+  input       Json
+  output      Json?
+  status      String
+  createdAt   DateTime @default(now())
+
+  tenant    Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  execution Execution @relation(fields: [executionId], references: [id], onDelete: Cascade)
+  tool      Tool?     @relation(fields: [toolId], references: [id], onDelete: SetNull)
+
+  @@unique([executionId, stepIdx])
 }

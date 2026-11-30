@@ -17,6 +17,8 @@ declare module "express-serve-static-core" {
   interface Request { id: string; principal?: Principal }
 }
 
+export const httpCounts = new Map<string, number>();
+
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
 }
@@ -26,7 +28,7 @@ export function requestId(req: Request, res: Response, next: NextFunction) {
   req.id = incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : crypto.randomUUID();
   res.setHeader("x-request-id", req.id);
   const start = Date.now();
-  res.on("finish", () => log("info", "request", { requestId: req.id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start }));
+  res.on("finish", () => { httpCounts.set(String(res.statusCode), (httpCounts.get(String(res.statusCode)) ?? 0) + 1); log("info", "request", { requestId: req.id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start }); });
   next();
 }
 
@@ -104,6 +106,9 @@ export function errorHandler(err: unknown, req: Request, res: Response, _next: N
   }
   if (err instanceof HttpError) {
     return res.status(err.status).json({ error: { code: err.code, message: err.message, requestId: req.id } });
+  }
+  if ((err as any)?.type === "entity.too.large") {
+    return res.status(413).json({ error: { code: "too_large", message: "Request body too large", requestId: req.id } });
   }
   if ((err as any)?.type === "entity.parse.failed") {
     return res.status(400).json({ error: { code: "bad_json", message: "Malformed JSON", requestId: req.id } });
