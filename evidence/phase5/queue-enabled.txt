@@ -1,0 +1,76 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once
+{"ts":"2026-11-30T18:08:44.939Z","level":"info","msg":"request","requestId":"cc4ab55a-6628-4dc7-a72a-fffcf9931b03","method":"POST","path":"/login","status":200,"ms":112}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once
+{"ts":"2026-11-30T18:08:45.027Z","level":"info","msg":"request","requestId":"dd3bb559-3bfc-4548-80ee-1acc192f191f","method":"POST","path":"/login","status":200,"ms":84}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once
+{"ts":"2026-11-30T18:08:45.173Z","level":"info","msg":"request","requestId":"15c04109-a315-4b06-ac06-c36e5db40554","method":"POST","path":"/executions","status":202,"ms":142}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once
+{"ts":"2026-11-30T18:08:45.968Z","level":"info","msg":"request","requestId":"eef808f4-2331-4e10-9bea-85bd8f4d3d04","method":"POST","path":"/approvals/f36cd136-ee2b-4ea0-83be-79847e3affdd/decision","status":200,"ms":25}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once
+{"ts":"2026-11-30T18:08:46.759Z","level":"info","msg":"request","requestId":"7376cf5c-6bdf-42d2-be22-2af3f418e165","method":"POST","path":"/approvals/f36cd136-ee2b-4ea0-83be-79847e3affdd/decision","status":200,"ms":18}
+
+ ✓ test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > approval granted for an action that was changed before the worker resumed is invalidated; the refund runs only after re-approval, exactly once 6885ms
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > concurrent duplicate jobs for one approved execution produce exactly one refund
+{"ts":"2026-11-30T18:08:51.622Z","level":"info","msg":"request","requestId":"9317f1c1-a78a-48ca-a497-605fd8b790bc","method":"POST","path":"/login","status":200,"ms":79}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > concurrent duplicate jobs for one approved execution produce exactly one refund
+{"ts":"2026-11-30T18:08:51.705Z","level":"info","msg":"request","requestId":"b63a0673-9d81-46e3-98a6-cecef296446e","method":"POST","path":"/login","status":200,"ms":77}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > concurrent duplicate jobs for one approved execution produce exactly one refund
+{"ts":"2026-11-30T18:08:51.733Z","level":"info","msg":"request","requestId":"ef565e08-786c-4fc4-992b-9b2318b4fab2","method":"POST","path":"/executions","status":202,"ms":26}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > concurrent duplicate jobs for one approved execution produce exactly one refund
+{"ts":"2026-11-30T18:08:52.511Z","level":"info","msg":"request","requestId":"5f2b14d6-ec1e-41e6-a100-fb3fbf3cfaa4","method":"POST","path":"/approvals/8429ef11-c62b-4a74-9c2e-53572c14371a/decision","status":200,"ms":20}
+
+ ✓ test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > concurrent duplicate jobs for one approved execution produce exactly one refund 4752ms
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.352Z","level":"info","msg":"request","requestId":"18512fa8-2d7f-4be0-af76-81e4b7095006","method":"POST","path":"/login","status":200,"ms":75}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.446Z","level":"info","msg":"request","requestId":"b268c635-d8de-4c4f-a228-db343e6c40e5","method":"POST","path":"/admin/tenants","status":201,"ms":91}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.527Z","level":"info","msg":"request","requestId":"9057820a-8812-4e9c-85e1-88c9e6870f5c","method":"POST","path":"/login","status":200,"ms":76}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.609Z","level":"info","msg":"request","requestId":"cd749fe9-d86d-46f3-82a3-d2dbbfc9157a","method":"POST","path":"/executions","status":202,"ms":71}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.660Z","level":"info","msg":"request","requestId":"a7fe560f-6f15-463b-b550-e5f4b5884135","method":"POST","path":"/executions","status":202,"ms":119}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.679Z","level":"info","msg":"request","requestId":"2abce37f-e5f6-4b69-9510-291957f66bb4","method":"POST","path":"/executions","status":202,"ms":139}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.686Z","level":"info","msg":"request","requestId":"d36ec236-6051-4067-8f17-e3f0fdbab8c7","method":"POST","path":"/v1/executions","status":429,"ms":147}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.699Z","level":"info","msg":"request","requestId":"dade841f-e74e-4286-877f-f65eb17d8dee","method":"POST","path":"/v1/executions","status":429,"ms":159}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.711Z","level":"info","msg":"request","requestId":"21f2d7cb-cf01-4d8e-9f15-658b98349448","method":"POST","path":"/v1/executions","status":429,"ms":170}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.723Z","level":"info","msg":"request","requestId":"370419af-94a1-483e-a32c-817cc9f5f251","method":"POST","path":"/v1/executions","status":429,"ms":183}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+{"ts":"2026-11-30T18:08:56.735Z","level":"info","msg":"request","requestId":"8edfa221-7736-4b1f-b4f5-1fbf4cf9e8a3","method":"POST","path":"/v1/executions","status":429,"ms":194}
+
+stdout | test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit
+QUEUE-EVIDENCE {"accepted":3,"refused":5,"tokensUsed":219,"limit":1000}
+
+ ✓ test/queue.test.ts > worker queue enabled: approvals, idempotency, spending > spending: concurrent API submissions processed by the worker never exceed the tenant's daily token limit 7251ms
+
+ Test Files  1 passed (1)
+      Tests  3 passed (3)
+   Start at  18:08:42
+   Duration  20.55s (tests 93%, import 5%, transform 3%)
+
