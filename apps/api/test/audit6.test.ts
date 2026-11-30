@@ -194,6 +194,17 @@ describe("P0-3 durable tool intent and database-backed receiver idempotency", ()
 describe("P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself)", () => {
   it("re-pointing child rows at another tenant is rejected for every guarded relationship", async () => {
     const acme = await tenantId("acme"), globex = await tenantId("globex");
+    // make sure every guarded table has an acme row to attack, even on a freshly seeded database (CI)
+    const agentA = await owner.agent.findFirstOrThrow({ where: { tenantId: acme } }), toolA = await owner.tool.findFirstOrThrow({ where: { tenantId: acme } });
+    const docA = await owner.document.findFirstOrThrow({ where: { tenantId: acme } }), userA = await owner.user.findFirstOrThrow({ where: { tenantId: acme } });
+    const execA = await owner.execution.create({ data: { tenantId: acme, agentId: agentA.id, input: "fk fixture" } });
+    await owner.tokenUsage.create({ data: { tenantId: acme, executionId: execA.id, provider: "mock", model: "m", promptTokens: 1, completionTokens: 1 } });
+    await owner.approvalEvent.create({ data: { tenantId: acme, executionId: execA.id, decision: "REQUESTED", stepIdx: 0 } });
+    await owner.toolAction.create({ data: { tenantId: acme, executionId: execA.id, stepIdx: 0, toolId: toolA.id, toolName: toolA.name, input: {}, status: "done" } });
+    await owner.chunk.upsert({ where: { documentId_ordinal: { documentId: docA.id, ordinal: 9999 } }, update: {}, create: { tenantId: acme, documentId: docA.id, ordinal: 9999, text: "fk fixture" } });
+    const docB = await owner.document.create({ data: { tenantId: acme, sourceId: docA.sourceId, filename: "fk.txt", mimeType: "t", sizeBytes: 1, contentHash: uniq("fk") } });
+    await owner.ingestionJob.create({ data: { tenantId: acme, documentId: docB.id } });
+    await owner.refreshToken.create({ data: { tenantId: acme, userId: userA.id, familyId: uniq("f"), tokenHash: uniq("th"), expiresAt: new Date(Date.now() + 60_000) } });
     const cases: [string, string][] = [
       ["PromptVersion", `UPDATE "PromptVersion" SET "tenantId"='${globex}' WHERE id=(SELECT id FROM "PromptVersion" WHERE "tenantId"='${acme}' LIMIT 1)`],
       ["AgentTool", `UPDATE "AgentTool" SET "tenantId"='${globex}' WHERE id=(SELECT id FROM "AgentTool" WHERE "tenantId"='${acme}' LIMIT 1)`],
