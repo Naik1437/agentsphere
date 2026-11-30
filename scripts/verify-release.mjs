@@ -12,7 +12,7 @@ const m = JSON.parse(show(R, `releases/${v}.json`).toString());
 const problems = [];
 const changed = git(`diff --name-status ${m.sourceCommit} ${R}`).split("\n").filter(Boolean);
 if (changed.length !== 1 || changed[0] !== `A\treleases/${v}.json`) problems.push(`tag commit differs from source commit by more than the manifest: ${JSON.stringify(changed)}`);
-if (git(`rev-parse ${m.sourceCommit}^{tree}`) !== m.sourceTree) problems.push("sourceTree mismatch");
+if (git(`rev-parse "${m.sourceCommit}^{tree}"`) !== m.sourceTree) problems.push("sourceTree mismatch");
 for (const [k, p] of Object.entries({ api: "apps/api/package-lock.json", web: "apps/web/package-lock.json", ai: "services/ai/requirements.txt" })) if (sha(R, p) !== m.lockfiles[k]) problems.push(`lockfile ${k} hash mismatch`);
 for (const [d, h] of Object.entries(m.migrations)) if (sha(R, `apps/api/prisma/migrations/${d}/migration.sql`) !== h) problems.push(`migration ${d} hash mismatch`);
 if (sha(R, "apps/api/evals/regression.json") !== m.promptAndOutputRegressionDataset) problems.push("eval dataset hash mismatch");

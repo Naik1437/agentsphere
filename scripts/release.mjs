@@ -13,7 +13,7 @@ if (git("status --porcelain").length > 0) { console.error("refusing: working tre
 const migDir = "apps/api/prisma/migrations";
 const migrations = Object.fromEntries(readdirSync(migDir).filter((d) => /^\d/.test(d)).sort().map((d) => [d, sha(`${migDir}/${d}/migration.sql`)]));
 const manifest = {
-  version, sourceCommit: git("rev-parse HEAD"), sourceTree: git("rev-parse HEAD^{tree}"), createdAt: new Date().toISOString(),
+  version, sourceCommit: git("rev-parse HEAD"), sourceTree: git("rev-parse \"HEAD^{tree}\""), createdAt: new Date().toISOString(),
   scheme: "tag target = sourceCommit + releases/<version>.json only (verify with scripts/verify-release.mjs)",
   lockfiles: { api: sha("apps/api/package-lock.json"), web: sha("apps/web/package-lock.json"), ai: sha("services/ai/requirements.txt") },
   migrations,
