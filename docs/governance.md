@@ -28,3 +28,6 @@
 
 ## GitHub governance options (verified again 2026-11-30)
 `PUT /branches/main/protection` and `POST /rulesets` both return 403 "Upgrade to GitHub Pro or make this repository public". Required environment reviewers return 422 (plan). Evidence: `evidence/phase4/github-governance.txt`. Options, none applied: (a) make the repository public (free, unlocks protection/rulesets/reviewers) - needs the owner's explicit approval and confirmation that the assessment-derived material may be published; (b) upgrade to a paid plan (violates the zero-cost rule); (c) stay private with the controls that do work (CI, CODEOWNERS, PR template, `production` environment limited to `main`). **Repository visibility was not changed.**
+
+## Deployment workflow (message 6)
+`.github/workflows/deploy.yml` is a manual (`workflow_dispatch`), version-pinned workflow: it checks out the tag, runs `scripts/verify-release.mjs`, fails closed unless `DEPLOY_HOST/DEPLOY_USER/DEPLOY_SSH_KEY` secrets exist, builds and pushes images to GHCR and deploys over SSH with the production override after a backup. It targets the `production` environment (limited to `main`); **required reviewers are not configurable on this plan and no deployment target exists, so it has never run.** It is configuration, not evidence of deployment.

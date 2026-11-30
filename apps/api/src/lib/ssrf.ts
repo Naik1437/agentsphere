@@ -2,7 +2,7 @@ import dns from "node:dns/promises";
 import net from "node:net";
 
 /** Hosts that are intentionally internal (sandbox services on the private Docker network). Comma-separated env. */
-export const internalHosts = () => (process.env.INTERNAL_TOOL_HOSTS ?? "ai").split(",").map((s) => s.trim()).filter(Boolean);
+export const internalHosts = () => (process.env.INTERNAL_TOOL_HOSTS ?? "ai,api").split(",").map((s) => s.trim()).filter(Boolean);
 
 export class SsrfError extends Error {}
 

@@ -1,55 +1,48 @@
-# Architecture (foundation)
+# Architecture
+
+> Current as of the audit-remediation commit. Diagrams and the trust model are maintained here and in the README.
 
 ```mermaid
 flowchart LR
   B[Browser] -->|HTTPS 8449| N[Nginx gateway]
   N --> W[Next.js web :3009]
   N -->|/api| A[Express API :4009]
-  W -.->|fetch| A
-  A --> P[(PostgreSQL)]
+  A -->|role agentsphere_app + RLS (tenant per request)| P[(PostgreSQL)]
+  WK[BullMQ worker] -->|role agentsphere_app + RLS (tenant per job)| P
   A --> R[(Redis)]
-  WK[BullMQ worker] --> R
-  WK --> P
-  A -->|x-service-token| F[FastAPI gateway :8009]
-  F --> Q[(Qdrant)]
-  F -->|host.docker.internal:11434| O[Ollama on host]
-  F -.->|fallback / explicit| M[mock provider]
+  WK --> R
+  A -->|HMAC(method,path,ts,nonce,tenant,body)| F[FastAPI gateway :8009]
+  WK -->|same| F
+  F --> Q[(Qdrant, collection per tenant)]
+  F -->|host.docker.internal:11434| O[Ollama on the host]
+  F -.-> M[mock provider]
+  A -->|signed, durable idempotency in Postgres| SR[/internal/sandbox/refunds/]
+  A -->|allowlist + DNS + no redirects| X[api.frankfurter.dev]
+  SW[sweeper in worker] -->|agentsphere_system: ids only| P
 ```
-Networks: `private` (internal, no egress) holds Postgres/Redis/Qdrant/API/worker/AI; `edge` holds web, gateway and the published API/AI. The AI service sits on both only to reach host Ollama. Published ports bind 127.0.0.1.
 
-## Data ownership
-PostgreSQL (owned by the Express API via Prisma) is the only system of record. FastAPI is stateless except Qdrant vectors it will own (derived data, keyed by tenant). Redis holds rate-limit counters, job queues, worker heartbeat — no authoritative data.
+## Services and data ownership
+PostgreSQL (owned by the API via Prisma) is the only system of record. FastAPI keeps vectors in Qdrant (derived data, rebuildable from `Chunk` rows by re-indexing) and no business state. Redis holds counters, queues and the worker heartbeat.
 
-## ER overview
-```mermaid
-erDiagram
-  Tenant ||--o{ User : has
-  Tenant ||--o{ Agent : owns
-  Agent ||--o{ PromptVersion : versions
-  Agent ||--o{ AgentTool : permits
-  Tool ||--o{ AgentTool : in
-  Tenant ||--o{ KnowledgeSource : owns
-  KnowledgeSource ||--o{ Document : has
-  Document ||--o{ Chunk : splits
-  Agent ||--o{ Execution : runs
-  Execution ||--o{ TokenUsage : meters
-  Execution ||--o{ ApprovalEvent : gates
-  Tenant ||--o{ AuditLog : records
-  Tenant ||--o{ Secret : stores
-  Tenant ||--o{ ApiKey : issues
-  User ||--o{ RefreshToken : holds
-  Tenant ||--|| UsageLimit : limits
-  Tenant ||--|| Subscription : simulated
-```
-Every tenant-owned table carries `tenantId`; every query in the API filters by the credential's tenant. Not-found (404) is returned for other tenants' ids. DB-level: CHECK constraints, one active prompt version per agent (partial unique index), append-only audit trigger.
+## Database roles (least privilege)
+| Role | Used by | Rights |
+|---|---|---|
+| owner (superuser) | migrations, seed, start-up role setup only | everything |
+| `agentsphere_app` (no BYPASSRLS) | API requests and worker jobs, always with `app.tenant_id` set | CRUD under RLS policies on every tenant table; no access to `_prisma_migrations`; no UPDATE/DELETE on `AuditLog` |
+| `agentsphere_system` (BYPASSRLS, not superuser) | pre-auth lookups, recovery sweeper, cross-tenant audit writes, **audited** platform-admin exceptions | SELECT everywhere; INSERT/UPDATE only on Tenant, User, RefreshToken, ApiKey, UsageLimit, Subscription, FailedJob, Execution, IngestionJob, Secret, SandboxRefund; INSERT on AuditLog; no DELETE anywhere |
+Every platform-admin call first writes an `admin.exception` audit row.
 
-## Decisions / trade-offs
-- **Prisma** over raw SQL/Knex: typed models and migrations; raw SQL is appended for constraints Prisma cannot express. App-level tenant scoping rather than Postgres RLS (RLS is a candidate hardening step; not done).
-- **bcryptjs** (pure JS) avoids native build issues in Docker; slower than argon2.
-- **Refresh tokens** opaque + hashed, rotation with reuse detection; **access JWT** HS256 short-lived.
-- **Rate limiter** is a small Redis fixed-window counter (fails open and logs if Redis is down) — burstier than sliding window.
-- **Provider gateway in FastAPI**; Ollama is real, `mock` is deterministic and always labeled `mock: true`; automatic fallback is flagged `fallback_from`.
-- The Express↔FastAPI hop uses a shared service token over the private network.
+## Tenant consistency
+`tenantId` is on every tenant-owned table; RLS filters rows; composite foreign keys `(parentId, tenantId)` make a child row of tenant A impossible to attach to a parent of tenant B even for the owner role (tested directly in SQL).
 
-## Known foundation limitations
-No metrics endpoint; no streaming; no OpenAPI/Postman; web UI is login + status only; Qdrant unused; worker is a skeleton (BullMQ wiring, failed-job table); no backup/restore evidence; no Playwright/RTL tests; dev TLS cert self-signed.
+## Entity relationships (summary)
+Tenant 1-n User, Agent, Tool, KnowledgeSource, Secret, ProviderConfig, Execution, AuditLog · Agent 1-n PromptVersion, Execution; Agent n-n Tool (AgentTool allowlist) · Tool 1-n ToolVersion, ToolSchemaProposal · KnowledgeSource 1-n Document 1-n Chunk, IngestionJob · Execution 1-n TokenUsage, ApprovalEvent (snapshot-bound), ToolAction (durable intent) · InferenceReservation (direct-inference quota holds) · SandboxRefund (receiver idempotency).
+
+## Execution, spending and approvals
+Executions reserve their whole token budget atomically at creation (UsageLimit row lock); direct `/providers/generate` and streaming calls reserve (prompt estimate + max output) before any provider call and settle afterwards, including interrupted streams. Each model/tool call gets an abort signal tied to the execution deadline and to cancellation. Sensitive tools require an approval bound to a hash of the exact action; any change invalidates it and it is single-use. Tool intent is persisted before the outbound call and replayed with the same idempotency key after a crash.
+
+## Retrieval and re-indexing
+Chunks are embedded first, written as a new version, and only then are older versions deleted (build-then-swap), so a failed re-index leaves the previous index searchable.
+
+## Trade-offs
+Prisma (typed models + SQL for constraints); application scoping plus RLS plus composite FKs (three layers); a shared HMAC secret for internal calls (simple, rotatable, but not per-service identity); app-level JWT rather than an IdP; mock provider for deterministic tests and as a labelled fallback.

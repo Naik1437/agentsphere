@@ -9,6 +9,7 @@ import "./routes/business";
 import "./routes/stream";
 import { apiRouter } from "./routes/resources";
 import { alertsReceived, metricsText } from "./routes/metrics";
+import { sandboxRefunds } from "./routes/internal";
 import swaggerUi from "swagger-ui-express";
 import fs from "node:fs";
 import path from "node:path";
@@ -20,6 +21,8 @@ export function createApp() {
   app.use(requestId);
   app.use(helmet());
   app.use(cors({ origin: config.CORS_ORIGIN.split(","), credentials: true }));
+  // signed internal receiver (reads the RAW body to verify the HMAC), so it must precede the JSON parser
+  app.post("/internal/sandbox/refunds", express.text({ type: "*/*", limit: "20kb" }), sandboxRefunds);
   const small = express.json({ limit: "100kb" }), upload = express.json({ limit: "8mb" });
   // only the document upload route may carry a large (base64) body
   app.use((req, res, next) => (req.method === "POST" && req.path === "/v1/documents" ? upload : small)(req, res, next));

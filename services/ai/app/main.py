@@ -25,6 +25,7 @@ log = logging.getLogger("ai")
 class Settings(BaseSettings):
     ai_service_token: str = Field(default="", description="legacy; no longer accepted for /v1 calls")
     internal_signing_key: str = Field(min_length=32)
+    internal_signing_key_previous: str = ""  # comma-separated; accepted during rotation
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_chat_model: str = "qwen2.5:1.5b"
     ollama_embed_model: str = "nomic-embed-text"
@@ -56,20 +57,26 @@ _seen_nonces: dict[str, float] = {}
 SKEW_SECONDS = 60
 
 
+def _keys() -> list[str]:
+    return [settings.internal_signing_key] + [k for k in settings.internal_signing_key_previous.split(",") if k]
+
+
 async def require_token(request: Request):
-    """Authenticate an internal request: HMAC over method, path, timestamp, nonce and the SHA-256 of the exact body.
-    The tenant id travels in the signed body, so it cannot be changed, replayed (nonce cache) or forged without the key."""
+    """Authenticate an internal request: HMAC over method, path, timestamp, nonce, the TENANT it acts for and the SHA-256 of the exact body.
+    Tenant-bearing endpoints additionally require body.tenant_id to equal the signed tenant (see check_tenant)."""
     ts = request.headers.get("x-internal-ts", "")
     nonce = request.headers.get("x-internal-nonce", "")
     sig = request.headers.get("x-internal-sig", "")
-    if not (ts.isdigit() and 8 <= len(nonce) <= 64 and len(sig) == 64):
+    tenant = request.headers.get("x-internal-tenant", "")
+    kid = request.headers.get("x-internal-kid", "")
+    if not (ts.isdigit() and 8 <= len(nonce) <= 64 and len(sig) == 64 and tenant):
         raise HTTPException(status_code=401, detail="unauthorized")
     if abs(time.time() - int(ts)) > SKEW_SECONDS:
         raise HTTPException(status_code=401, detail="unauthorized")
     body = await request.body()
-    canon = "\n".join([request.method.upper(), request.url.path, ts, nonce, hashlib.sha256(body).hexdigest()])
-    expected = hmac.new(settings.internal_signing_key.encode(), canon.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, sig):
+    canon = "\n".join([request.method.upper(), request.url.path, ts, nonce, tenant, hashlib.sha256(body).hexdigest()])
+    keys = [k for k in _keys() if not kid or hashlib.sha256(k.encode()).hexdigest()[:8] == kid]
+    if not any(hmac.compare_digest(hmac.new(k.encode(), canon.encode(), hashlib.sha256).hexdigest(), sig) for k in keys):
         METRICS["ai_internal_auth_failures_total"] += 1
         raise HTTPException(status_code=401, detail="unauthorized")
     now = time.time()
@@ -79,6 +86,14 @@ async def require_token(request: Request):
         METRICS["ai_internal_auth_failures_total"] += 1
         raise HTTPException(status_code=401, detail="unauthorized")
     _seen_nonces[nonce] = now
+    request.state.tenant = tenant
+
+
+def check_tenant(request: Request, body_tenant: str):
+    """The tenant in the body must be the tenant the caller signed for: a signed request for tenant A can never read or write tenant B."""
+    if getattr(request.state, "tenant", "-") != body_tenant.lower():
+        METRICS["ai_tenant_mismatch_total"] += 1
+        raise HTTPException(status_code=403, detail="tenant_mismatch")
 
 
 class GenerateIn(BaseModel):
@@ -86,6 +101,8 @@ class GenerateIn(BaseModel):
     provider: str = Field(default="ollama", pattern="^(ollama|mock)$")
     allow_fallback: bool = True
     max_tokens: int = Field(default=128, ge=1, le=1024)
+    model: str | None = Field(default=None, pattern=r"^[A-Za-z0-9._:/-]{1,80}$")
+    api_key: str | None = Field(default=None, max_length=4000, repr=False)
 
 
 class EmbedIn(BaseModel):
@@ -98,6 +115,7 @@ class IngestIn(BaseModel):
     document_id: str
     filename: str = Field(min_length=1, max_length=255)
     content_base64: str = Field(min_length=1, max_length=extract.MAX_BYTES * 2)
+    index_version: int = Field(default=1, ge=1)
     provider: str = Field(default="ollama", pattern="^(ollama|mock)$")
 
 
@@ -114,9 +132,9 @@ def sanitize_output(text: str) -> str:
     return text[: settings.max_output_chars]
 
 
-def mock_generate(prompt: str) -> dict:
+def mock_generate(prompt: str, max_tokens: int = 128) -> dict:
     # Deterministic, clearly labeled mock: NOT a model. Token counts are ESTIMATES (word counts).
-    text = f"[mock] echo: {prompt[:200]}"
+    text = f"[mock] echo: {prompt[:200]}"[: max(8, max_tokens * 4)]
     return {"provider": "mock", "model": "mock-deterministic", "mock": True, "text": text,
             "usage": {"prompt_tokens": len(prompt.split()), "completion_tokens": len(text.split()), "source": "estimate"}}
 
@@ -132,14 +150,16 @@ def mock_embed(text: str) -> list[float]:
     return [x / n for x in v]
 
 
-async def ollama_generate(prompt: str, max_tokens: int = 128) -> dict:
-    async with httpx.AsyncClient(timeout=settings.ollama_timeout_s) as c:
+async def ollama_generate(prompt: str, max_tokens: int = 128, model: str | None = None, api_key: str | None = None) -> dict:
+    model = model or settings.ollama_chat_model
+    headers = {"Authorization": f"Bearer {api_key}"} if api_key else {}
+    async with httpx.AsyncClient(timeout=settings.ollama_timeout_s, headers=headers) as c:
         for attempt in range(settings.ollama_max_attempts):
             try:
-                r = await c.post(f"{settings.ollama_url}/api/generate", json={"model": settings.ollama_chat_model, "prompt": prompt, "stream": False, "options": {"num_predict": max_tokens}})
+                r = await c.post(f"{settings.ollama_url}/api/generate", json={"model": model, "prompt": prompt, "stream": False, "options": {"num_predict": max_tokens}})
                 r.raise_for_status()
                 d = r.json()
-                return {"provider": "ollama", "model": settings.ollama_chat_model, "mock": False, "text": d.get("response", ""),
+                return {"provider": "ollama", "model": model, "mock": False, "text": d.get("response", ""),
                         "usage": {"prompt_tokens": d.get("prompt_eval_count", 0), "completion_tokens": d.get("eval_count", 0), "source": "provider"}}
             except (httpx.HTTPError, ValueError):
                 if attempt == settings.ollama_max_attempts - 1:
@@ -209,16 +229,16 @@ async def providers_health():
 async def generate(body: GenerateIn):
     METRICS[f'ai_generate_total{{provider="{body.provider}"}}'] += 1
     if body.provider == "mock":
-        r = mock_generate(body.prompt)
+        r = mock_generate(body.prompt, body.max_tokens)
     else:
         try:
-            r = await ollama_generate(body.prompt, body.max_tokens)
+            r = await ollama_generate(body.prompt, body.max_tokens, body.model, body.api_key)
         except (httpx.HTTPError, ValueError):
             METRICS["ai_provider_failures_total{provider=\"ollama\"}"] += 1
             if not body.allow_fallback:
                 raise HTTPException(status_code=502, detail="provider_unavailable")
             METRICS["ai_fallback_total"] += 1
-            r = mock_generate(body.prompt)
+            r = mock_generate(body.prompt, body.max_tokens)
             r["fallback_from"] = "ollama"
     r["text"] = sanitize_output(r["text"])
     return r
@@ -231,8 +251,8 @@ async def generate_stream(body: GenerateIn):
         sent = 0
         if body.provider == "ollama":
             try:
-                async with httpx.AsyncClient(timeout=settings.ollama_timeout_s) as c:
-                    async with c.stream("POST", f"{settings.ollama_url}/api/generate", json={"model": settings.ollama_chat_model, "prompt": body.prompt, "stream": True, "options": {"num_predict": body.max_tokens}}) as r:
+                async with httpx.AsyncClient(timeout=settings.ollama_timeout_s, headers={"Authorization": f"Bearer {body.api_key}"} if body.api_key else {}) as c:
+                    async with c.stream("POST", f"{settings.ollama_url}/api/generate", json={"model": body.model or settings.ollama_chat_model, "prompt": body.prompt, "stream": True, "options": {"num_predict": body.max_tokens}}) as r:
                         r.raise_for_status()
                         async for line in r.aiter_lines():
                             if not line:
@@ -244,7 +264,7 @@ async def generate_stream(body: GenerateIn):
                                 yield f"data: {json.dumps({'token': tok})}\n\n"
                             if d.get("done"):
                                 u = {"prompt_tokens": d.get("prompt_eval_count", 0), "completion_tokens": d.get("eval_count", 0), "source": "provider"}
-                                yield f"data: {json.dumps({'done': True, 'provider': 'ollama', 'model': settings.ollama_chat_model, 'mock': False, 'usage': u})}\n\n"
+                                yield f"data: {json.dumps({'done': True, 'provider': 'ollama', 'model': body.model or settings.ollama_chat_model, 'mock': False, 'usage': u})}\n\n"
                                 return
                 return
             except (httpx.HTTPError, ValueError):
@@ -253,7 +273,7 @@ async def generate_stream(body: GenerateIn):
                     yield f"data: {json.dumps({'error': 'provider_unavailable'})}\n\n"
                     return
                 METRICS["ai_fallback_total"] += 1
-        m = mock_generate(body.prompt)
+        m = mock_generate(body.prompt, body.max_tokens)
         for w in m["text"].split(" "):
             yield f"data: {json.dumps({'token': w + ' '})}\n\n"
         yield f"data: {json.dumps({'done': True, 'provider': 'mock', 'model': m['model'], 'mock': True, 'usage': m['usage'], 'fallback_from': 'ollama' if body.provider == 'ollama' else None})}\n\n"
@@ -273,11 +293,12 @@ async def embed(body: EmbedIn):
 
 
 @app.post("/v1/ingest", dependencies=[Depends(require_token)])
-async def ingest(body: IngestIn):
+async def ingest(body: IngestIn, request: Request):
     """Validate -> extract -> chunk -> embed -> (re)index in the tenant's collection. Idempotent per document."""
     t0 = time.time()
     try:
         tenant, doc = check_id(body.tenant_id), check_id(body.document_id)
+        check_tenant(request, tenant)
         data = base64.b64decode(body.content_base64, validate=True)
         text, meta = extract.extract_text(body.filename, data)
     except extract.IngestError as e:
@@ -288,8 +309,13 @@ async def ingest(body: IngestIn):
     try:
         embs = await embed_many(chunks, body.provider)
         await vectors.ensure(tenant)
-        await vectors.delete_document(tenant, doc)  # re-index replaces, never duplicates
-        ids = await vectors.upsert(tenant, doc, body.provider, [(i, c, e) for i, (c, e) in enumerate(zip(chunks, embs))])
+        # build-then-swap: the previous index stays searchable until the replacement is fully written
+        try:
+            ids = await vectors.upsert(tenant, doc, body.provider, [(i, c, e) for i, (c, e) in enumerate(zip(chunks, embs))], body.index_version)
+        except Exception:
+            await vectors.delete_document(tenant, doc, version=body.index_version)  # discard the partial replacement, keep the old index
+            raise
+        await vectors.delete_document(tenant, doc, below_version=body.index_version)
     except (httpx.HTTPError, ValueError, KeyError):
         METRICS["ai_ingest_failures_total"] += 1
         raise HTTPException(status_code=502, detail={"code": "dependency_unavailable", "message": "embedding or vector store unavailable"})
@@ -299,21 +325,28 @@ async def ingest(body: IngestIn):
 
 
 @app.post("/v1/search", dependencies=[Depends(require_token)])
-async def search(body: SearchIn):
+async def search(body: SearchIn, request: Request):
     try:
         tenant = check_id(body.tenant_id)
+        check_tenant(request, tenant)
     except ValueError:
         raise HTTPException(status_code=422, detail="invalid tenant")
     try:
         (qv,) = await embed_many([body.query], body.provider)
-        hits = await vectors.search(tenant, qv, body.k, body.provider)
+        # hybrid retrieval: dense candidates (wide pool), then rerank with lexical overlap so exact identifiers/names in the query are not lost
+        pool = await vectors.search(tenant, qv, body.k, body.provider, fetch=max(50, body.k * 10))
+        terms = {w for w in re.findall(r"\w+", body.query.lower()) if len(w) >= 4}
+        for h in pool:
+            words = set(re.findall(r"\w+", h["text"].lower()))
+            h["dense_score"] = h["score"]
+            h["score"] = h["score"] + (0.5 * len(terms & words) / len(terms) if terms else 0.0)
+        hits = sorted(pool, key=lambda x: -x["score"])[: body.k]
     except (httpx.HTTPError, ValueError, KeyError):
         raise HTTPException(status_code=502, detail="dependency_unavailable")
     return {"hits": hits, "provider": body.provider}
 
 
-# ---- Sandbox tool API (a stand-in "external" service; NOT a real third party) ----
-_idem: dict[str, dict] = {}
+# ---- Sandbox order lookup (a stand-in "external" service; NOT a real third party). The refund sandbox lives in the API with durable PostgreSQL idempotency. ----
 ORDERS = {"A-1001": {"status": "shipped", "total": 42.5}, "A-1002": {"status": "processing", "total": 19.0}}
 
 
@@ -323,13 +356,3 @@ async def sandbox_order(order_id: str):
     if not o:
         raise HTTPException(status_code=404, detail="order_not_found")
     return {"sandbox": True, "orderId": order_id, **o}
-
-
-@app.post("/v1/sandbox/refunds", dependencies=[Depends(require_token)])
-async def sandbox_refund(payload: dict, idempotency_key: str = Header(min_length=8, max_length=100)):
-    if idempotency_key in _idem:  # replay => same result, no second refund
-        return {**_idem[idempotency_key], "replayed": True}
-    METRICS["ai_sandbox_refunds_total"] += 1
-    res = {"sandbox": True, "refundId": str(uuid.uuid4()), "orderId": str(payload.get("orderId", ""))[:40], "replayed": False}
-    _idem[idempotency_key] = res
-    return res

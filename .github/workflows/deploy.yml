@@ -1,0 +1,40 @@
+# Production deployment workflow (manual, approval-gated). It has NEVER been run: no deployment target exists (see docs/deployment-feasibility.md),
+# and GitHub required reviewers for the "production" environment need GitHub Pro or a public repository.
+# It is written so that it fails closed: without the secrets below it stops before touching anything.
+name: Deploy (manual)
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version to deploy (must have releases/<version>.json and tag v<version>)"
+        required: true
+permissions:
+  contents: read
+  packages: write
+jobs:
+  verify-and-build:
+    runs-on: ubuntu-latest
+    environment: production   # configure required reviewers here (plan-dependent); deployments are limited to main
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "v${{ inputs.version }}", fetch-depth: 0 }
+      - name: Verify the release manifest matches the tag
+        run: node scripts/verify-release.mjs "${{ inputs.version }}"
+      - name: Require deployment secrets (fail closed)
+        env: { HOST: "${{ secrets.DEPLOY_HOST }}", USER_: "${{ secrets.DEPLOY_USER }}", KEY: "${{ secrets.DEPLOY_SSH_KEY }}" }
+        run: |
+          if [ -z "$HOST" ] || [ -z "$USER_" ] || [ -z "$KEY" ]; then echo "No deployment target configured (DEPLOY_HOST/DEPLOY_USER/DEPLOY_SSH_KEY). Nothing was deployed."; exit 1; fi
+      - name: Build images
+        run: |
+          docker build -t ghcr.io/${{ github.repository }}/api:${{ inputs.version }} apps/api
+          docker build -t ghcr.io/${{ github.repository }}/ai:${{ inputs.version }} services/ai
+          docker build -t ghcr.io/${{ github.repository }}/web:${{ inputs.version }} apps/web
+      - name: Push to GHCR
+        run: |
+          echo "${{ secrets.GITHUB_TOKEN }}" | docker login ghcr.io -u "${{ github.actor }}" --password-stdin
+          for s in api ai web; do docker push ghcr.io/${{ github.repository }}/$s:${{ inputs.version }}; done
+      - name: Deploy over SSH (production-like compose override)
+        env: { HOST: "${{ secrets.DEPLOY_HOST }}", USER_: "${{ secrets.DEPLOY_USER }}", KEY: "${{ secrets.DEPLOY_SSH_KEY }}" }
+        run: |
+          install -m 600 /dev/null key && printf '%s\n' "$KEY" > key
+          ssh -i key -o StrictHostKeyChecking=accept-new "$USER_@$HOST" "cd agentsphere && git fetch --tags && git checkout v${{ inputs.version }} && ./scripts/backup.sh && docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --build"

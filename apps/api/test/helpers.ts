@@ -30,6 +30,8 @@ export async function makeAgent(slug: string, workflow: unknown[], opts: { maxSt
 }
 
 export async function newExec(tid: string, agentId: string, input = "hello", extra: Partial<{ tokenBudget: number; timeoutSeconds: number; createdBy: string }> = {}) {
+  // fixtures create hundreds of executions a day; keep the shared test tenants below their plan limits (quota tests use their own fresh tenants)
+  await prisma.usageLimit.updateMany({ where: { tenantId: tid, maxExecutionsPerDay: { lt: 1_000_000 } }, data: { maxExecutionsPerDay: 1_000_000, maxTokensPerDay: 100_000_000 } });
   const { execution } = await createExecution({ tenantId: tid, agentId, input, tokenBudget: extra.tokenBudget ?? 2000, timeoutSeconds: extra.timeoutSeconds ?? 60, createdBy: extra.createdBy });
   return execution.id as string;
 }

@@ -5,7 +5,11 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 const LOOKUP_SCHEMA = { type: "object", properties: { orderId: { type: "string", pattern: "^[A-Za-z0-9-]{1,20}$" } }, required: ["orderId"] };
 const LOOKUP_CFG = { kind: "http", method: "GET", urlTemplate: "http://ai:8009/v1/sandbox/orders/{orderId}", allowedHosts: ["ai"] };
-const REFUND_CFG = { kind: "http", method: "POST", urlTemplate: "http://ai:8009/v1/sandbox/refunds", allowedHosts: ["ai"] };
+// SANDBOX refund receiver with durable (PostgreSQL) idempotency, hosted by the API itself. Not a real payment provider.
+const REFUND_CFG = { kind: "http", method: "POST", urlTemplate: "http://api:4009/internal/sandbox/refunds", allowedHosts: ["api"] };
+// GENUINE external integration: public Frankfurter exchange-rate API (free, no key). Read-only GET with allowlisted host, SSRF guard, timeout and retries.
+const FX_SCHEMA = { type: "object", properties: { base: { type: "string", pattern: "^[A-Z]{3}$" }, symbols: { type: "string", pattern: "^[A-Z]{3}$" } }, required: ["base", "symbols"] };
+const FX_CFG = { kind: "http", method: "GET", urlTemplate: "https://api.frankfurter.dev/v1/latest?base={base}&symbols={symbols}", allowedHosts: ["api.frankfurter.dev"] };
 const WORKFLOW = [{ type: "retrieve" }, { type: "generate", instruction: "Answer the user using the handbook excerpts. Be brief." }];
 const pw = process.env.SEED_PASSWORD;
 if (!pw || pw.length < 12) throw new Error("SEED_PASSWORD (>=12 chars) required");
@@ -53,8 +57,13 @@ async function main() {
       update: { schemaJson: LOOKUP_SCHEMA, config: REFUND_CFG, requiresApproval: true },
       create: { tenantId: t.id, name: "issue_refund", description: "Issue a SANDBOX refund (requires human approval)", schemaJson: LOOKUP_SCHEMA, config: REFUND_CFG, requiresApproval: true },
     });
-    for (const tl of [lookup, refund]) {
-      await prisma.toolVersion.upsert({ where: { toolId_version: { toolId: tl.id, version: 1 } }, update: {}, create: { tenantId: t.id, toolId: tl.id, version: 1, schemaJson: LOOKUP_SCHEMA } });
+    const fx = await prisma.tool.upsert({
+      where: { tenantId_name: { tenantId: t.id, name: "exchange_rate" } },
+      update: { schemaJson: FX_SCHEMA, config: FX_CFG },
+      create: { tenantId: t.id, name: "exchange_rate", description: "Live exchange rate from the public Frankfurter API (EXTERNAL, real)", schemaJson: FX_SCHEMA, config: FX_CFG },
+    });
+    for (const tl of [lookup, refund, fx]) {
+      await prisma.toolVersion.upsert({ where: { toolId_version: { toolId: tl.id, version: 1 } }, update: {}, create: { tenantId: t.id, toolId: tl.id, version: 1, schemaJson: tl.name === "exchange_rate" ? FX_SCHEMA : LOOKUP_SCHEMA } });
       await prisma.agentTool.upsert({ where: { agentId_toolId: { agentId: agent.id, toolId: tl.id } }, update: {}, create: { tenantId: t.id, agentId: agent.id, toolId: tl.id } });
     }
     const ks = await prisma.knowledgeSource.upsert({ where: { tenantId_name: { tenantId: t.id, name: "handbook" } }, update: {}, create: { tenantId: t.id, name: "handbook" } });

@@ -241,7 +241,7 @@ r.post("/ingestion-jobs/:id/retry", g(BUILD), wrap(async (req, res) => { // cont
 }));
 r.post("/knowledge/search", g(ALL, "knowledge:read"), validate(z.object({ query: z.string().min(1).max(500), k: z.number().int().min(1).max(10).default(4) })), wrap(async (req, res) => {
   // tenant id comes ONLY from the credential; the vector store additionally filters by it
-  const out = await aiPost<any>("/v1/search", { tenant_id: tid(req), query: req.body.query, k: req.body.k, provider: EMBED_PROVIDER() }, 60_000).catch(() => { throw new HttpError(502, "search_unavailable", "Search unavailable"); });
+  const out = await aiPost<any>("/v1/search", { tenant_id: tid(req), query: req.body.query, k: req.body.k, provider: EMBED_PROVIDER() }, 60_000, { tenantId: tid(req) }).catch(() => { throw new HttpError(502, "search_unavailable", "Search unavailable"); });
   if (out.status !== 200) throw new HttpError(502, "search_unavailable", "Search unavailable");
   res.json(out.body);
 }));
@@ -289,7 +289,7 @@ r.post("/executions/:id/cancel", g(RUN), wrap(async (req, res) => {
 
 // ======== Approvals ========
 r.get("/approvals", g(["ORG_OWNER", "WORKFLOW_OPERATOR", "AUDITOR"]), wrap(async (req, res) => {
-  const items = await prisma.execution.findMany({ where: { tenantId: tid(req), status: "WAITING_APPROVAL" }, orderBy: { createdAt: "asc" }, take: 100, select: { id: true, input: true, createdBy: true, createdAt: true, agent: { select: { name: true } }, approvalEvents: { where: { decision: "REQUESTED" }, orderBy: { createdAt: "desc" }, take: 1, select: { reason: true, stepIdx: true } } } });
+  const items = await prisma.execution.findMany({ where: { tenantId: tid(req), status: "WAITING_APPROVAL" }, orderBy: { createdAt: "desc" }, take: 100, select: { id: true, input: true, createdBy: true, createdAt: true, agent: { select: { name: true } }, approvalEvents: { where: { decision: "REQUESTED" }, orderBy: { createdAt: "desc" }, take: 1, select: { reason: true, stepIdx: true } } } });
   res.json({ items });
 }));
 r.post("/approvals/:id/decision", g(OPS), validate(z.object({ decision: z.enum(["APPROVED", "REJECTED"]), reason: z.string().max(300).optional() })), wrap(async (req, res) => {
@@ -303,7 +303,7 @@ r.post("/approvals/:id/decision", g(OPS), validate(z.object({ decision: z.enum([
     const next = decision === "APPROVED" ? "QUEUED" : "CANCELLED";
     const moved = await tx.execution.updateMany({ where: { id, tenantId: tid(req), status: "WAITING_APPROVAL" }, data: { status: next, lockedUntil: null, ...(decision === "REJECTED" ? { finishedAt: new Date(), error: "approval_rejected" } : {}) } });
     if (moved.count !== 1 || !reqEv) throw new HttpError(409, "not_pending", "Execution is not awaiting approval"); // double decisions / bypass attempts end here
-    await tx.approvalEvent.create({ data: { tenantId: tid(req), executionId: id, decision, actorId: uid(req), reason, stepIdx: reqEv.stepIdx } });
+    await tx.approvalEvent.create({ data: { tenantId: tid(req), executionId: id, decision, actorId: uid(req), reason, stepIdx: reqEv.stepIdx, snapshotHash: reqEv.snapshotHash, snapshot: (reqEv.snapshot ?? undefined) as any } });
     return next;
   });
   if (out === "QUEUED") await enqueueExecution(id);

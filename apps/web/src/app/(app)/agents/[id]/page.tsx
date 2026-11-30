@@ -14,6 +14,8 @@ export default function AgentDetail() {
   const [role, setRole] = useState<any>();
   useEffect(() => setRole(getSession()?.role), []);
   const agent = useQuery({ queryKey: ["agent", id], queryFn: () => api(`/v1/agents/${id}/detail`) });
+  const provs = useQuery({ queryKey: ["prov-cfg"], queryFn: () => api("/v1/provider-configs") });
+  const [provCfg, setProvCfg] = useState<string>("");
   const tools = useQuery({ queryKey: ["tools-all"], queryFn: () => api("/v1/tools?limit=100") });
   const [steps, setSteps] = useState<Step[]>([]);
   const [maxSteps, setMaxSteps] = useState(8);
@@ -21,9 +23,9 @@ export default function AgentDetail() {
   const [prompt, setPrompt] = useState("");
   const [input, setInput] = useState(""); const [budget, setBudget] = useState(2000);
   const [msg, setMsg] = useState("");
-  useEffect(() => { if (agent.data) { setSteps(agent.data.workflow ?? []); setMaxSteps(agent.data.maxSteps); setAttached(agent.data.agentTools.map((t: any) => t.tool.id)); } }, [agent.data]);
+  useEffect(() => { if (agent.data) { setSteps(agent.data.workflow ?? []); setMaxSteps(agent.data.maxSteps); setProvCfg(agent.data.providerConfigId ?? ""); setAttached(agent.data.agentTools.map((t: any) => t.tool.id)); } }, [agent.data]);
   const refresh = () => qc.invalidateQueries({ queryKey: ["agent", id] });
-  const save = useMutation({ mutationFn: async () => { await api(`/v1/agents/${id}`, { method: "PATCH", body: { workflow: steps, maxSteps } }); await api(`/v1/agents/${id}/tools`, { method: "PUT", body: { toolIds: attached } }); }, onSuccess: () => { setMsg("Saved"); refresh(); } });
+  const save = useMutation({ mutationFn: async () => { await api(`/v1/agents/${id}`, { method: "PATCH", body: { workflow: steps, maxSteps, providerConfigId: provCfg || null } }); await api(`/v1/agents/${id}/tools`, { method: "PUT", body: { toolIds: attached } }); }, onSuccess: () => { setMsg("Saved"); refresh(); } });
   const addPrompt = useMutation({ mutationFn: () => api(`/v1/agents/${id}/prompts`, { body: { content: prompt } }), onSuccess: () => { setPrompt(""); refresh(); } });
   const act = useMutation({ mutationFn: ({ v, a }: { v: number; a: string }) => api(`/v1/agents/${id}/prompts/${v}/${a}`, { method: "POST" }), onSuccess: refresh });
   const run = useMutation({ mutationFn: () => api("/v1/executions", { body: { agentId: id, input, tokenBudget: budget }, headers: { "Idempotency-Key": crypto.randomUUID() } }), onSuccess: (r: any) => router.push(`/executions/${r.id}`) });
@@ -35,6 +37,7 @@ export default function AgentDetail() {
       <Card title="Workflow (structured builder)">
         <WorkflowBuilder steps={steps} tools={names} onChange={setSteps} readOnly={!edit} />
         <Field label="Maximum steps (hard bound)">{(i) => <input id={i} type="number" min={1} max={50} value={maxSteps} disabled={!edit} onChange={(e) => setMaxSteps(Number(e.target.value))} className={inputCls} />}</Field>
+        <Field label="Provider configuration">{(i) => <select id={i} disabled={!edit} value={provCfg} onChange={(e) => setProvCfg(e.target.value)} className={inputCls}><option value="">(default provider)</option>{(provs.data?.items ?? []).map((c: any) => <option key={c.id} value={c.id}>{c.provider} / {c.model}</option>)}</select>}</Field>
         <fieldset className="mb-3"><legend className="text-sm font-medium">Tool allowlist</legend>
           {(tools.data?.items ?? []).map((t: any) => (
             <label key={t.id} className="mr-4 inline-flex items-center gap-1 text-sm"><input type="checkbox" disabled={!edit} checked={attached.includes(t.id)} onChange={(e) => setAttached(e.target.checked ? [...attached, t.id] : attached.filter((x) => x !== t.id))} />{t.name}{t.requiresApproval && " (approval)"}</label>))}

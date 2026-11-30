@@ -1,0 +1,1 @@
+{"incident":"INC-05 incorrect tool execution","detection":"Tool issue_refund requires approval: {\"orderId\":\"A-1002\"}","contained":"rejected, 0 tool calls","recovered":"approved correct call executed once","regression":"invalid_tool_args blocks malformed order id"}

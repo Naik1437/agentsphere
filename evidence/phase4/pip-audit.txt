@@ -1,0 +1,6 @@
+Unable to find image 'python:3.11-slim' locally
+3.11-slim: Pulling from library/python
+Digest: sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+Status: Downloaded newer image for python:3.11-slim
+[notice] To update, run: pip install --upgrade pip
+No known vulnerabilities found

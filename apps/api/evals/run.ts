@@ -7,8 +7,8 @@ const ds = JSON.parse(readFileSync(new URL("./regression.json", import.meta.url)
 const gw = process.argv.includes("--gateway") ? process.argv[process.argv.indexOf("--gateway") + 1] : null;
 function signed(url: string, body: string) {
   const ts = Math.floor(Date.now() / 1000).toString(), nonce = randomUUID();
-  const canon = ["POST", new URL(url).pathname, ts, nonce, createHash("sha256").update(body).digest("hex")].join(String.fromCharCode(10));
-  return { "x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-sig": createHmac("sha256", process.env.INTERNAL_SIGNING_KEY!).update(canon).digest("hex") };
+  const canon = ["POST", new URL(url).pathname, ts, nonce, "-", createHash("sha256").update(body).digest("hex")].join(String.fromCharCode(10));
+  return { "x-internal-tenant": "-", "x-internal-kid": createHash("sha256").update(process.env.INTERNAL_SIGNING_KEY!).digest("hex").slice(0, 8), "x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-sig": createHmac("sha256", process.env.INTERNAL_SIGNING_KEY!).update(canon).digest("hex") };
 }
 const re = (s: string) => new RegExp(s.replace(/^\(\?i\)/, ""), s.startsWith("(?i)") ? "i" : "");
 

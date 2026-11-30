@@ -1,0 +1,1 @@
+{"incident":"INC-04 cross-tenant retrieval","reproduced":"caller signs for one tenant but names another in the body; now refused with 403 at the AI service","detection":"canary sweep across tenants","contained":"API derives tenant from credential; client tenant ids ignored","regression":"attack with body/query/header tenant ids returns no canary"}

@@ -1,0 +1,4 @@
+automatic delivery, ephemeral Alertmanager storage, no manual post:
+alertmanager_notifications_total{integration="webhook"} 1
+api_alerts_received_total 1
+api-1  | {"ts":"2026-11-30T12:32:03.683Z","level":"warn","msg":"alert","name":"WatchdogTest","status":"firing","summary":"Always-firing test alert used to verify the Prometheus -> Alertmanager -> API webhook path."}

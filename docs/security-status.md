@@ -24,9 +24,22 @@ Tenant scoping on every query (credential-derived tenant id; 404 for foreign ids
 - **JWT signing-key rotation**: access tokens carry a `kid`; `JWT_ACCESS_SECRET_PREVIOUS` allows verification of tokens issued before rotation; retiring the previous key invalidates them; unknown kid, forged and non-HS256 tokens are refused; sessions survive a rotation end to end (tested). Refresh tokens are opaque and unaffected.
 - **A real bug found and fixed during this change**: under the RLS client Prisma returns `Bytes` columns in a different shape, which silently corrupted worker ingestion (text files indexed as base64 text, PDFs failed to parse). The worker now normalizes with `toBuf`, with a regression test.
 
+## Closed in message 6 (audit remediation; evidence in evidence/phase4/)
+- **Inference spending**: direct and streaming inference reserve quota atomically before any provider call (prompt estimate + hard output cap), the provider is given the output limit, reservations are settled with provider counts or a conservative estimate (also when a stream is interrupted), and failures release the hold. Execution creation and direct inference share the same budget.
+- **Approval binding**: approvals carry a SHA-256 of the exact action (tool id/version/schema hash/config hash, canonical arguments, execution input, workflow, prompt version); any change re-requests approval, and an approval is single-use (replays need a new one).
+- **Durable idempotency**: tool intent is persisted before the outbound call; the refund sandbox is a PostgreSQL-backed, signed, tenant-bound receiver with a unique (tenant, Idempotency-Key). This gives at-least-once delivery with receiver-side deduplication; **exactly-once is not claimed** for third parties.
+- **Composite foreign keys** on 16 child relationships; cross-tenant updates and inserts fail in PostgreSQL itself.
+- **Provider configuration** (model + authorized, decrypted-on-use secret) now drives gateway calls from the API, streaming and the engine.
+- **Versioned re-index** keeps the previous index until the replacement is written.
+- **Deadline/cancel propagation** into in-flight inference and tool HTTP requests.
+- **Internal service identity**: the signature covers the tenant the call acts for; the AI service refuses a body tenant different from the signed tenant; previous signing key accepted during rotation.
+- **Restricted cross-tenant DB role**: no DELETE, no writes to prompts/tools/documents/chunks/approvals/tool actions, AuditLog INSERT only.
+- **Real external API** (Frankfurter) behind the same SSRF guard.
+
 ## Known weaknesses (not hidden)
 - Prompt-injection defense is delimiting + flagging + allowlist/approval, not a classifier.
-- The Postgres owner role is a superuser (Docker image default); it is not used at runtime.
-- The internal signing key is a shared secret (see above); no per-tenant credential and no key rotation procedure for `INTERNAL_SIGNING_KEY` (change requires restarting api, worker and ai together).
-- No Alertmanager notification channel beyond the API webhook (logs); the automatic Prometheus -> Alertmanager -> API delivery could not be reproduced in the final runs (see `docs/operations.md`).
-- HTTPS is a self-signed local certificate; there is no public deployment.
+- The internal signing key is a shared secret: any holder (api, worker, ai) can sign any tenant; there is no per-service identity or mTLS.
+- The owner role is a superuser (Docker default); it is not used at runtime. The worker's tenant lookup and the sweeper use the restricted cross-tenant role.
+- Stream accounting after an interruption is an estimate (characters / 4), not a provider count.
+- Qdrant points written before versioning have no version field; they are replaced on the next re-index and dedupe by (document, ordinal) at search time.
+- No Alertmanager receiver other than the API webhook; HTTPS is self-signed locally; no public deployment.

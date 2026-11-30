@@ -33,7 +33,9 @@ jobs:
       DATABASE_URL: postgresql://agentsphere:ci-only-password@localhost:5432/agentsphere?schema=public
       APP_DATABASE_URL: postgresql://agentsphere_app:ci-only-app-pw@localhost:5432/agentsphere?schema=public
       APP_DB_PASSWORD: ci-only-app-pw
-      SYSTEM_DATABASE_URL: postgresql://agentsphere_system:ci-only-sys-pw@localhost:5432/agentsphere?schema=public
+      # fixtures connect as the owner (they create arbitrary rows); the restricted cross-tenant role is tested through RESTRICTED_SYSTEM_DATABASE_URL
+      SYSTEM_DATABASE_URL: postgresql://agentsphere:ci-only-password@localhost:5432/agentsphere?schema=public
+      RESTRICTED_SYSTEM_DATABASE_URL: postgresql://agentsphere_system:ci-only-sys-pw@localhost:5432/agentsphere?schema=public
       SYSTEM_DB_PASSWORD: ci-only-sys-pw
       INTERNAL_SIGNING_KEY: ci-only-internal-signing-key-0123456789abcdef
       REDIS_URL: redis://localhost:6379
@@ -126,12 +128,45 @@ jobs:
         run: |
           if git ls-files | grep -Ei '(^|/)\.env$|\.docx$|\.key$|\.pem$|requirements-matrix\.csv'; then echo "forbidden file tracked"; exit 1; fi
           if git grep -nEi '(BEGIN (RSA |EC )?PRIVATE KEY|ghp_[A-Za-z0-9]{30,}|sk-[A-Za-z0-9]{30,}|AKIA[0-9A-Z]{16})' -- . ':!.github'; then echo "possible secret"; exit 1; fi
-      - name: Dependency audit (reported; high findings that need major upgrades are tracked in docs/security-status.md)
-        continue-on-error: true
+      - name: "Dependency audit (BLOCKING - any high/critical production vulnerability fails the build)"
         run: |
           (cd apps/api && npm ci --silent && npm audit --omit=dev --audit-level=high)
           (cd apps/web && npm ci --silent && npm audit --omit=dev --audit-level=high)
           pip install pip-audit && pip-audit -r services/ai/requirements.txt
-      - name: Trivy filesystem scan (vulnerabilities, secrets, misconfig; reported, non-blocking)
+      - name: Trivy secret scan (BLOCKING)
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --scanners secret --exit-code 1 --skip-dirs node_modules,.git /src
+      - name: Trivy vulnerability scan (reported; fixable HIGH/CRITICAL only; non-blocking because base-image findings are outside our control)
         continue-on-error: true
-        run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --exit-code 0 /src
+        run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs node_modules,.git /src
+
+  e2e:
+    # Browser tests against the real compose stack WITHOUT Ollama (mock provider). Free runner; ~6 minutes.
+    # NON-BLOCKING until it has been proven stable on GitHub-hosted runners (it has only been run locally).
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 20
+    needs: [api, web, ai]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Generate env and TLS certificate
+        run: |
+          node scripts/gen-env.mjs
+          docker run --rm -v "$PWD/infra/certs:/certs" alpine/openssl req -x509 -newkey rsa:2048 -nodes -days 2 -keyout /certs/dev.key -out /certs/dev.crt -subj "/CN=localhost" -addext "subjectAltName=DNS:localhost,IP:127.0.0.1"
+          sudo chmod -R a+r infra/certs
+      - name: Start the stack
+        run: |
+          docker compose up -d --build
+          for i in $(seq 1 60); do [ "$(docker compose ps --format '{{.Status}}' | grep -vc healthy)" = 0 ] && break; sleep 5; done
+          docker compose ps
+          docker compose exec -T api npm run seed
+      - name: Playwright (flows that do not need Ollama)
+        working-directory: apps/web
+        run: |
+          npm ci
+          npx playwright install --with-deps chromium
+          export SEED_PASSWORD=$(grep ^SEED_PASSWORD ../../.env | cut -d= -f2-)
+          npx playwright test e2e/closure.spec.ts e2e/audit6.spec.ts -g "httpOnly|tool configuration|tenant workflows|provider configuration|operator and auditor|auditor and operator"
+      - if: failure()
+        run: docker compose logs --tail 100 api worker ai

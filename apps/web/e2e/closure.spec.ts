@@ -42,6 +42,7 @@ test("tool configuration: builder registers an HTTP tool, unsafe URLs are refuse
   await b.getByLabel("URL template").fill("http://ai:8009/v1/sandbox/orders/{orderId}");
   await b.getByLabel("Allowed host").fill("ai");
   await b.getByRole("button", { name: "Register tool" }).click();
+  await b.getByLabel("Filter tools by name").fill(name);
   const row = b.getByRole("table", { name: "Tools" }).getByRole("row", { name: new RegExp(name) });
   await expect(row).toBeVisible();
   await expect(row).toContainText("v1");
@@ -55,6 +56,7 @@ test("tool configuration: builder registers an HTTP tool, unsafe URLs are refuse
   const o = await browser.newPage({ baseURL: process.env.E2E_BASE_URL ?? "http://localhost:3009" });
   await login(o, "acme", "owner@acme.test");
   await nav(o).getByRole("link", { name: "Tools" }).click();
+  await o.getByLabel("Filter tools by name").fill(name);
   await o.getByRole("table", { name: "Schema proposals" }).getByRole("row", { name: new RegExp(name) }).getByRole("button", { name: "Approve" }).click();
   await expect(o.getByRole("table", { name: "Tools" }).getByRole("row", { name: new RegExp(name) })).toContainText("v2");
   await b.close(); await o.close();

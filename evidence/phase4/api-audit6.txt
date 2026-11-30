@@ -1,0 +1,203 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > concurrent reservations can never exceed the daily limit
+{"ts":"2026-11-30T12:33:03.449Z","level":"info","msg":"request","requestId":"68e55f91-c1b9-46aa-a84e-09757402483d","method":"POST","path":"/login","status":200,"ms":249}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > concurrent reservations can never exceed the daily limit
+{"ts":"2026-11-30T12:33:03.717Z","level":"info","msg":"request","requestId":"aa9df5d4-03bc-42ef-b3e6-f916a64a2150","method":"POST","path":"/admin/tenants","status":201,"ms":251}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > concurrent reservations can never exceed the daily limit
+{"ts":"2026-11-30T12:33:03.930Z","level":"info","msg":"request","requestId":"c47b1a57-d361-40e4-b49f-0c5e0453a972","method":"POST","path":"/login","status":200,"ms":122}
+
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > concurrent reservations can never exceed the daily limit 1112ms
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:04.426Z","level":"info","msg":"request","requestId":"60531081-f2f8-493c-bdc7-a09818e51363","method":"POST","path":"/login","status":200,"ms":125}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:04.713Z","level":"info","msg":"request","requestId":"511257c6-79a6-4bfb-a105-4a94a1a90862","method":"POST","path":"/admin/tenants","status":201,"ms":231}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:04.888Z","level":"info","msg":"request","requestId":"47bd0e54-5911-4466-9a35-59ed8bf47006","method":"POST","path":"/login","status":200,"ms":166}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:04.949Z","level":"info","msg":"request","requestId":"09de9b49-6c30-49ba-9d7f-50fbffb21fff","method":"POST","path":"/providers/generate","status":200,"ms":58}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:05.013Z","level":"info","msg":"request","requestId":"382fb1b2-3707-46f2-9f9d-59f009d67f0f","method":"POST","path":"/v1/executions","status":429,"ms":29}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:05.044Z","level":"info","msg":"request","requestId":"3ab54ca9-4891-4bae-a1f8-01f06dc11849","method":"POST","path":"/v1/providers/generate","status":429,"ms":18}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+{"ts":"2026-11-30T12:33:05.107Z","level":"info","msg":"request","requestId":"09c63fe2-4cbe-4154-ac39-762e16d12e42","method":"POST","path":"/providers/generate","status":200,"ms":54}
+
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate) 810ms
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails
+{"ts":"2026-11-30T12:33:05.238Z","level":"info","msg":"request","requestId":"67e23300-0060-4293-8f98-c7501e919d70","method":"POST","path":"/login","status":200,"ms":127}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails
+{"ts":"2026-11-30T12:33:05.367Z","level":"info","msg":"request","requestId":"31cbb891-201d-41d4-9715-4e5dc6f24786","method":"POST","path":"/admin/tenants","status":201,"ms":126}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails
+{"ts":"2026-11-30T12:33:05.501Z","level":"info","msg":"request","requestId":"0383dc9f-4ce9-4dfe-a282-00c8182be0c2","method":"POST","path":"/login","status":200,"ms":129}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails
+{"ts":"2026-11-30T12:33:05.535Z","level":"info","msg":"request","requestId":"d399969b-a588-4512-9f02-599eb718ef8a","method":"POST","path":"/providers/generate","status":200,"ms":31}
+
+stdout | test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails
+{"ts":"2026-11-30T12:33:05.545Z","level":"info","msg":"request","requestId":"6dc82e7d-0791-4f52-aaaa-1d551ddcc292","method":"POST","path":"/v1/providers/generate","status":400,"ms":5}
+
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails 438ms
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > engine: budget exhaustion stops further model calls (remaining-budget limit + conservative accounting) 161ms
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required)
+{"ts":"2026-11-30T12:33:05.918Z","level":"info","msg":"request","requestId":"740f72e1-6bea-4d4a-b3bd-2cef12c7fcd7","method":"POST","path":"/login","status":200,"ms":129}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required)
+{"ts":"2026-11-30T12:33:05.955Z","level":"info","msg":"request","requestId":"43c23107-a512-43ac-8fa3-88aea6848be0","method":"POST","path":"/approvals/ff8bb616-96ee-4f21-a12e-0fb1c6c0aba2/decision","status":200,"ms":33}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required)
+{"ts":"2026-11-30T12:33:06.116Z","level":"info","msg":"request","requestId":"51a124a2-d60c-49dc-84b0-183228860c1c","method":"POST","path":"/login","status":200,"ms":121}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required)
+{"ts":"2026-11-30T12:33:06.144Z","level":"info","msg":"request","requestId":"e3068c71-de2f-4491-8e9a-b68446830cbf","method":"POST","path":"/approvals/ff8bb616-96ee-4f21-a12e-0fb1c6c0aba2/decision","status":200,"ms":25}
+
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required) 496ms
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval
+{"ts":"2026-11-30T12:33:06.390Z","level":"info","msg":"request","requestId":"8b8e0890-acea-4455-9766-bccbc2fac19a","method":"POST","path":"/login","status":200,"ms":122}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval
+{"ts":"2026-11-30T12:33:06.410Z","level":"info","msg":"request","requestId":"c510f5be-a20c-405e-a28c-bf4d96130e16","method":"POST","path":"/approvals/63a3adc1-d82f-450e-a685-6c855f77bc67/decision","status":200,"ms":18}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval
+{"ts":"2026-11-30T12:33:06.640Z","level":"info","msg":"request","requestId":"81578dd0-0092-4f3f-b0e3-4e45d22ca247","method":"POST","path":"/login","status":200,"ms":109}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval
+{"ts":"2026-11-30T12:33:06.659Z","level":"info","msg":"request","requestId":"96494d85-f6cd-4f81-8611-887c58166edb","method":"POST","path":"/approvals/e7eb6543-f82f-4c7c-9f17-c1c199a94832/decision","status":200,"ms":16}
+
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval 480ms
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > an unchanged action runs once; the approval is single-use, so a replay needs a new approval
+{"ts":"2026-11-30T12:33:06.845Z","level":"info","msg":"request","requestId":"2179dca3-ff9f-46c7-a8b7-cb8956bdc3b9","method":"POST","path":"/login","status":200,"ms":106}
+
+stdout | test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > an unchanged action runs once; the approval is single-use, so a replay needs a new approval
+{"ts":"2026-11-30T12:33:06.863Z","level":"info","msg":"request","requestId":"847decd3-2be7-4047-b490-e2b582103156","method":"POST","path":"/approvals/2ee121bd-b63e-402b-a480-b53b4b3782c5/decision","status":200,"ms":15}
+
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > an unchanged action runs once; the approval is single-use, so a replay needs a new approval 249ms
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.963Z","level":"info","msg":"request","requestId":"9bc25c03-4ab9-41cf-ab82-aacb87889404","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":10}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.979Z","level":"info","msg":"request","requestId":"33d4718f-1109-4167-859c-22bf645aff6c","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":20}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.988Z","level":"info","msg":"request","requestId":"50e58bb5-ddc3-4ae5-8a01-dc479ec3b7f2","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":31}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.989Z","level":"info","msg":"request","requestId":"bb16442e-3cdd-4523-98c3-4c0239cd2cf8","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":34}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.992Z","level":"info","msg":"request","requestId":"02348b74-6833-4491-a6c6-ee40394bfd6d","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":36}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row
+{"ts":"2026-11-30T12:33:06.993Z","level":"info","msg":"request","requestId":"88c991b1-7b5b-4fba-a6ce-b030e8d9f486","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":29}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests
+{"ts":"2026-11-30T12:33:07.004Z","level":"info","msg":"request","requestId":"6740a0f6-f98f-4830-84fd-c9265f669be1","method":"POST","path":"/internal/sandbox/refunds","status":401,"ms":1}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests
+{"ts":"2026-11-30T12:33:07.010Z","level":"info","msg":"request","requestId":"e22ca712-d373-42ee-ac72-ffa455c284bb","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":4}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests
+{"ts":"2026-11-30T12:33:07.012Z","level":"info","msg":"request","requestId":"9f39ad55-f73f-4ea8-a8ba-b752fe474e75","method":"POST","path":"/internal/sandbox/refunds","status":401,"ms":1}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests
+{"ts":"2026-11-30T12:33:07.014Z","level":"info","msg":"request","requestId":"66f0f7b6-a6d6-4292-92d4-c2c775014cf7","method":"POST","path":"/internal/sandbox/refunds","status":401,"ms":1}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > crash recovery: a pending intent whose external effect already happened is replayed with the SAME key and creates no second refund
+{"ts":"2026-11-30T12:33:07.056Z","level":"info","msg":"request","requestId":"ec144d56-89d7-4d8d-9d6b-c0383102b909","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":3}
+
+stdout | test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > crash recovery: a pending intent whose external effect already happened is replayed with the SAME key and creates no second refund
+{"ts":"2026-11-30T12:33:07.101Z","level":"info","msg":"request","requestId":"f05775e6-a379-492b-8777-1979d98899b5","method":"POST","path":"/internal/sandbox/refunds","status":200,"ms":4}
+
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row 61ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests 16ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > crash recovery: a pending intent whose external effect already happened is replayed with the SAME key and creates no second refund 111ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the intent row exists BEFORE the outbound call (visible to the receiver side) 76ms
+ ✓ test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > re-pointing child rows at another tenant is rejected for every guarded relationship 42ms
+ ✓ test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > direct cross-tenant inserts are rejected 42ms
+ ✓ test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > legitimate same-tenant rows are unaffected 10ms
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.405Z","level":"info","msg":"request","requestId":"e56fac86-c074-4065-ba95-c67968776ac4","method":"POST","path":"/login","status":200,"ms":105}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.520Z","level":"info","msg":"request","requestId":"65404276-fe96-45d5-8eb1-4369d44a3b54","method":"POST","path":"/login","status":200,"ms":112}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.537Z","level":"info","msg":"request","requestId":"644f66ce-6d59-404c-86b6-f21edb89f3e9","method":"POST","path":"/secrets","status":201,"ms":14}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.557Z","level":"info","msg":"request","requestId":"abfc62db-584a-4f45-9188-dd0b5871bee7","method":"POST","path":"/provider-configs","status":201,"ms":18}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.595Z","level":"info","msg":"request","requestId":"1fc9c805-ad27-49d5-8598-d4291c3965fe","method":"POST","path":"/providers/generate","status":200,"ms":36}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.604Z","level":"info","msg":"request","requestId":"f69ed6fd-dac1-4b14-a67c-ec4ec6e5eafc","method":"POST","path":"/v1/providers/generate","status":404,"ms":6}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.619Z","level":"info","msg":"request","requestId":"3f0610c0-6ae4-4b00-ac1d-52ee055c9ae4","method":"POST","path":"/v1/providers/generate","status":409,"ms":9}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.637Z","level":"info","msg":"request","requestId":"b95bd8c1-9ee7-4508-928e-2788664598ad","method":"POST","path":"/secrets","status":201,"ms":11}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.645Z","level":"info","msg":"request","requestId":"c2d597e7-1713-43c5-8188-5cc2893ca8df","method":"POST","path":"/v1/provider-configs","status":404,"ms":6}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.751Z","level":"info","msg":"request","requestId":"3c6a4a25-9889-4bea-a2cb-ba91e1ebd5c4","method":"POST","path":"/login","status":200,"ms":92}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.774Z","level":"info","msg":"request","requestId":"a1fd1f4d-08d2-4604-af87-a1336e42c6d1","method":"PATCH","path":"/agents/bec32091-47bb-4feb-92c2-51674fdd3e0e","status":200,"ms":19}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.869Z","level":"info","msg":"request","requestId":"df0d2a6a-92e9-4139-9d03-9aa10cbe6666","method":"POST","path":"/login","status":200,"ms":92}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.886Z","level":"info","msg":"request","requestId":"1bbe0dc2-2dbd-49a7-8373-a5a426a1d237","method":"POST","path":"/provider-configs","status":201,"ms":14}
+
+stdout | test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks
+{"ts":"2026-11-30T12:33:07.897Z","level":"info","msg":"request","requestId":"5341ef29-def3-45f0-bf43-69841c2166d9","method":"PATCH","path":"/v1/agents/bec32091-47bb-4feb-92c2-51674fdd3e0e","status":404,"ms":7}
+
+ ✓ test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks 600ms
+ ✓ test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > the engine passes the configured model and the DECRYPTED authorized secret to the gateway call 87ms
+ ✓ test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > cancelling an execution aborts the in-flight inference quickly 554ms
+ ✓ test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > the deadline aborts an in-flight model call and an in-flight tool call 2504ms
+ ✓ test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > callHttpTool does not retry once the signal is aborted 2ms
+ ✓ test/audit6.test.ts > P1-8 restricted system role and tenant-bound internal calls > the cross-tenant role can read and append audit rows, but cannot delete data, edit prompts/tools/documents/approvals, or rewrite audit history 134ms
+stdout | test/audit6.test.ts > P1-8 restricted system role and tenant-bound internal calls > a request signed for one tenant is refused by the receiver when it acts on another tenant
+{"ts":"2026-11-30T12:33:11.189Z","level":"info","msg":"request","requestId":"b835bd87-ac2f-4a43-b721-f0b0bcfa41b5","method":"POST","path":"/internal/sandbox/refunds","status":401,"ms":1}
+
+ ✓ test/audit6.test.ts > P1-8 restricted system role and tenant-bound internal calls > a request signed for one tenant is refused by the receiver when it acts on another tenant 12ms
+ ✓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > a real third-party call succeeds with SSRF guard, timeout and retry; the result is a real FX rate 233ms
+stdout | test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > end to end: an agent workflow calls the seeded external tool through the engine
+LIVE-EVIDENCE {"externalTool":"frankfurter","output":"{\"amount\":1,\"base\":\"USD\",\"date\":\"2026-11-27\",\"rates\":{\"EUR\":0.91266}}"}
+
+ ✓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > end to end: an agent workflow calls the seeded external tool through the engine 270ms
+ ✓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > host allowlist, private ranges and argument patterns still protect the external tool (offline) 1ms
+stdout | test/audit6.test.ts > P0-1 streaming: interrupted streams keep their accounting — LIVE > a client that disconnects mid-stream is charged a conservative estimate and the reservation is settled
+{"ts":"2026-11-30T12:33:11.846Z","level":"info","msg":"request","requestId":"c9095cc1-572f-4d52-a6b4-340f69684034","method":"POST","path":"/login","status":200,"ms":148}
+
+stdout | test/audit6.test.ts > P0-1 streaming: interrupted streams keep their accounting — LIVE > a client that disconnects mid-stream is charged a conservative estimate and the reservation is settled
+{"ts":"2026-11-30T12:33:11.988Z","level":"info","msg":"request","requestId":"3cf65582-78f4-4674-96aa-60d2096c8ac0","method":"POST","path":"/admin/tenants","status":201,"ms":138}
+
+stdout | test/audit6.test.ts > P0-1 streaming: interrupted streams keep their accounting — LIVE > a client that disconnects mid-stream is charged a conservative estimate and the reservation is settled
+{"ts":"2026-11-30T12:33:12.134Z","level":"info","msg":"request","requestId":"6e06a3fd-86a5-4ff2-859e-9e1e039dd43c","method":"POST","path":"/login","status":200,"ms":140}
+
+ ✓ test/audit6.test.ts > P0-1 streaming: interrupted streams keep their accounting — LIVE > a client that disconnects mid-stream is charged a conservative estimate and the reservation is settled 947ms
+
+ Test Files  1 passed (1)
+      Tests  25 passed (25)
+   Start at  12:33:00
+   Duration  11.73s (tests 83%, import 11%, transform 6%)
+

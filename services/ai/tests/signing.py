@@ -11,11 +11,13 @@ KEY = os.environ.setdefault("INTERNAL_SIGNING_KEY", "test-internal-signing-key-0
 H = {"x-sign-me": "1"}  # sentinel: SignedClient signs only requests that carry it
 
 
-def sign(method: str, path: str, body: bytes, key: str = None, ts: int = None, nonce: str = None) -> dict:
+def sign(method: str, path: str, body: bytes, key: str = None, ts: int = None, nonce: str = None, tenant: str = "-") -> dict:
     ts = str(ts if ts is not None else int(time.time()))
     nonce = nonce or str(uuid.uuid4())
-    canon = "\n".join([method.upper(), path, ts, nonce, hashlib.sha256(body).hexdigest()])
-    return {"x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-sig": hmac.new((key or KEY).encode(), canon.encode(), hashlib.sha256).hexdigest()}
+    canon = "\n".join([method.upper(), path, ts, nonce, tenant, hashlib.sha256(body).hexdigest()])
+    k = key or KEY
+    return {"x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-tenant": tenant, "x-internal-kid": hashlib.sha256(k.encode()).hexdigest()[:8],
+            "x-internal-sig": hmac.new(k.encode(), canon.encode(), hashlib.sha256).hexdigest()}
 
 
 class SignedClient(TestClient):
@@ -29,5 +31,11 @@ class SignedClient(TestClient):
                 headers["content-type"] = "application/json"
             elif "content" in kw:
                 body = kw["content"] if isinstance(kw["content"], bytes) else kw["content"].encode()
-            headers.update(sign(method, url.split("?")[0], body))
+            tenant = "-"
+            if body:
+                try:
+                    tenant = str(json.loads(body).get("tenant_id", "-")).lower()
+                except Exception:
+                    tenant = "-"
+            headers.update(sign(method, url.split("?")[0], body, tenant=tenant))
         return super().request(method, url, headers=headers, **kw)

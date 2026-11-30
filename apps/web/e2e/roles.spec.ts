@@ -83,7 +83,7 @@ test("WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; ca
   const b = await tok("acme", "builder@acme.test");
   const h = { Authorization: `Bearer ${b}` };
   const ag = await (await request.post(`${API}/v1/agents`, { headers: h, data: { name: `e2e-appr-${Date.now()}` } })).json();
-  const tools = (await (await request.get(`${API}/v1/tools?limit=50`, { headers: h })).json()).items.filter((t: any) => t.name === "issue_refund");
+  const tools = (await (await request.get(`${API}/v1/tools?limit=100&q=issue_refund`, { headers: h })).json()).items.filter((t: any) => t.name === "issue_refund");
   await request.put(`${API}/v1/agents/${ag.id}/tools`, { headers: h, data: { toolIds: tools.map((t: any) => t.id) } });
   await request.patch(`${API}/v1/agents/${ag.id}`, { headers: h, data: { workflow: [{ type: "tool", tool: "issue_refund", args: { orderId: "A-1001" } }] } });
   const ex = await (await request.post(`${API}/v1/executions`, { headers: h, data: { agentId: ag.id, input: "e2e refund" } })).json();

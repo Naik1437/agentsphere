@@ -2,6 +2,8 @@ import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config";
 import { signedHeaders } from "../lib/internal-auth";
+import { resolveProvider } from "../lib/provider";
+import { estimateTokens, releaseInference, reserveInference, settleInference } from "../lib/quota";
 import { audit, encrypt, prisma, randomToken, sha256, system } from "../lib/infra";
 import { authenticate, HttpError, requireAccess, validate } from "../middleware/core";
 
@@ -108,24 +110,34 @@ apiRouter.get("/tenants", requireAccess({ roles: [] }), async (req, res, next) =
 });
 
 // ---- Provider gateway proxy (FastAPI). Ollama is real; "mock" is a deterministic fallback. ----
+let tenantIdForAi = "-";
 async function ai(path: string, init?: RequestInit) {
   const url = `${config.AI_SERVICE_URL}${path}`;
-  const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...signedHeaders((init?.method as string) ?? "GET", url, (init?.body as string) ?? "") }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+  const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...signedHeaders((init?.method as string) ?? "GET", url, (init?.body as string) ?? "", tenantIdForAi) }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
   if (!r) throw new HttpError(502, "provider_unavailable", "AI service unreachable");
   return r;
 }
 apiRouter.get("/providers/health", requireAccess({ roles: ["ORG_OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR", "AUDITOR"] }), async (_req, res, next) => {
   try { const r = await ai("/v1/providers/health"); res.status(r.status).json(await r.json()); } catch (e) { next(e); }
 });
-const genIn = z.object({ prompt: z.string().min(1).max(8000), provider: z.enum(["ollama", "mock"]).default("ollama") });
+const genIn = z.object({ prompt: z.string().min(1).max(8000), provider: z.enum(["ollama", "mock"]).default("ollama"), providerConfigId: z.string().uuid().optional(), maxTokens: z.number().int().min(1).max(512).default(128) });
 apiRouter.post("/providers/generate", requireAccess({ roles: ["ORG_OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR"], scope: "providers:invoke" }), validate(genIn), async (req, res, next) => {
+  const tenantId = req.principal!.tenantId;
+  let reservation: string | undefined;
   try {
-    const r = await ai("/v1/generate", { method: "POST", body: JSON.stringify(req.body) });
+    const prov = await resolveProvider(tenantId, { providerConfigId: req.body.providerConfigId, provider: req.body.provider });
+    const promptTokens = estimateTokens(req.body.prompt);
+    reservation = await reserveInference(tenantId, promptTokens + req.body.maxTokens); // atomic, before any provider call
+    const url = `${config.AI_SERVICE_URL}/v1/generate`;
+    const payload = JSON.stringify({ prompt: req.body.prompt, provider: prov.provider, max_tokens: req.body.maxTokens, ...(prov.model ? { model: prov.model } : {}), ...(prov.apiKey ? { api_key: prov.apiKey } : {}) });
+    const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, tenantId) }, body: payload, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+    if (!r) { await releaseInference(tenantId, reservation); throw new HttpError(502, "provider_unavailable", "AI service unreachable"); }
     const body = await r.json();
     if (r.ok) {
-      const u = body.usage ?? { prompt_tokens: 0, completion_tokens: 0 };
-      await prisma.tokenUsage.create({ data: { tenantId: req.principal!.tenantId, provider: body.provider, model: body.model, promptTokens: u.prompt_tokens, completionTokens: u.completion_tokens } });
-    }
-    res.status(r.status).json(body);
-  } catch (e) { next(e); }
+      const u = body.usage ?? {};
+      let pt = u.prompt_tokens || promptTokens, ct = u.completion_tokens || estimateTokens(body.text ?? "");
+      await settleInference(tenantId, reservation, { provider: body.provider, model: body.model, promptTokens: pt, completionTokens: ct, source: u.source === "provider" && u.prompt_tokens ? "provider" : "estimate" });
+    } else await releaseInference(tenantId, reservation);
+    res.status(r.status).json(r.ok ? { ...body, providerConfigId: prov.configId ?? null } : body);
+  } catch (e) { if (reservation) await releaseInference(tenantId, reservation).catch(() => undefined); next(e); }
 });

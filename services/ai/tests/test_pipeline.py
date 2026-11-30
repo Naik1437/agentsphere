@@ -84,7 +84,7 @@ def test_chunking_overlap_and_coverage():
 
 
 def test_output_sanitized(monkeypatch):
-    async def evil(_p, _m=128):
+    async def evil(*_a):
         return {"provider": "ollama", "model": "m", "mock": False, "text": "ok\x00\x07" + "A" * 9000, "usage": {"prompt_tokens": 1, "completion_tokens": 1, "source": "provider"}}
     monkeypatch.setattr(main, "ollama_generate", evil)
     r = client.post("/v1/generate", json={"prompt": "x"}, headers=H).json()
@@ -95,7 +95,7 @@ def test_usage_source_distinguishes_real_from_estimate(monkeypatch):
     m = client.post("/v1/generate", json={"prompt": "a b c", "provider": "mock"}, headers=H).json()
     assert m["usage"]["source"] == "estimate"
 
-    async def real(_p, _m=128):
+    async def real(*_a):
         return {"provider": "ollama", "model": "m", "mock": False, "text": "t", "usage": {"prompt_tokens": 5, "completion_tokens": 2, "source": "provider"}}
     monkeypatch.setattr(main, "ollama_generate", real)
     assert client.post("/v1/generate", json={"prompt": "x"}, headers=H).json()["usage"]["source"] == "provider"
@@ -137,13 +137,6 @@ def test_ingest_validation_errors():
     assert r.status_code == 422 and r.json()["detail"]["code"] == "unsupported_type"
     r = client.post("/v1/ingest", json={**body, "filename": "a.txt", "tenant_id": "../etc"}, headers=H)
     assert r.status_code == 422
-
-
-def test_sandbox_refund_idempotent():
-    k = {**H, "idempotency-key": "idem-" + uuid.uuid4().hex}
-    a = client.post("/v1/sandbox/refunds", json={"orderId": "A-1001"}, headers=k).json()
-    b = client.post("/v1/sandbox/refunds", json={"orderId": "A-1001"}, headers=k).json()
-    assert a["refundId"] == b["refundId"] and b["replayed"] is True
 
 
 def _qdrant_up():

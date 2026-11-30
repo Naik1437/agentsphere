@@ -342,6 +342,7 @@ model TokenUsage {
   promptTokens     Int
   completionTokens Int
   costMicros       BigInt   @default(0)
+  source           String   @default("provider")
   createdAt        DateTime @default(now())
 
   tenant    Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -356,6 +357,9 @@ model ApprovalEvent {
   executionId String
   decision    ApprovalDecision
   stepIdx     Int?
+  snapshotHash String?
+  snapshot    Json?
+  consumedAt  DateTime?
   actorId     String?
   reason      String?
   createdAt   DateTime         @default(now())
@@ -458,6 +462,7 @@ model ToolAction {
   stepIdx     Int
   toolId      String?
   toolName    String
+  idempotencyKey String?
   input       Json
   output      Json?
   status      String
@@ -485,4 +490,26 @@ model ToolSchemaProposal {
   tool   Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
 
   @@index([tenantId, status])
+}
+
+model InferenceReservation {
+  id        String   @id @default(uuid())
+  tenantId  String
+  tokens    Int
+  status    String   @default("RESERVED")
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([tenantId, status])
+}
+
+model SandboxRefund {
+  id             String   @id @default(uuid())
+  tenantId       String
+  idempotencyKey String
+  orderId        String
+  refundId       String
+  createdAt      DateTime @default(now())
+
+  @@unique([tenantId, idempotencyKey])
 }

@@ -86,13 +86,38 @@ for (const r of routes) {
     responses: { "200": r.sse ? { description: "text/event-stream", content: { "text/event-stream": { schema: { type: "string" } } } } : { description: "OK" }, "202": { description: "Accepted (queued)" }, "400": err, "401": err, "403": err, "404": err, "409": err, "429": err },
   };
 }
+// ---- response schemas (contract-tested against real responses in apps/api/test/contract.test.ts)
+const S = {
+  Page: { type: "object", required: ["items", "total", "limit", "offset"], properties: { total: { type: "integer" }, limit: { type: "integer" }, offset: { type: "integer" } } },
+  Agent: { type: "object", required: ["id", "tenantId", "name", "maxSteps"], properties: { id: { type: "string" }, tenantId: { type: "string" }, name: { type: "string" }, description: { type: ["string", "null"] }, maxSteps: { type: "integer" }, workflow: { type: "array" }, providerConfigId: { type: ["string", "null"] } } },
+  ExecutionSummary: { type: "object", required: ["id", "status", "tokensUsed", "tokenBudget"], properties: { id: { type: "string" }, status: { enum: ["QUEUED", "RUNNING", "WAITING_APPROVAL", "SUCCEEDED", "FAILED", "CANCELLED"] }, tokensUsed: { type: "integer" }, tokenBudget: { type: "integer" }, error: { type: ["string", "null"] } } },
+  Execution: { type: "object", required: ["id", "status", "stepCount", "costMicros", "trace"], properties: { id: { type: "string" }, status: { enum: ["QUEUED", "RUNNING", "WAITING_APPROVAL", "SUCCEEDED", "FAILED", "CANCELLED"] }, stepCount: { type: "integer" }, costMicros: { type: "string" }, trace: { type: ["array", "null"] }, toolActions: { type: "array" }, approvalEvents: { type: "array" } } },
+  Tool: { type: "object", required: ["id", "name", "schemaVersion", "requiresApproval", "config"], properties: { id: { type: "string" }, name: { type: "string" }, schemaVersion: { type: "integer" }, requiresApproval: { type: "boolean" }, config: { type: "object" } } },
+  Usage: { type: "object", required: ["days", "daily", "totals", "simulated"], properties: { simulated: { const: true }, daily: { type: "array" }, totals: { type: "object" }, rateMicrosPerToken: { type: "integer" } } },
+  GenerateResult: { type: "object", required: ["provider", "model", "mock", "text", "usage"], properties: { provider: { enum: ["ollama", "mock"] }, model: { type: "string" }, mock: { type: "boolean" }, text: { type: "string" }, fallback_from: { type: "string" }, usage: { type: "object", required: ["prompt_tokens", "completion_tokens", "source"], properties: { prompt_tokens: { type: "integer" }, completion_tokens: { type: "integer" }, source: { enum: ["provider", "estimate"] } } } } },
+  ProviderConfig: { type: "object", required: ["id", "provider", "model", "enabled"], properties: { id: { type: "string" }, provider: { enum: ["ollama", "mock"] }, model: { type: "string" }, secretId: { type: ["string", "null"] }, enabled: { type: "boolean" } } },
+  Ready: { type: "object", required: ["status", "checks"], properties: { status: { enum: ["ready", "not_ready"] }, checks: { type: "object" } } },
+  SseFrame: { description: "Each SSE `data:` line is one JSON object: a token frame {token}, then exactly one terminal frame {done:true, provider, model, mock, usage:{prompt_tokens, completion_tokens, source}} or an {error} frame. If the client disconnects, the server settles the reserved quota with a conservative estimate.", oneOf: [{ type: "object", required: ["token"], properties: { token: { type: "string" } } }, { type: "object", required: ["done", "usage"], properties: { done: { const: true }, usage: { type: "object" } } }, { type: "object", required: ["error"], properties: { error: { type: "string" } } }] },
+};
+const ref = (n) => ({ $ref: `#/components/schemas/${n}` });
+const list = (item) => ({ allOf: [ref("Page"), { type: "object", properties: { items: { type: "array", items: ref(item) } } }] });
+const ok = (schema, desc = "OK") => ({ description: desc, content: { "application/json": { schema } } });
+const R200 = {
+  "get /v1/agents": ok(list("Agent")), "post /v1/agents": ok(ref("Agent"), "Created"), "get /v1/agents/{id}": ok(ref("Agent")),
+  "get /v1/executions": ok(list("ExecutionSummary")), "get /v1/executions/{id}": ok(ref("Execution")),
+  "get /v1/tools": ok(list("Tool")), "get /v1/usage": ok(ref("Usage")), "post /v1/providers/generate": ok(ref("GenerateResult")),
+  "get /v1/provider-configs": ok({ type: "object", properties: { items: { type: "array", items: ref("ProviderConfig") } } }), "post /v1/provider-configs": ok(ref("ProviderConfig"), "Created"),
+  "get /ready": ok(ref("Ready")),
+};
+for (const [k, v] of Object.entries(R200)) { const [m, p] = k.split(" "); if (paths[p]?.[m]) paths[p][m].responses["200"] = v; }
+if (paths["/v1/providers/generate/stream"]) paths["/v1/providers/generate/stream"].post.responses["200"] = { description: "Server-sent events (text/event-stream). Quota is reserved before the provider is called (429 quota_exceeded otherwise).", content: { "text/event-stream": { schema: { type: "string" }, example: ["data: {\"token\": \"Hello\"}", "", "data: {\"done\": true, \"provider\": \"ollama\", \"model\": \"qwen2.5:1.5b\", \"mock\": false, \"usage\": {\"prompt_tokens\": 33, \"completion_tokens\": 4, \"source\": \"provider\"}}", ""].join(String.fromCharCode(10)) } }, "x-frames": ref("SseFrame") };
 const spec = {
   openapi: "3.0.3",
   info: { title: "AgentSphere API", version: "0.2.0", description: "Multi-tenant AI agent platform. Tenant is always derived from the credential. Billing endpoints are simulations. Sandbox tool services are not real third parties." },
   servers: [{ url: "http://localhost:4009" }, { url: "https://localhost:8449/api" }],
   components: {
     securitySchemes: { bearer: { type: "http", scheme: "bearer", bearerFormat: "JWT" }, apiKey: { type: "apiKey", in: "header", name: "X-API-Key" } },
-    schemas: { Error: { type: "object", properties: { error: { type: "object", properties: { code: { type: "string" }, message: { type: "string" }, requestId: { type: "string" }, details: { type: "array", items: { type: "object" } } } } } } },
+    schemas: { ...S, Error: { type: "object", properties: { error: { type: "object", properties: { code: { type: "string" }, message: { type: "string" }, requestId: { type: "string" }, details: { type: "array", items: { type: "object" } } } } } } },
   },
   paths,
 };

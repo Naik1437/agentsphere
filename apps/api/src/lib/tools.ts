@@ -33,7 +33,7 @@ export function validateArgs(schema: Schema, args: unknown): string | null {
 export interface HttpToolConfig { kind: "http"; method: "GET" | "POST"; urlTemplate: string; allowedHosts: string[] }
 
 /** Real outbound HTTP call with SSRF guard, timeout, bounded retry (only when safe) and idempotency key. */
-export async function callHttpTool(cfg: HttpToolConfig, args: Record<string, unknown>, idemKey: string): Promise<unknown> {
+export async function callHttpTool(cfg: HttpToolConfig, args: Record<string, unknown>, idemKey: string, opts: { signal?: AbortSignal; tenantId?: string } = {}): Promise<unknown> {
   const path = cfg.urlTemplate.replace(/\{(\w+)\}/g, (_m, k) => encodeURIComponent(String(args[k] ?? "")));
   const url = await assertSafeUrl(path, cfg.allowedHosts);
   const internal = internalHosts().includes(url.hostname);
@@ -44,8 +44,8 @@ export async function callHttpTool(cfg: HttpToolConfig, args: Record<string, unk
       const r = await fetch(url, {
         method: cfg.method,
         redirect: "error", // a redirect could bypass the allowlist
-        signal: AbortSignal.timeout(5000),
-        headers: { "content-type": "application/json", "idempotency-key": idemKey, ...(internal ? signedHeaders(cfg.method, url.toString(), cfg.method === "POST" ? JSON.stringify(args) : "") : {}) },
+        signal: opts.signal ? AbortSignal.any([AbortSignal.timeout(5000), opts.signal]) : AbortSignal.timeout(5000), // deadline/cancel of the execution aborts the in-flight request
+        headers: { "content-type": "application/json", "idempotency-key": idemKey, ...(internal ? signedHeaders(cfg.method, url.toString(), cfg.method === "POST" ? JSON.stringify(args) : "", opts.tenantId) : {}) },
         body: cfg.method === "POST" ? JSON.stringify(args) : undefined,
       });
       const text = (await r.text()).slice(0, 100_000);
@@ -53,6 +53,7 @@ export async function callHttpTool(cfg: HttpToolConfig, args: Record<string, unk
       if (!r.ok) return { error: `upstream_${r.status}` };
       return JSON.parse(text);
     } catch (e) {
+      if (opts.signal?.aborted) throw new Error("aborted"); // never retry a cancelled/expired call
       last = e;
       await new Promise((res) => setTimeout(res, 150 * (attempt + 1)));
     }

@@ -46,6 +46,8 @@ describe("role navigation and capabilities", () => {
     const labels = (r: any) => navFor(r).map((n) => n.label);
     expect(labels("ORG_OWNER")).toContain("Members");
     expect(labels("AI_BUILDER")).toContain("Tools");
+    for (const r of ["ORG_OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR"]) expect(labels(r)).toContain("Providers");
+    expect(labels("AUDITOR")).not.toContain("Providers");
     expect(labels("AI_BUILDER")).not.toContain("Approvals");
     expect(labels("WORKFLOW_OPERATOR")).toContain("Approvals");
     expect(labels("WORKFLOW_OPERATOR")).not.toContain("Agents");

@@ -70,6 +70,9 @@ services:
       SYSTEM_DB_PASSWORD: ${SYSTEM_DB_PASSWORD:?set in .env}
       SYSTEM_DATABASE_URL: postgresql://agentsphere_system:${SYSTEM_DB_PASSWORD}@postgres:5432/agentsphere?schema=public
       INTERNAL_SIGNING_KEY: ${INTERNAL_SIGNING_KEY:?set in .env}
+      INTERNAL_SIGNING_KEY_PREVIOUS: ${INTERNAL_SIGNING_KEY_PREVIOUS:-}
+      INTERNAL_TOOL_HOSTS: ai,api
+      RESTRICTED_SYSTEM_DATABASE_URL: postgresql://agentsphere_system:${SYSTEM_DB_PASSWORD}@postgres:5432/agentsphere?schema=public
       APP_DATABASE_URL: postgresql://agentsphere_app:${APP_DB_PASSWORD}@postgres:5432/agentsphere?schema=public
     ports: ["127.0.0.1:4009:4009"]
     networks: [private, edge]
@@ -104,6 +107,7 @@ services:
     environment:
       AI_SERVICE_TOKEN: ${AI_SERVICE_TOKEN}
       INTERNAL_SIGNING_KEY: ${INTERNAL_SIGNING_KEY:?set in .env}
+      INTERNAL_SIGNING_KEY_PREVIOUS: ${INTERNAL_SIGNING_KEY_PREVIOUS:-}
       OLLAMA_URL: ${OLLAMA_URL:-http://host.docker.internal:11434}
       QDRANT_URL: http://qdrant:6333
     ports: ["127.0.0.1:8009:8009"]

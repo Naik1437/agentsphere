@@ -6,23 +6,23 @@ import { redis } from "./infra";
 
 export const EMBED_PROVIDER = () => (process.env.EMBED_PROVIDER === "mock" ? "mock" : "ollama");
 
-export async function aiPost<T>(path: string, body: unknown, timeoutMs = 90_000): Promise<{ status: number; body: T }> {
+export async function aiPost<T>(path: string, body: unknown, timeoutMs = 90_000, opts: { tenantId?: string; signal?: AbortSignal } = {}): Promise<{ status: number; body: T }> {
   const url = `${config.AI_SERVICE_URL}${path}`, payload = JSON.stringify(body);
   const r = await fetch(url, {
-    method: "POST", body: payload, signal: AbortSignal.timeout(timeoutMs),
-    headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload) },
+    method: "POST", body: payload, signal: opts.signal ? AbortSignal.any([AbortSignal.timeout(timeoutMs), opts.signal]) : AbortSignal.timeout(timeoutMs),
+    headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, opts.tenantId) },
   });
   return { status: r.status, body: (await r.json().catch(() => ({}))) as T };
 }
 
 export const realDeps: Deps = {
-  async generate(prompt, maxTokens, provider) {
-    const r = await aiPost<GenOut & { detail?: unknown }>("/v1/generate", { prompt, provider, max_tokens: maxTokens, allow_fallback: true }, 90_000);
+  async generate(prompt, maxTokens, provider, opts) {
+    const r = await aiPost<GenOut & { detail?: unknown }>("/v1/generate", { prompt, provider, max_tokens: maxTokens, allow_fallback: true, ...(opts?.model ? { model: opts.model } : {}), ...(opts?.apiKey ? { api_key: opts.apiKey } : {}) }, 90_000, { tenantId: opts?.tenantId, signal: opts?.signal });
     if (r.status !== 200) throw new Error("provider_unavailable");
     return r.body;
   },
   async search(tenantId, query, k) {
-    const r = await aiPost<{ hits: Hit[] }>("/v1/search", { tenant_id: tenantId, query, k, provider: EMBED_PROVIDER() }, 60_000);
+    const r = await aiPost<{ hits: Hit[] }>("/v1/search", { tenant_id: tenantId, query, k, provider: EMBED_PROVIDER() }, 60_000, { tenantId });
     if (r.status !== 200) throw new Error("search_unavailable");
     return r.body.hits;
   },

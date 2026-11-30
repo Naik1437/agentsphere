@@ -2,7 +2,7 @@ route:
   receiver: agentsphere-api
   group_by: [alertname]
   group_wait: 5s
-  repeat_interval: 1h
+  repeat_interval: 15m
 receivers:
   - name: agentsphere-api
     webhook_configs:

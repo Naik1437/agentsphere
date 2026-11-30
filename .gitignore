@@ -22,3 +22,5 @@ apps/web/e2e-results.json
 apps/web/playwright-report/
 !.env.*.example
 infra/alertmanager/webhook-token
+audit-brief.tmp
+*.tmp

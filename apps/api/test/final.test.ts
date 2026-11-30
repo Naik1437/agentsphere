@@ -15,11 +15,13 @@ const roleOf = async (url: string) => { const c = new PrismaClient({ datasources
 
 describe("least-privilege database roles", () => {
   it("neither runtime role is a superuser; only the system role bypasses RLS and it cannot create roles", async () => {
-    expect(config.SYSTEM_DATABASE_URL).toBeTruthy();
+    const RESTRICTED = process.env.RESTRICTED_SYSTEM_DATABASE_URL!;
+    expect(RESTRICTED).toBeTruthy();
     expect(await roleOf(config.APP_DATABASE_URL!)).toMatchObject({ u: "agentsphere_app", rolsuper: false, rolbypassrls: false, rolcreaterole: false });
-    expect(await roleOf(config.SYSTEM_DATABASE_URL!)).toMatchObject({ u: "agentsphere_system", rolsuper: false, rolbypassrls: true, rolcreaterole: false });
+    expect(await roleOf(RESTRICTED)).toMatchObject({ u: "agentsphere_system", rolsuper: false, rolbypassrls: true, rolcreaterole: false });
   });
   it("the system role cannot alter the schema, read migrations, or rewrite audit history", async () => {
+    const system = new PrismaClient({ datasources: { db: { url: process.env.RESTRICTED_SYSTEM_DATABASE_URL! } } });
     await expect(system.$executeRawUnsafe('ALTER TABLE "Agent" ADD COLUMN pwn text')).rejects.toThrow();
     await expect(system.$executeRawUnsafe('SELECT * FROM "_prisma_migrations"')).rejects.toThrow();
     await expect(system.$executeRawUnsafe('CREATE ROLE evil SUPERUSER')).rejects.toThrow();

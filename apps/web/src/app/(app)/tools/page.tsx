@@ -10,8 +10,8 @@ const DEFAULT_SCHEMA = JSON.stringify({ type: "object", properties: { orderId: {
 export default function Tools() {
   const qc = useQueryClient();
   const [role, setRole] = useState<any>(); useEffect(() => setRole(getSession()?.role), []);
-  const [offset, setOffset] = useState(0); const limit = 10;
-  const list = useQuery({ queryKey: ["tools", offset], queryFn: () => api(`/v1/tools?limit=${limit}&offset=${offset}`) });
+  const [offset, setOffset] = useState(0); const limit = 10; const [q, setQ] = useState("");
+  const list = useQuery({ queryKey: ["tools", offset, q], queryFn: () => api(`/v1/tools?limit=${limit}&offset=${offset}${q ? `&q=${encodeURIComponent(q)}` : ""}`) });
   const [f, setF] = useState({ name: "", description: "", schema: DEFAULT_SCHEMA, url: "http://ai:8009/v1/sandbox/orders/{orderId}", host: "ai", method: "GET", approval: false });
   const [local, setLocal] = useState("");
   const create = useMutation({
@@ -46,6 +46,7 @@ export default function Tools() {
           </form>
         </Card>)}
       <Card>
+        <Field label="Filter tools by name">{(i) => <input id={i} value={q} onChange={(e) => { setQ(e.target.value); setOffset(0); }} className={inputCls} />}</Field>
         <Async q={list} empty={(d: any) => d.items.length === 0}>{(d: any) => (<>
           <Table label="Tools" head={["Name", "Schema version", "Approval", "Host", ""]}>
             {d.items.map((t: any) => <tr key={t.id} className="border-b"><td className="p-2">{t.name}</td><td className="p-2">v{t.schemaVersion}</td><td className="p-2">{t.requiresApproval ? "required" : "no"}</td><td className="p-2">{t.config?.allowedHosts?.join(", ")}</td>

@@ -12,11 +12,13 @@ services:
     restart: unless-stopped
   alertmanager:
     image: prom/alertmanager:v0.27.0
+    command: ["--config.file=/etc/alertmanager/alertmanager.yml", "--storage.path=/alertmanager", "--cluster.listen-address="]  # single node: no gossip wait stage
     volumes:
       - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
       - ./infra/alertmanager/webhook-token:/etc/alertmanager/webhook-token:ro
     ports: ["127.0.0.1:9093:9093"]
     networks: [private, edge]
+    tmpfs: [/alertmanager]   # notification log must not survive a recreate (a stale nflog suppressed delivery for repeat_interval)
     mem_limit: 128m
     cpus: 0.25
     restart: unless-stopped

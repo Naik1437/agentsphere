@@ -18,7 +18,7 @@ export async function processIngestion(jobId: string, attemptsLeft = 0) {
   };
   let res;
   try {
-    res = await aiPost<any>("/v1/ingest", { tenant_id: doc.tenantId, document_id: doc.id, filename: doc.filename, content_base64: toBuf(doc.raw).toString("base64"), provider: EMBED_PROVIDER() }, 180_000);
+    res = await aiPost<any>("/v1/ingest", { tenant_id: doc.tenantId, document_id: doc.id, filename: doc.filename, content_base64: toBuf(doc.raw).toString("base64"), provider: EMBED_PROVIDER(), index_version: doc.indexVersion + 1 }, 180_000, { tenantId: doc.tenantId });
   } catch (e) {
     await fail(`ai service unreachable: ${(e as Error).message}`, attemptsLeft <= 0);
     throw e; // let BullMQ retry

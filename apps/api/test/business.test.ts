@@ -38,11 +38,6 @@ describe("SSRF guard", () => {
     const out: any = await callHttpTool(cfg, { orderId: "A-1001" }, "k1-aaaaaaaa");
     expect(out.sandbox).toBe(true);
     expect(out.status).toBe("shipped");
-    const refund = { kind: "http" as const, method: "POST" as const, urlTemplate: "http://ai:8009/v1/sandbox/refunds", allowedHosts: ["ai"] };
-    const key = "exec-" + Date.now() + "-aaaa";
-    const a: any = await callHttpTool(refund, { orderId: "A-1001" }, key), b: any = await callHttpTool(refund, { orderId: "A-1001" }, key);
-    expect(a.refundId).toBe(b.refundId);
-    expect(b.replayed).toBe(true);
   });
   it("tool call failure surfaces as an error, bounded by timeout/retry", async () => {
     const cfg = { kind: "http" as const, method: "GET" as const, urlTemplate: "http://ai:9/v1/x", allowedHosts: ["ai"] };

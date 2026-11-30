@@ -1,13 +1,13 @@
 # Requirement status
 
-Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it does not mean production-ready or fully complete. This is not a score.
+Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it does not mean production-ready or fully complete. This is not a score and no marks are claimed.
 
-Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
+Latest CI: (pending)
 
 | Status | Count |
 |---|---|
-| VERIFIED | 229 |
-| IMPLEMENTED | 119 |
+| VERIFIED | 228 |
+| IMPLEMENTED | 120 |
 | PENDING | 33 |
 | BLOCKED | 12 |
 | Total | 393 |
@@ -139,7 +139,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A14-005 | BLOCKED | Controls verified locally and in a production-like local project; no public deployment (no free host) |
 | A14-006 | BLOCKED | Controls verified locally and in a production-like local project; no public deployment (no free host) |
 | A14-007 | IMPLEMENTED |  |
-| A14-008 | IMPLEMENTED | Staging/production-like configs validated with `compose config`, not deployed |
+| A14-008 | IMPLEMENTED | Local, staging-profile and production-like stacks executed on this laptop; no remote staging/production host exists |
 | A14-009 | IMPLEMENTED |  |
 | A14-010 | IMPLEMENTED |  |
 | A14-011 | IMPLEMENTED |  |
@@ -163,8 +163,9 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | GLOBAL-041 | IMPLEMENTED | RTL + Playwright keyboard checks; no formal accessibility audit |
 | GLOBAL-042 | IMPLEMENTED | TypeScript strict, lockfiles; no linter configured |
 | GLOBAL-046 | BLOCKED | No free persistent full-stack hosting verified |
-| GLOBAL-047 | IMPLEMENTED | README covers run/test; staging/prod not executed |
+| GLOBAL-047 | IMPLEMENTED | README rewritten (install, Ollama models, Docker, accounts, tests, architecture, API docs, troubleshooting, evaluator path). Steps were executed piecemeal during development, not replayed from a clean clone |
 | GLOBAL-048 | IMPLEMENTED | Architecture + ER mermaid diagrams |
+| GLOBAL-052 | IMPLEMENTED | CI workflow runs on every push (api, ai, web, docker-build, security, non-blocking e2e). A deployment workflow exists (deploy.yml) but has never run: no target, no reviewers (plan) |
 | GLOBAL-053 | BLOCKED | Backup/restore evidence exists (evidence/phase2/restore-verify.txt); deployment and domain/HTTPS evidence blocked (no free public host) |
 | GLOBAL-054 | PENDING |  |
 | GLOBAL-055 | PENDING |  |
@@ -224,7 +225,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A02-002 | evidence/phase2/regression/api-unit.txt |  |
 | A02-003 | evidence/phase2/regression/api-unit.txt |  |
 | A02-004 | evidence/phase2/regression/api-unit.txt |  |
-| A02-005 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
+| A02-005 | evidence/phase4/api-unit.txt; evidence/phase4/api-live-incidents.txt |  |
 | A02-006 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A02-007 | evidence/phase2/regression/api-unit.txt |  |
 | A02-008 | evidence/phase2/regression/api-unit.txt | Simulation only; no payments |
@@ -253,10 +254,10 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A03-019 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A03-021 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A03-023 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
-| A04-001 | evidence/phase4/api-unit.txt; evidence/phase4/api-live-incidents.txt | RLS on API and worker paths; system role (non-superuser BYPASSRLS) used only for audited exceptions, pre-auth and sweeper; AI service tenant id is now signed (shared-secret HMAC) |
+| A04-001 | evidence/phase4/api-unit.txt; evidence/phase4/api-audit6.txt | RLS on API and worker; composite FKs; restricted cross-tenant role; tenant-bound signed internal calls |
 | A04-002 | evidence/phase3/api-unit.txt | Key ids + dual-key rotation tested; JWT secret rotation not implemented |
 | A04-003 | evidence/phase2/regression/api-unit.txt |  |
-| A04-004 | evidence/phase2/regression/api-unit.txt |  |
+| A04-004 | evidence/phase4/api-unit.txt; evidence/phase4/api-audit6.txt | Allowlist + schema validation + approval bound to the exact action snapshot (invalidated on change, single-use) |
 | A04-005 | evidence/phase2/regression/api-unit.txt | Delimiting/flagging + allowlist/approval; not a classifier |
 | A04-006 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/evals-schema.json |  |
 | A04-008 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
@@ -273,7 +274,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A05-004 | evidence/phase2/regression/api-live-incidents.txt |  |
 | A05-005 | evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/benchmarks.json |  |
 | A05-006 | evidence/phase2/regression/api-live-incidents.txt |  |
-| A05-007 | evidence/phase2/regression/api-live-incidents.txt |  |
+| A05-007 | evidence/phase4/ai-pytest.txt; evidence/phase4/api-live-incidents.txt | Re-index is build-then-swap: a failed replacement leaves the previous index searchable (pytest with real Qdrant) |
 | A05-009 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/benchmarks.json | Benchmarks run on one dev machine |
 | A05-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A05-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -287,7 +288,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A06-003 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/benchmarks.json |  |
 | A06-004 | evidence/phase2/regression/ai-pytest.txt | Retry bounded to 2 attempts; no circuit breaker |
 | A06-005 | evidence/phase2/regression/ai-pytest.txt |  |
-| A06-006 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/api-live-incidents.txt |  |
+| A06-006 | evidence/phase4/api-audit6.txt; evidence/phase4/ai-pytest.txt | Usage recorded with source provider/estimate; direct and streaming calls reserve and settle quota; interrupted streams charged an estimate |
 | A06-007 | evidence/phase2/regression/ai-pytest.txt; evidence/foundation/ollama-connectivity.txt |  |
 | A06-009 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/benchmarks.json | Benchmarks run on one dev machine |
 | A06-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -300,10 +301,10 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A07-001 | evidence/phase2/regression/api-unit.txt |  |
 | A07-002 | evidence/phase2/regression/api-unit.txt |  |
 | A07-003 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
-| A07-004 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
-| A07-005 | evidence/phase2/regression/api-unit.txt |  |
+| A07-004 | evidence/phase4/api-unit.txt; evidence/phase4/api-audit6.txt | Approval pauses with snapshot-bound, single-use approvals |
+| A07-005 | evidence/phase4/api-audit6.txt | Deadlines and cancellation abort in-flight inference and tool HTTP calls |
 | A07-006 | evidence/phase2/regression/api-unit.txt |  |
-| A07-007 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
+| A07-007 | evidence/phase4/api-audit6.txt | Tool intent persisted before the call; replay with the same idempotency key; durable PostgreSQL receiver. Exactly-once external effects are not claimed |
 | A07-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A07-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A07-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -315,7 +316,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A08-001 | evidence/phase2/regression/api-live-incidents.txt |  |
 | A08-002 | evidence/phase2/regression/ai-pytest.txt |  |
 | A08-003 | evidence/phase2/regression/api-live-incidents.txt | Per-tenant collections + tenant filter |
-| A08-004 | evidence/phase2/regression/api-unit.txt | Target is a SANDBOX service in this repo, not a third-party API |
+| A08-004 | evidence/phase4/api-live-incidents.txt; evidence/phase4/api-audit6.txt | Genuine external integration with the public Frankfurter exchange-rate API (read-only GET, no key required, host allowlist, SSRF guard, timeout, retry); sandbox services kept and labelled |
 | A08-005 | evidence/phase2/secret-scan.txt |  |
 | A08-007 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A08-008 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -365,7 +366,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A12-017 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A12-019 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A12-021 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
-| A13-001 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
+| A13-001 | docs/api/openapi.json; evidence/phase4/api-unit.txt | OpenAPI == routes (drift test) and real responses validate against documented schemas (contract test); SSE frames documented |
 | A13-002 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
 | A13-003 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
 | A13-004 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
@@ -391,15 +392,14 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46400594944
 | A15-018 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A15-020 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A15-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt | Verified locally |
-| GLOBAL-036 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt | Verified locally against stub and real Ollama |
-| GLOBAL-037 | docs/incidents/README.md | Controlled simulations, not evaluator-injected |
+| GLOBAL-036 | evidence/phase4/api-audit6.txt; evidence/phase4/api-live-incidents.txt | Spending limits now also bind direct and streaming inference (atomic reservation, conservative settlement); approvals bound to the exact action; tenant isolation enforced by RLS + composite FKs. Verified locally. |
+| GLOBAL-037 | docs/incidents/README.md; evidence/phase4/api-live-incidents.txt | Controlled simulations, not evaluator-injected; each has detection, containment, recovery and regression |
 | GLOBAL-043 | evidence/phase3/alertmanager.txt; evidence/phase4/alert-path.txt | Metrics/health/logs verified; Alertmanager->API webhook verified with a direct alert; automatic Prometheus->Alertmanager->API delivery NOT reproduced in message 4 |
 | GLOBAL-044 | evidence/phase2/regression/api-unit.txt; evidence/phase2/restore-verify.txt |  |
 | GLOBAL-045 | https://github.com/Naik1437/agentsphere (private) | Private repo; ~7 commits |
 | GLOBAL-049 | docs/api/; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI matches code (drift test); Postman executed with Newman (27/27) |
 | GLOBAL-050 | evidence/phase2/regression/ |  |
 | GLOBAL-051 | evidence/foundation/compose-up.log; evidence/foundation/compose-ps.txt |  |
-| GLOBAL-052 | https://github.com/Naik1437/agentsphere/actions/runs/46375719007 | Workflow runs tests/build; no deploy stage |
 | GLOBAL-059 | evidence/foundation/secret-scan.txt |  |
 | GLOBAL-061 | evidence/phase2/secret-scan.txt |  |
 | GLOBAL-063 | evidence/phase2/regression/ | Executed locally and in CI; counts in final report |

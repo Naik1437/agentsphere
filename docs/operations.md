@@ -35,5 +35,16 @@ Result: `evidence/phase2/restore-verify.txt` (14 tables matched, 3 migrations re
 ## Secrets
 JWT rotation: set the new `JWT_ACCESS_SECRET` and move the old value to `JWT_ACCESS_SECRET_PREVIOUS`; restart api; after the access-token TTL (15 min) remove the previous key. JWT rotation: set the new `JWT_ACCESS_SECRET` and move the old value to `JWT_ACCESS_SECRET_PREVIOUS`; restart api; after the access-token TTL (15 min) remove the previous key. Key rotation: set the new `ENCRYPTION_KEY` and keep the old one in `ENCRYPTION_KEY_PREVIOUS`, restart, call `POST /v1/admin/secrets/rotate`, then drop the previous key. `.env*` git-ignored; `.env.*.example` placeholders only; tenant secrets AES-256-GCM encrypted at rest (key from `ENCRYPTION_KEY`; **no key rotation procedure yet**). Service-to-service auth uses a shared `AI_SERVICE_TOKEN`.
 
+## Internal signing-key rotation (API/worker -> AI)
+1. Generate a new key; set `INTERNAL_SIGNING_KEY_PREVIOUS=<old>` and `INTERNAL_SIGNING_KEY=<new>` for **ai** first and restart it (it accepts both; the `x-internal-kid` header selects the key).
+2. Set the same values for api and worker and restart them (they sign with the new key).
+3. After in-flight work drains (nonce window is 2 minutes), remove `INTERNAL_SIGNING_KEY_PREVIOUS` everywhere. Tested: previous key accepted, then rejected once retired (`services/ai/tests/test_internal_auth.py`).
+
+## Database roles
+Passwords for `agentsphere_app` and `agentsphere_system` come from `APP_DB_PASSWORD` / `SYSTEM_DB_PASSWORD` and are applied by the API entrypoint (`setup-role`). Runtime never uses the owner role.
+
+## Alertmanager
+Storage is a tmpfs on purpose: a persisted notification log made Alertmanager silently skip delivery after a recreate (root cause of the earlier "not reproducible" delivery). Verified end to end: `evidence/phase4/alert-path-fixed.txt`.
+
 ## Incident handling
 `docs/incidents/README.md` (5 simulated incidents with RCAs).

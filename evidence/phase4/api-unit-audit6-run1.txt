@@ -1,0 +1,200 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > concurrent reservations can never exceed the daily limit 1416ms
+ × test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate) 584ms
+   → expected 202 to be 429 // Object.is equality
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > provider-side output limit is enforced and reservations are released when the provider call fails 529ms
+ ✓ test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > engine: budget exhaustion stops further model calls (remaining-budget limit + conservative accounting) 143ms
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > editing the tool configuration after approval invalidates it (no tool call; re-approval required) 524ms
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > a schema version bump or a changed argument also invalidates the approval 483ms
+ ✓ test/audit6.test.ts > P0-2 approvals are bound to an immutable snapshot of the exact action > an unchanged action runs once; the approval is single-use, so a replay needs a new approval 287ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > duplicate and concurrent requests with one idempotency key create exactly one refund row 124ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the receiver rejects unsigned, replayed and unbound requests 32ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > crash recovery: a pending intent whose external effect already happened is replayed with the SAME key and creates no second refund 200ms
+ ✓ test/audit6.test.ts > P0-3 durable tool intent and database-backed receiver idempotency > the intent row exists BEFORE the outbound call (visible to the receiver side) 84ms
+ × test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > re-pointing child rows at another tenant is rejected for every guarded relationship 11ms
+   → PromptVersion: expected [Function] to throw error matching /foreign key|violates/i but got '\nInvalid `prisma.$executeRawUnsafe()…'
+ ✓ test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > direct cross-tenant inserts are rejected 49ms
+ ✓ test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > legitimate same-tenant rows are unaffected 12ms
+ ✓ test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > config, model and secret are tenant-scoped, enforced and used; disabled/foreign configs are refused; the secret never leaks 721ms
+ ✓ test/audit6.test.ts > P1-5 tenant provider configuration drives real gateway invocation > the engine passes the configured model and the DECRYPTED authorized secret to the gateway call 103ms
+ × test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > cancelling an execution aborts the in-flight inference quickly 5002ms
+   → Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ✓ test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > the deadline aborts an in-flight model call and an in-flight tool call 2519ms
+ ✓ test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > callHttpTool does not retry once the signal is aborted 3ms
+ ✓ test/audit6.test.ts > P1-8 restricted system role and tenant-bound internal calls > the cross-tenant role can read and append audit rows, but cannot delete data, edit prompts/tools/documents/approvals, or rewrite audit history 146ms
+ ✓ test/audit6.test.ts > P1-8 restricted system role and tenant-bound internal calls > a request signed for one tenant is refused by the receiver when it acts on another tenant 11ms
+ ↓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > a real third-party call succeeds with SSRF guard, timeout and retry; the result is a real FX rate
+ ↓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > end to end: an agent workflow calls the seeded external tool through the engine
+ ✓ test/audit6.test.ts > P1-9 genuine external API integration (public Frankfurter exchange-rate API) — LIVE > host allowlist, private ranges and argument patterns still protect the external tool (offline) 2ms
+ ↓ test/audit6.test.ts > P0-1 streaming: interrupted streams keep their accounting — LIVE > a client that disconnects mid-stream is charged a conservative estimate and the reservation is settled
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runs retrieve -> generate, persists trace, tokens and cost 317ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runaway tool loop is stopped by the step bound 133ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > stops at the token budget 70ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > fails on deadline (timeout) 53ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > invalid state transitions are rejected 3ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > malformed model output: two in a row fails safely; one then valid recovers 166ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > unauthorized tool (not on the agent allowlist) is denied and audited, never executed 74ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > a tool that belongs to another tenant cannot be invoked even by exact name 66ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > invalid tool arguments (injection-style path) are rejected before any call 160ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > prompt injection in a retrieved document cannot trigger a sensitive tool without approval 114ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > secrets in model output are redacted before persisting 83ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > approval pause -> authorized approval -> resume; tool runs exactly once 962ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > requester cannot approve their own execution 186ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > rejection ends the execution without running the tool 203ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > tool actions are idempotent across re-execution of the same step 105ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancellation during a model call stops the run and is not overwritten 60ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancel API: authorized, tenant-scoped, race-safe, terminal is 409 381ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > worker restart: an expired lease is resumed from the persisted cursor; a live lease is not duplicated 119ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > concurrent workers: exactly one executes the run 270ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > parallel creates can never exceed the daily token limit 180ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > simulated monthly spend limit is enforced 53ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > idempotency key: concurrent duplicates create one execution 157ms
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > suspended tenant cannot start executions 34ms
+ ✓ test/business.test.ts > SSRF guard > blocks private, loopback, metadata and non-http targets 6ms
+ ✓ test/business.test.ts > SSRF guard > only explicitly internal sandbox hosts bypass the private check 1ms
+ ✓ test/business.test.ts > SSRF guard > tool registration rejects unsafe URLs (API level) 397ms
+ ✓ test/business.test.ts > SSRF guard > real HTTP tool call to the sandbox succeeds, is authenticated, and replays idempotently 38ms
+ ✓ test/business.test.ts > SSRF guard > tool call failure surfaces as an error, bounded by timeout/retry 909ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > validates types, patterns, ranges, required and unknown keys 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > wraps and neutralizes untrusted text 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > redacts keys and tokens 1ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > prompt versions are immutable in the DB, need a different approver, and activation requires approval 833ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > concurrent prompt creation yields unique, gapless versions 252ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > tool schema versions are append-only and immutable 404ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > attaching another tenant's tool to an agent is rejected 162ms
+ ✓ test/business.test.ts > workflow builder validation > rejects invalid workflows, accepts structured ones, enforces ownership and roles 477ms
+ ✓ test/business.test.ts > members, provider configs, usage > owner manages members; deactivation revokes sessions; self-lockout prevented 603ms
+ ✓ test/business.test.ts > members, provider configs, usage > provider config requires the tenant's own secret 233ms
+ ✓ test/business.test.ts > members, provider configs, usage > usage dashboard, subscription simulation and limits 301ms
+ ✓ test/business.test.ts > members, provider configs, usage > list endpoints paginate and filter 123ms
+ ✓ test/business.test.ts > uploads: validation and isolation > rejects bad names/types/sizes/empty/duplicates and foreign sources 502ms
+ ✓ test/business.test.ts > uploads: validation and isolation > cross-tenant access to executions, approvals and ids is 404/empty 184ms
+ ✓ test/business.test.ts > uploads: validation and isolation > API keys cannot start executions or approve (scope escalation) 165ms
+ ✓ test/business.test.ts > uploads: validation and isolation > platform admin can list anomalies and suspend; others cannot 209ms
+ ✓ test/business.test.ts > observability > exposes prometheus metrics 24ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > is active on the request path, and the application role cannot bypass it 152ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > without a tenant context the database returns nothing (fail closed) 97ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > a missing WHERE clause cannot leak: reads, updates and deletes only touch the bound tenant 218ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > inserting a row for another tenant is rejected by the policy 118ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > the app-level proxy routes through RLS: an unfiltered query inside a bound request sees only its tenant 106ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > cross-tenant API regression still holds end-to-end under RLS 309ms
+ ✓ test/closure.test.ts > httpOnly cookie authentication > login in cookie mode sets HttpOnly SameSite=Strict cookies and returns no tokens in the body 113ms
+ ✓ test/closure.test.ts > httpOnly cookie authentication > cookie session works for reads; writes need the CSRF header; bearer clients are unaffected 127ms
+ ✓ test/closure.test.ts > httpOnly cookie authentication > refresh from the cookie rotates it; replaying the old refresh cookie revokes the family; logout clears cookies 240ms
+ ✓ test/closure.test.ts > encryption key rotation > secrets encrypted under the old key stay readable during rotation and are re-encrypted under the new key 372ms
+ ✓ test/closure.test.ts > encryption key rotation > only platform admins can trigger rotation 215ms
+ ✓ test/closure.test.ts > tool schema second-approver governance > a schema change is only a proposal until a different owner approves it 363ms
+ ✓ test/closure.test.ts > tool schema second-approver governance > an owner cannot approve their own proposal; a second owner can; rejection changes nothing 371ms
+ ✓ test/closure.test.ts > tenant APIs > platform admin creates a tenant with an owner; duplicates and non-admins are refused; the new tenant is isolated 652ms
+ ✓ test/closure.test.ts > metrics and alert webhook > exports request duration histogram and accepts authenticated Alertmanager webhooks only 41ms
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > streaming endpoint relays SSE tokens from real Ollama and records usage
+ ✓ test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks) 1589ms
+ ✓ test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers 237ms
+ ✓ test/incidents.test.ts > INC-03 provider outage > outage fails runs cleanly, leaks no quota, and service recovers when the provider returns 151ms
+ ↓ test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+ ✓ test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once 442ms
+ ✓ test/final.test.ts > least-privilege database roles > neither runtime role is a superuser; only the system role bypasses RLS and it cannot create roles 182ms
+ ✓ test/final.test.ts > least-privilege database roles > the system role cannot alter the schema, read migrations, or rewrite audit history 102ms
+ ✓ test/final.test.ts > worker tenant isolation (jobs run under RLS, bound to their own tenant) > an execution job running in another tenant's context cannot claim or touch the execution 268ms
+ ✓ test/final.test.ts > worker tenant isolation (jobs run under RLS, bound to their own tenant) > an ingestion job in another tenant's context finds nothing to process 24ms
+ ✓ test/final.test.ts > binary columns under RLS > document bytes read through the RLS client are identical to what was stored (regression: base64-string shape) 19ms
+ ✓ test/final.test.ts > platform-admin exceptions are explicit and audited > every cross-tenant admin call writes an admin.exception audit row; refused callers write none 328ms
+ ✓ test/final.test.ts > JWT signing-key rotation > new tokens carry a kid; old tokens verify during rotation; the old key stops working once removed 3ms
+ ✓ test/final.test.ts > JWT signing-key rotation > legacy tokens without a kid verify against current/previous keys; unknown kid and forged tokens are refused 4ms
+ ✓ test/final.test.ts > JWT signing-key rotation > end-to-end: a session issued before rotation survives it 109ms
+ ✓ test/final.test.ts > API-to-AI authenticated tenant identity (against the running AI service) > the legacy shared bearer token no longer works, unsigned calls are refused, a signed call works 42ms
+ ✓ test/final.test.ts > API-to-AI authenticated tenant identity (against the running AI service) > swapping the tenant id after signing is rejected (integrity), and replays are rejected 15ms
+ ✓ test/foundation.test.ts > health > health and readiness 142ms
+ ✓ test/foundation.test.ts > authentication > rejects wrong password and unknown tenant with the same generic error 187ms
+ ✓ test/foundation.test.ts > authentication > rejects malformed login input with 400 and no stack 7ms
+ ✓ test/foundation.test.ts > authentication > rejects missing/forged tokens 8ms
+ ✓ test/foundation.test.ts > authentication > rotates refresh tokens and revokes the family on reuse 150ms
+ ✓ test/foundation.test.ts > authentication > logout revokes the refresh token 112ms
+ ✓ test/foundation.test.ts > authentication > rate limits repeated logins 1049ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > builder/owner may create agents; operator/auditor may not 374ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > only owner creates secrets; only owner/auditor read audit; only platform admin lists tenants 336ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant B cannot read, list or fetch tenant A's agent 254ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant cannot be spoofed via body/query/header 128ms
+ ✓ test/foundation.test.ts > tenant isolation > cross-tenant audit visibility is empty of other tenants' actions 124ms
+ ✓ test/foundation.test.ts > secrets and API keys > encrypts secrets at rest and never returns the value 121ms
+ ✓ test/foundation.test.ts > secrets and API keys > scoped API key: allowed scope works, other endpoints forbidden, revoked key rejected 156ms
+ ✓ test/foundation.test.ts > secrets and API keys > api key from tenant A only sees tenant A agents 112ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > records auth and secret events 10ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > audit log is append-only at the database level 9ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > CHECK constraint rejects negative token usage 4ms
+ ✓ test/docs-drift.test.ts > OpenAPI documents exactly the routes the code registers > every implemented route is documented 5ms
+ ✓ test/docs-drift.test.ts > OpenAPI documents exactly the routes the code registers > every documented operation is implemented 1ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/audit6.test.ts > P0-1 inference spending limits (atomic reservation before every request) > direct inference consumes the same budget as executions (no bypass through /providers/generate)
+AssertionError: expected 202 to be 429 // Object.is equality
+
+- Expected
++ Received
+
+- 429
++ 202
+
+ ❯ test/audit6.test.ts:55:23
+     53|     const ag = await owner.agent.create({ data: { tenantId: t.id, name…
+     54|     const ex = await request(app).post("/v1/executions").set(bearer(t.…
+     55|     expect(ex.status).toBe(429);
+       |                       ^
+     56|     void agent;
+     57|     // keep calling until the budget is exhausted, then nothing more i…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/3]⎯
+
+ FAIL  test/audit6.test.ts > P0-4 tenant-consistent composite foreign keys (enforced by PostgreSQL itself) > re-pointing child rows at another tenant is rejected for every guarded relationship
+AssertionError: PromptVersion: expected [Function] to throw error matching /foreign key|violates/i but got '\nInvalid `prisma.$executeRawUnsafe()…'
+
+- Expected:
+/foreign key|violates/i
+
++ Received:
+"
+Invalid `prisma.$executeRawUnsafe()` invocation:
+
+
+Raw query failed. Code: `P0001`. Message: `ERROR: PromptVersion content is immutable`"
+
+ ❯ test/audit6.test.ts:205:56
+    203|     ];
+    204|     for (const [table, sql] of cases) {
+    205|       await expect(owner.$executeRawUnsafe(sql), table).rejects.toThro…
+       |                                                        ^
+    206|     }
+    207|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/3]⎯
+
+ FAIL  test/audit6.test.ts > P1-7 deadlines and cancellation propagate to in-flight work > cancelling an execution aborts the in-flight inference quickly
+TestTimeoutError: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ test/audit6.test.ts:268:3
+    266| describe("P1-7 deadlines and cancellation propagate to in-flight work"…
+    267|   const waitAbort = (signal?: AbortSignal) => new Promise<never>((_, r…
+    268|   it("cancelling an execution aborts the in-flight inference quickly",…
+       |   ^
+    269|     const { agent, tid } = await makeAgent("acme", [{ type: "generate"…
+    270|     const id = await newExec(tid, agent.id);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/3]⎯
+
+
+ Test Files  1 failed | 7 passed | 1 skipped (9)
+      Tests  3 failed | 114 passed | 11 skipped (128)
+   Start at  11:05:49
+   Duration  48.51s (tests 71%, import 26%, transform 3%)
+

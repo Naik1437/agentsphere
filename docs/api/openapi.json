@@ -27,6 +27,337 @@
    }
   },
   "schemas": {
+   "Page": {
+    "type": "object",
+    "required": [
+     "items",
+     "total",
+     "limit",
+     "offset"
+    ],
+    "properties": {
+     "total": {
+      "type": "integer"
+     },
+     "limit": {
+      "type": "integer"
+     },
+     "offset": {
+      "type": "integer"
+     }
+    }
+   },
+   "Agent": {
+    "type": "object",
+    "required": [
+     "id",
+     "tenantId",
+     "name",
+     "maxSteps"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "tenantId": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "description": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "maxSteps": {
+      "type": "integer"
+     },
+     "workflow": {
+      "type": "array"
+     },
+     "providerConfigId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "ExecutionSummary": {
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "tokensUsed",
+     "tokenBudget"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "QUEUED",
+       "RUNNING",
+       "WAITING_APPROVAL",
+       "SUCCEEDED",
+       "FAILED",
+       "CANCELLED"
+      ]
+     },
+     "tokensUsed": {
+      "type": "integer"
+     },
+     "tokenBudget": {
+      "type": "integer"
+     },
+     "error": {
+      "type": [
+       "string",
+       "null"
+      ]
+     }
+    }
+   },
+   "Execution": {
+    "type": "object",
+    "required": [
+     "id",
+     "status",
+     "stepCount",
+     "costMicros",
+     "trace"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "status": {
+      "enum": [
+       "QUEUED",
+       "RUNNING",
+       "WAITING_APPROVAL",
+       "SUCCEEDED",
+       "FAILED",
+       "CANCELLED"
+      ]
+     },
+     "stepCount": {
+      "type": "integer"
+     },
+     "costMicros": {
+      "type": "string"
+     },
+     "trace": {
+      "type": [
+       "array",
+       "null"
+      ]
+     },
+     "toolActions": {
+      "type": "array"
+     },
+     "approvalEvents": {
+      "type": "array"
+     }
+    }
+   },
+   "Tool": {
+    "type": "object",
+    "required": [
+     "id",
+     "name",
+     "schemaVersion",
+     "requiresApproval",
+     "config"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "name": {
+      "type": "string"
+     },
+     "schemaVersion": {
+      "type": "integer"
+     },
+     "requiresApproval": {
+      "type": "boolean"
+     },
+     "config": {
+      "type": "object"
+     }
+    }
+   },
+   "Usage": {
+    "type": "object",
+    "required": [
+     "days",
+     "daily",
+     "totals",
+     "simulated"
+    ],
+    "properties": {
+     "simulated": {
+      "const": true
+     },
+     "daily": {
+      "type": "array"
+     },
+     "totals": {
+      "type": "object"
+     },
+     "rateMicrosPerToken": {
+      "type": "integer"
+     }
+    }
+   },
+   "GenerateResult": {
+    "type": "object",
+    "required": [
+     "provider",
+     "model",
+     "mock",
+     "text",
+     "usage"
+    ],
+    "properties": {
+     "provider": {
+      "enum": [
+       "ollama",
+       "mock"
+      ]
+     },
+     "model": {
+      "type": "string"
+     },
+     "mock": {
+      "type": "boolean"
+     },
+     "text": {
+      "type": "string"
+     },
+     "fallback_from": {
+      "type": "string"
+     },
+     "usage": {
+      "type": "object",
+      "required": [
+       "prompt_tokens",
+       "completion_tokens",
+       "source"
+      ],
+      "properties": {
+       "prompt_tokens": {
+        "type": "integer"
+       },
+       "completion_tokens": {
+        "type": "integer"
+       },
+       "source": {
+        "enum": [
+         "provider",
+         "estimate"
+        ]
+       }
+      }
+     }
+    }
+   },
+   "ProviderConfig": {
+    "type": "object",
+    "required": [
+     "id",
+     "provider",
+     "model",
+     "enabled"
+    ],
+    "properties": {
+     "id": {
+      "type": "string"
+     },
+     "provider": {
+      "enum": [
+       "ollama",
+       "mock"
+      ]
+     },
+     "model": {
+      "type": "string"
+     },
+     "secretId": {
+      "type": [
+       "string",
+       "null"
+      ]
+     },
+     "enabled": {
+      "type": "boolean"
+     }
+    }
+   },
+   "Ready": {
+    "type": "object",
+    "required": [
+     "status",
+     "checks"
+    ],
+    "properties": {
+     "status": {
+      "enum": [
+       "ready",
+       "not_ready"
+      ]
+     },
+     "checks": {
+      "type": "object"
+     }
+    }
+   },
+   "SseFrame": {
+    "description": "Each SSE `data:` line is one JSON object: a token frame {token}, then exactly one terminal frame {done:true, provider, model, mock, usage:{prompt_tokens, completion_tokens, source}} or an {error} frame. If the client disconnects, the server settles the reserved quota with a conservative estimate.",
+    "oneOf": [
+     {
+      "type": "object",
+      "required": [
+       "token"
+      ],
+      "properties": {
+       "token": {
+        "type": "string"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "required": [
+       "done",
+       "usage"
+      ],
+      "properties": {
+       "done": {
+        "const": true
+       },
+       "usage": {
+        "type": "object"
+       }
+      }
+     },
+     {
+      "type": "object",
+      "required": [
+       "error"
+      ],
+      "properties": {
+       "error": {
+        "type": "string"
+       }
+      }
+     }
+    ]
+   },
    "Error": {
     "type": "object",
     "properties": {
@@ -1045,7 +1376,29 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Page"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "items": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Agent"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -1143,7 +1496,14 @@
     },
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -1239,7 +1599,14 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Agent"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -2085,7 +2452,29 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Page"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "items": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/Tool"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -4053,7 +4442,29 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "allOf": [
+          {
+           "$ref": "#/components/schemas/Page"
+          },
+          {
+           "type": "object",
+           "properties": {
+            "items": {
+             "type": "array",
+             "items": {
+              "$ref": "#/components/schemas/ExecutionSummary"
+             }
+            }
+           }
+          }
+         ]
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -4149,7 +4560,14 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Execution"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -4535,7 +4953,14 @@
     ],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Usage"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -4907,7 +5332,22 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "type": "object",
+         "properties": {
+          "items": {
+           "type": "array",
+           "items": {
+            "$ref": "#/components/schemas/ProviderConfig"
+           }
+          }
+         }
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -5005,7 +5445,14 @@
     },
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "Created",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/ProviderConfig"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -5191,7 +5638,14 @@
     },
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/GenerateResult"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"
@@ -5292,13 +5746,17 @@
     },
     "responses": {
      "200": {
-      "description": "text/event-stream",
+      "description": "Server-sent events (text/event-stream). Quota is reserved before the provider is called (429 quota_exceeded otherwise).",
       "content": {
        "text/event-stream": {
         "schema": {
          "type": "string"
-        }
+        },
+        "example": "data: {\"token\": \"Hello\"}\n\ndata: {\"done\": true, \"provider\": \"ollama\", \"model\": \"qwen2.5:1.5b\", \"mock\": false, \"usage\": {\"prompt_tokens\": 33, \"completion_tokens\": 4, \"source\": \"provider\"}}\n"
        }
+      },
+      "x-frames": {
+       "$ref": "#/components/schemas/SseFrame"
       }
      },
      "202": {
@@ -6316,7 +6774,14 @@
     "parameters": [],
     "responses": {
      "200": {
-      "description": "OK"
+      "description": "OK",
+      "content": {
+       "application/json": {
+        "schema": {
+         "$ref": "#/components/schemas/Ready"
+        }
+       }
+      }
      },
      "202": {
       "description": "Accepted (queued)"

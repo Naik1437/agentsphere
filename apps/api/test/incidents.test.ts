@@ -97,8 +97,11 @@ describe.skipIf(process.env.LIVE !== "1")("INC-04 cross-tenant retrieval (live Q
     const acme = await tenantId("acme");
     // REPRODUCE the historical defect class: if the API trusted a client-supplied tenant id, B could read A.
     const { aiPost } = await import("../src/lib/ai");
-    const buggy = await aiPost<any>("/v1/search", { tenant_id: acme, query: `Acme confidential canary ${canary}`, k: 10, provider: "ollama" });
-    expect(JSON.stringify(buggy.body)).toContain(canary); // the leak exists at the vector layer if the caller supplies the wrong tenant
+    // The historical defect class: a caller that signs for ONE tenant but names ANOTHER tenant in the body. The AI service now refuses it (signed tenant != body tenant).
+    const globex = await tenantId("globex");
+    const buggy = await aiPost<any>("/v1/search", { tenant_id: acme, query: `Acme confidential canary ${canary}`, k: 10, provider: "ollama" }, 60_000, { tenantId: globex });
+    expect(buggy.status).toBe(403);
+    expect(JSON.stringify(buggy.body)).not.toContain(canary);
     // DETECTION: canary sweep - search as every other tenant and look for the canary
     const sweep = async (tok: string) => JSON.stringify((await request(app).post("/v1/knowledge/search").set(bearer(tok)).send({ query: canary, k: 10 })).body).includes(canary);
     // CONTAINMENT/REGRESSION: shipped endpoint derives tenant from the credential only; attacker-supplied ids are ignored/rejected
@@ -107,7 +110,7 @@ describe.skipIf(process.env.LIVE !== "1")("INC-04 cross-tenant retrieval (live Q
     expect(await sweep(gO)).toBe(false);
     expect(await sweep(await login("platform", "admin"))).toBe(false);
     expect(await sweep(aB)).toBe(true); // the owner tenant still finds its own data (no over-blocking)
-    ev({ incident: "INC-04 cross-tenant retrieval", reproduced: "vector layer returns data when caller passes foreign tenant id", detection: "canary sweep across tenants", contained: "API derives tenant from credential; client tenant ids ignored", regression: "attack with body/query/header tenant ids returns no canary" });
+    ev({ incident: "INC-04 cross-tenant retrieval", reproduced: "caller signs for one tenant but names another in the body; now refused with 403 at the AI service", detection: "canary sweep across tenants", contained: "API derives tenant from credential; client tenant ids ignored", regression: "attack with body/query/header tenant ids returns no canary" });
   });
 });
 
