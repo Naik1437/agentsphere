@@ -1,0 +1,7 @@
+{
+ "tag": "v0.4.0",
+ "tagCommit": "8eaaec56",
+ "sourceCommit": "a223282b",
+ "onlyManifestDiffers": true,
+ "problems": []
+}
