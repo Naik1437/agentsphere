@@ -1,0 +1,7 @@
+Local Docker project: agentsphere-remediation (isolated volumes and ports)
+Fresh schema migrations applied and seed completed.
+API regression (QUEUE_DISABLED=1, test Redis database): 126 passed, 14 skipped.
+Live Ollama/Qdrant and BullMQ suites (LIVE=1, queue enabled): 10 passed.
+Queue quota check: 3 accepted, 5 refused (429), 316 tokens used, 1000-token limit.
+FastAPI pytest: 34 passed, 1 Starlette TestClient deprecation warning.
+Local API and AI builds succeeded, including Prisma generation and TypeScript compilation.

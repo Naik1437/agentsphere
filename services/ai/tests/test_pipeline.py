@@ -116,7 +116,8 @@ def test_stream_mock_and_fallback(monkeypatch):
     assert "provider_unavailable" in r.text
 
 
-def test_ollama_retry_is_bounded(monkeypatch):
+@pytest.mark.parametrize("failure,attempts", [(httpx.ConnectError, main.settings.ollama_max_attempts), (httpx.ReadTimeout, 1)])
+def test_ollama_retries_only_before_dispatch(monkeypatch, failure, attempts):
     calls = {"n": 0}
 
     class C:
@@ -125,10 +126,10 @@ def test_ollama_retry_is_bounded(monkeypatch):
         async def __aexit__(self, *a): ...
         async def post(self, *a, **k):
             calls["n"] += 1
-            raise httpx.ReadTimeout("slow")
+            raise failure("unavailable")
     monkeypatch.setattr(main.httpx, "AsyncClient", C)
     r = client.post("/v1/generate", json={"prompt": "x", "allow_fallback": False}, headers=H)
-    assert r.status_code == 502 and calls["n"] == main.settings.ollama_max_attempts
+    assert r.status_code == 502 and calls["n"] == attempts
 
 
 def test_ingest_validation_errors():

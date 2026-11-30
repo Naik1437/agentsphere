@@ -134,9 +134,9 @@ def sanitize_output(text: str) -> str:
 
 def mock_generate(prompt: str, max_tokens: int = 128) -> dict:
     # Deterministic, clearly labeled mock: NOT a model. Token counts are ESTIMATES (word counts).
-    text = f"[mock] echo: {prompt[:200]}"[: max(8, max_tokens * 4)]
+    text = f"[mock] echo: {prompt[:200]}"[: max_tokens * 4]
     return {"provider": "mock", "model": "mock-deterministic", "mock": True, "text": text,
-            "usage": {"prompt_tokens": len(prompt.split()), "completion_tokens": len(text.split()), "source": "estimate"}}
+            "usage": {"prompt_tokens": len(prompt.split()), "completion_tokens": min(max_tokens, len(text.split())), "source": "estimate"}}
 
 
 def mock_embed(text: str) -> list[float]:
@@ -156,12 +156,12 @@ async def ollama_generate(prompt: str, max_tokens: int = 128, model: str | None 
     async with httpx.AsyncClient(timeout=settings.ollama_timeout_s, headers=headers) as c:
         for attempt in range(settings.ollama_max_attempts):
             try:
-                r = await c.post(f"{settings.ollama_url}/api/generate", json={"model": model, "prompt": prompt, "stream": False, "options": {"num_predict": max_tokens}})
+                r = await c.post(f"{settings.ollama_url}/api/generate", json={"model": model, "prompt": prompt, "raw": True, "stream": False, "options": {"num_predict": max_tokens}})
                 r.raise_for_status()
                 d = r.json()
                 return {"provider": "ollama", "model": model, "mock": False, "text": d.get("response", ""),
                         "usage": {"prompt_tokens": d.get("prompt_eval_count", 0), "completion_tokens": d.get("eval_count", 0), "source": "provider"}}
-            except (httpx.HTTPError, ValueError):
+            except (httpx.ConnectError, httpx.ConnectTimeout):
                 if attempt == settings.ollama_max_attempts - 1:
                     raise
                 await asyncio.sleep(0.2 * (attempt + 1))
@@ -252,7 +252,7 @@ async def generate_stream(body: GenerateIn):
         if body.provider == "ollama":
             try:
                 async with httpx.AsyncClient(timeout=settings.ollama_timeout_s, headers={"Authorization": f"Bearer {body.api_key}"} if body.api_key else {}) as c:
-                    async with c.stream("POST", f"{settings.ollama_url}/api/generate", json={"model": body.model or settings.ollama_chat_model, "prompt": body.prompt, "stream": True, "options": {"num_predict": body.max_tokens}}) as r:
+                    async with c.stream("POST", f"{settings.ollama_url}/api/generate", json={"model": body.model or settings.ollama_chat_model, "prompt": body.prompt, "raw": True, "stream": True, "options": {"num_predict": body.max_tokens}}) as r:
                         r.raise_for_status()
                         async for line in r.aiter_lines():
                             if not line:

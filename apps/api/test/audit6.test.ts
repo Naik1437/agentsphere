@@ -42,6 +42,42 @@ describe("P0-1 inference spending limits (atomic reservation before every reques
     expect(await runInTenant(t.id, async () => await reserveInference(t.id, 1000))).toBeTruthy();
     await expect(runInTenant(t.id, async () => await reserveInference(t.id, 1000))).rejects.toMatchObject({ status: 429 });
   });
+  it("keeps expired uncertain spend, then replaces it once with actual usage", async () => {
+    const t = await freshTenant({ tokens: 100 });
+    const reservation = await runInTenant(t.id, () => reserveInference(t.id, 100));
+    await owner.inferenceReservation.update({ where: { id: reservation }, data: { expiresAt: new Date(Date.now() - 1000) } });
+    await expect(runInTenant(t.id, () => reserveInference(t.id, 1))).rejects.toMatchObject({ status: 429 });
+    const settle = () => runInTenant(t.id, () => settleInference(t.id, reservation, { provider: "mock", model: "test" }, {
+      promptTokens: 35, completionTokens: 0, source: "provider",
+    }));
+    await Promise.all([
+      settle(), settle(),
+      expect(runInTenant(t.id, () => reserveInference(t.id, 66))).rejects.toMatchObject({ status: 429 }),
+    ]);
+    expect(await owner.tokenUsage.findMany({ where: { tenantId: t.id }, select: { promptTokens: true, completionTokens: true } }))
+      .toEqual([{ promptTokens: 35, completionTokens: 0 }]);
+    const attempts = await Promise.allSettled([runInTenant(t.id, () => reserveInference(t.id, 66)), runInTenant(t.id, () => reserveInference(t.id, 65))]);
+    expect(attempts.map((result) => result.status)).toEqual(["rejected", "fulfilled"]);
+  });
+
+  it("charges the full reservation when usage is unknown and records actual overages", async () => {
+    const t = await freshTenant({ tokens: 100 });
+    const provider = { provider: "ollama", model: "test" };
+    const unknown = await runInTenant(t.id, () => reserveInference(t.id, 40));
+    await runInTenant(t.id, () => settleInference(t.id, unknown, provider));
+    const overage = await runInTenant(t.id, () => reserveInference(t.id, 40));
+    await runInTenant(t.id, () => settleInference(t.id, overage, provider, { promptTokens: 50, completionTokens: 10, source: "provider" }));
+    await expect(runInTenant(t.id, () => reserveInference(t.id, 1))).rejects.toMatchObject({ status: 429 });
+  });
+
+  it("counts an active execution reservation that crosses a UTC quota boundary", async () => {
+    const t = await freshTenant({ tokens: 100 });
+    const agent = await owner.agent.create({ data: { tenantId: t.id, name: "carryover" } });
+    const id = await newExec(t.id, agent.id, "x", { tokenBudget: 100 });
+    await owner.execution.update({ where: { id }, data: { createdAt: new Date("2025-12-31T23:59:00Z") } });
+    await owner.usageLimit.update({ where: { tenantId: t.id }, data: { maxTokensPerDay: 100 } });
+    await expect(runInTenant(t.id, () => reserveInference(t.id, 1))).rejects.toMatchObject({ status: 429 });
+  });
   it("direct inference consumes the same budget as executions (no bypass through /providers/generate)", async () => {
     const t = await freshTenant({ tokens: 900 });
     const r1 = await request(app).post("/v1/providers/generate").set(bearer(t.token)).send({ prompt: "hello", provider: "mock", maxTokens: 400 });
@@ -77,13 +113,59 @@ describe("P0-1 inference spending limits (atomic reservation before every reques
   });
   it("engine: budget exhaustion stops further model calls (remaining-budget limit + conservative accounting)", async () => {
     const { agent, tid } = await makeAgent("acme", [{ type: "generate" }, { type: "generate" }, { type: "generate" }]);
-    const id = await newExec(tid, agent.id, "x", { tokenBudget: 120 });
+    const id = await newExec(tid, agent.id, "x", { tokenBudget: 250 });
     let seen: number[] = [];
     const deps = stubDeps({ generate: async (_p, max) => { seen.push(max); return { ...gen("big", 0), usage: { prompt_tokens: 0, completion_tokens: 0, source: "provider" } }; } });
     await advance(id, deps);
     const rows = await owner.tokenUsage.findMany({ where: { executionId: id } });
-    expect(rows.every((r) => r.promptTokens > 0 && r.source === "estimate")).toBe(true); // provider reported 0 -> estimate recorded, never free
-    expect(seen.every((m) => m <= 120)).toBe(true);
+    expect(rows.every((r) => r.promptTokens > 0 && r.source === "reserved")).toBe(true); // provider reported 0 -> estimate recorded, never free
+    expect(seen.every((m) => m <= 250)).toBe(true);
+  });
+});
+
+describe("execution lease fencing", () => {
+  it("discards a stale retrieval result after a replacement worker takes over", async () => {
+    const { agent, tid } = await makeAgent("acme", [{ type: "retrieve" }]);
+    const id = await newExec(tid, agent.id);
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const blocked = new Promise<void>((resolve) => { release = resolve; });
+    const stale = advance(id, stubDeps({ search: async () => {
+      entered();
+      await blocked;
+      return [{ documentId: "old", ordinal: 0, score: 1, text: "old result" }];
+    } }));
+    try {
+      await started;
+      await owner.execution.update({ where: { id }, data: { lockedUntil: new Date(0) } });
+      expect(await advance(id, stubDeps({ search: async () => [{ documentId: "new", ordinal: 0, score: 1, text: "new result" }] }))).toBe("SUCCEEDED");
+    } finally { release(); }
+    expect(await stale).toBe("stopped");
+    const row = await owner.execution.findUniqueOrThrow({ where: { id } });
+    expect(row).toMatchObject({ status: "SUCCEEDED", cursor: 1, leaseOwner: null });
+    expect(JSON.stringify(row.trace)).toContain("new result");
+    expect(JSON.stringify(row.trace)).not.toContain("old result");
+  });
+
+  it("retains the debit of an ambiguous provider call when the worker loses its lease", async () => {
+    const { agent, tid } = await makeAgent("acme", [{ type: "generate" }]);
+    const id = await newExec(tid, agent.id, "x", { tokenBudget: 300 });
+    let entered!: () => void;
+    let release!: () => void;
+    const started = new Promise<void>((resolve) => { entered = resolve; });
+    const blocked = new Promise<void>((resolve) => { release = resolve; });
+    const stale = advance(id, stubDeps({ generate: async () => { entered(); await blocked; return gen("stale"); } }));
+    try {
+      await started;
+      await owner.execution.update({ where: { id }, data: { lockedUntil: new Date(0) } });
+      expect(await advance(id, stubDeps({ generate: async () => { throw new Error("must not dispatch"); } }))).toBe("FAILED");
+    } finally { release(); }
+    expect(await stale).toBe("stopped");
+    expect(await owner.execution.findUniqueOrThrow({ where: { id } })).toMatchObject({
+      status: "FAILED", error: "token_budget_exceeded", tokensUsed: 300,
+    });
+    expect(await owner.tokenUsage.findMany({ where: { executionId: id }, select: { source: true } })).toEqual([{ source: "reserved" }]);
   });
 });
 
@@ -291,7 +373,7 @@ describe("P1-7 deadlines and cancellation propagate to in-flight work", () => {
     expect(aborted).toBe(true);
     expect(Date.now() - t0).toBeLessThan(4000);
     expect((await owner.execution.findUniqueOrThrow({ where: { id } })).status).toBe("CANCELLED");
-    expect(await owner.tokenUsage.count({ where: { executionId: id } })).toBe(0);
+    expect(await owner.tokenUsage.findMany({ where: { executionId: id }, select: { source: true } })).toEqual([{ source: "reserved" }]);
   }, 20000);
   it("the deadline aborts an in-flight model call and an in-flight tool call", async () => {
     const { agent, tid } = await makeAgent("acme", [{ type: "generate" }]);

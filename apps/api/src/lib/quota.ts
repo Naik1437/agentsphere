@@ -1,57 +1,82 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "./infra";
-import { RATE_MICROS_PER_TOKEN } from "./engine";
+import { RATE_MICROS_PER_TOKEN } from "./metering";
 import { HttpError } from "../middleware/core";
 
-/** Direct (non-execution) inference consumption: settled TokenUsage rows without an execution + still-valid reservations. */
-async function directConsumption(tx: any, tenantId: string, dayStart: Date, monthStart: Date) {
-  const [d] = await tx.$queryRaw(Prisma.sql`SELECT COALESCE(SUM("promptTokens"+"completionTokens"),0)::bigint AS tok FROM "TokenUsage" WHERE "tenantId"=${tenantId} AND "executionId" IS NULL AND "createdAt">=${dayStart}`);
-  const [m] = await tx.$queryRaw(Prisma.sql`SELECT COALESCE(SUM("costMicros"),0)::bigint AS c FROM "TokenUsage" WHERE "tenantId"=${tenantId} AND "executionId" IS NULL AND "createdAt">=${monthStart}`);
-  const [r] = await tx.$queryRaw(Prisma.sql`SELECT COALESCE(SUM("tokens"),0)::bigint AS tok FROM "InferenceReservation" WHERE "tenantId"=${tenantId} AND "status"='RESERVED' AND "expiresAt">now()`);
-  return { dayTokens: Number(d.tok) + Number(r.tok), monthCost: BigInt(m.c) + BigInt(r.tok) * BigInt(RATE_MICROS_PER_TOKEN) };
+/** Read usage and outstanding capacity from one PostgreSQL snapshot. Unresolved direct
+ * calls retain their full charge through the UTC periods in which they could have run. */
+async function consumption(tx: Prisma.TransactionClient, tenantId: string, dayStart: Date, monthStart: Date) {
+  const [totals] = await tx.$queryRaw<{ day: bigint; month: bigint }[]>(Prisma.sql`
+    SELECT
+      COALESCE((SELECT SUM("promptTokens"::bigint + "completionTokens") FROM "TokenUsage"
+        WHERE "tenantId" = ${tenantId} AND "createdAt" >= ${dayStart}), 0)::bigint
+      + COALESCE((SELECT SUM("tokens") FROM "InferenceReservation"
+        WHERE "tenantId" = ${tenantId} AND status = 'RESERVED' AND "expiresAt" >= ${dayStart}), 0)::bigint
+      + e.remaining AS day,
+      COALESCE((SELECT SUM("costMicros") FROM "TokenUsage"
+        WHERE "tenantId" = ${tenantId} AND "createdAt" >= ${monthStart}), 0)::bigint
+      + (COALESCE((SELECT SUM("tokens") FROM "InferenceReservation"
+        WHERE "tenantId" = ${tenantId} AND status = 'RESERVED' AND "expiresAt" >= ${monthStart}), 0)::bigint
+      + e.remaining) * ${RATE_MICROS_PER_TOKEN} AS month
+    FROM (SELECT COALESCE(SUM(GREATEST("tokenBudget" - "tokensUsed", 0)), 0)::bigint AS remaining
+      FROM "Execution" WHERE "tenantId" = ${tenantId} AND status IN ('QUEUED','RUNNING','WAITING_APPROVAL')) e`);
+  return totals;
 }
 
-const estTok = (s: string) => Math.ceil(s.length / 4);
-export const estimateTokens = estTok;
+async function lockLimit(tx: Prisma.TransactionClient, tenantId: string) {
+  await tx.$queryRaw`SELECT "id" FROM "UsageLimit" WHERE "tenantId" = ${tenantId} FOR UPDATE`;
+}
 
-/** Atomic pre-reservation for ONE direct (buffered or streaming) inference request. Serialized with execution creation by the UsageLimit row lock. */
+async function checkSpend(tx: Prisma.TransactionClient, tenantId: string, tokens: number) {
+  const now = new Date();
+  const day = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+  const month = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), 1));
+  const limit = await tx.usageLimit.findUniqueOrThrow({ where: { tenantId } });
+  const used = await consumption(tx, tenantId, day, month);
+  if (used.day + BigInt(tokens) > BigInt(limit.maxTokensPerDay)) {
+    throw new HttpError(429, "quota_exceeded", "Daily token limit would be exceeded");
+  }
+  if (limit.maxCostMicrosPerMonth > 0n && used.month + BigInt(tokens * RATE_MICROS_PER_TOKEN) > limit.maxCostMicrosPerMonth) {
+    throw new HttpError(429, "quota_exceeded", "Monthly simulated spend limit would be exceeded");
+  }
+  return { day, limit };
+}
+
 export async function reserveInference(tenantId: string, tokens: number): Promise<string> {
   return prisma.$transaction(async (tx) => {
     const tenant = await tx.tenant.findUnique({ where: { id: tenantId } });
     if (!tenant || tenant.suspended) throw new HttpError(423, "tenant_suspended", "Tenant is suspended");
     await tx.usageLimit.upsert({ where: { tenantId }, update: {}, create: { tenantId } });
-    await tx.$queryRaw`SELECT "id" FROM "UsageLimit" WHERE "tenantId" = ${tenantId} FOR UPDATE`;
-    const lim = (await tx.usageLimit.findUnique({ where: { tenantId } }))!;
-    const d = new Date();
-    const dayStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate())), monthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
-    const [ex] = await tx.$queryRaw<{ tok: bigint }[]>(Prisma.sql`SELECT COALESCE(SUM(CASE WHEN "status"::text IN ('SUCCEEDED','FAILED','CANCELLED') THEN "tokensUsed" ELSE "tokenBudget" END),0)::bigint AS tok FROM "Execution" WHERE "tenantId" = ${tenantId} AND "createdAt" >= ${dayStart}`);
-    const [exc] = await tx.$queryRaw<{ c: bigint }[]>(Prisma.sql`SELECT COALESCE(SUM(CASE WHEN "status"::text IN ('SUCCEEDED','FAILED','CANCELLED') THEN "costMicros" ELSE "tokenBudget" * ${RATE_MICROS_PER_TOKEN} END),0)::bigint AS c FROM "Execution" WHERE "tenantId" = ${tenantId} AND "createdAt" >= ${monthStart}`);
-    const direct = await directConsumption(tx, tenantId, dayStart, monthStart);
-    if (Number(ex.tok) + direct.dayTokens + tokens > lim.maxTokensPerDay) throw new HttpError(429, "quota_exceeded", "Daily token limit would be exceeded");
-    if (lim.maxCostMicrosPerMonth > 0n && BigInt(exc.c) + direct.monthCost + BigInt(tokens * RATE_MICROS_PER_TOKEN) > lim.maxCostMicrosPerMonth) throw new HttpError(429, "quota_exceeded", "Monthly simulated spend limit would be exceeded");
+    await lockLimit(tx, tenantId);
+    await checkSpend(tx, tenantId, tokens);
     return (await tx.inferenceReservation.create({ data: { tenantId, tokens, expiresAt: new Date(Date.now() + 5 * 60_000) } })).id;
   }, { timeout: 15000 });
 }
 
-/** Settle a reservation with what was actually (or conservatively) consumed. Safe to call twice (second call is a no-op). */
-export async function settleInference(tenantId: string, reservationId: string, u: { provider: string; model: string; promptTokens: number; completionTokens: number; source: string }) {
+type Usage = { promptTokens: number; completionTokens: number; source: string };
+
+/** Replace a reservation with actual usage, or its full amount if upstream accounting is uncertain. */
+export async function settleInference(tenantId: string, reservationId: string, provider: { provider: string; model: string }, usage?: Usage) {
   await prisma.$transaction(async (tx) => {
-    const claimed = await tx.inferenceReservation.updateMany({ where: { id: reservationId, tenantId, status: "RESERVED" }, data: { status: "SETTLED" } });
-    if (claimed.count !== 1) return;
-    await tx.tokenUsage.create({ data: { tenantId, provider: u.provider, model: u.model, promptTokens: u.promptTokens, completionTokens: u.completionTokens, costMicros: BigInt((u.promptTokens + u.completionTokens) * RATE_MICROS_PER_TOKEN), source: u.source } });
+    await lockLimit(tx, tenantId);
+    const reservation = await tx.inferenceReservation.findFirst({ where: { id: reservationId, tenantId, status: "RESERVED" } });
+    if (!reservation) return;
+    const charged = usage ?? { promptTokens: reservation.tokens, completionTokens: 0, source: "reserved" };
+    await tx.inferenceReservation.update({ where: { id: reservationId }, data: { status: "SETTLED" } });
+    await tx.tokenUsage.create({ data: { tenantId, ...provider, ...charged, costMicros: BigInt((charged.promptTokens + charged.completionTokens) * RATE_MICROS_PER_TOKEN) } });
   });
 }
+
+/** Only use when no provider call was dispatched. */
 export async function releaseInference(tenantId: string, reservationId: string) {
   await prisma.inferenceReservation.updateMany({ where: { id: reservationId, tenantId, status: "RESERVED" }, data: { status: "RELEASED" } });
 }
-
-const TERMINAL = "('SUCCEEDED','FAILED','CANCELLED')";
 
 export interface NewExecution { tenantId: string; agentId: string; input: string; createdBy?: string; tokenBudget: number; timeoutSeconds: number; idempotencyKey?: string }
 
 /**
  * Atomic quota reservation. The UsageLimit row is locked (SELECT ... FOR UPDATE) so concurrent requests serialize;
- * consumption = terminal executions' real usage + non-terminal executions' full reserved budget.
+ * consumption = metered usage plus unused capacity of active executions.
  */
 export async function createExecution(n: NewExecution): Promise<{ execution: any; created: boolean }> {
   try {
@@ -63,24 +88,11 @@ export async function createExecution(n: NewExecution): Promise<{ execution: any
       const tenant = await tx.tenant.findUnique({ where: { id: n.tenantId } });
       if (!tenant || tenant.suspended) throw new HttpError(423, "tenant_suspended", "Tenant is suspended");
       await tx.usageLimit.upsert({ where: { tenantId: n.tenantId }, update: {}, create: { tenantId: n.tenantId } });
-      await tx.$queryRaw`SELECT "id" FROM "UsageLimit" WHERE "tenantId" = ${n.tenantId} FOR UPDATE`;
-      const lim = (await tx.usageLimit.findUnique({ where: { tenantId: n.tenantId } }))!;
-      const d = new Date();
-      const dayStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-      const monthStart = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), 1));
-      const [day] = await tx.$queryRaw<{ n: bigint; tok: bigint }[]>(Prisma.sql`
-        SELECT COUNT(*) AS n, COALESCE(SUM(CASE WHEN "status"::text IN ${Prisma.raw(TERMINAL)} THEN "tokensUsed" ELSE "tokenBudget" END),0) AS tok
-        FROM "Execution" WHERE "tenantId" = ${n.tenantId} AND "createdAt" >= ${dayStart}`);
-      const dc = await directConsumption(tx, n.tenantId, dayStart, monthStart);
-      day.tok = BigInt(day.tok) + BigInt(dc.dayTokens);
-      if (Number(day.n) + 1 > lim.maxExecutionsPerDay) throw new HttpError(429, "quota_exceeded", "Daily execution limit reached");
-      if (Number(day.tok) + n.tokenBudget > lim.maxTokensPerDay) throw new HttpError(429, "quota_exceeded", "Daily token limit would be exceeded");
-      if (lim.maxCostMicrosPerMonth > 0n) {
-        const [m] = await tx.$queryRaw<{ c: bigint }[]>(Prisma.sql`
-          SELECT COALESCE(SUM(CASE WHEN "status"::text IN ${Prisma.raw(TERMINAL)} THEN "costMicros" ELSE "tokenBudget" * ${RATE_MICROS_PER_TOKEN} END),0) AS c
-          FROM "Execution" WHERE "tenantId" = ${n.tenantId} AND "createdAt" >= ${monthStart}`);
-        if (m.c + dc.monthCost + BigInt(n.tokenBudget * RATE_MICROS_PER_TOKEN) > lim.maxCostMicrosPerMonth) throw new HttpError(429, "quota_exceeded", "Monthly simulated spend limit would be exceeded");
-      }
+      await lockLimit(tx, n.tenantId);
+      const { day, limit } = await checkSpend(tx, n.tenantId, n.tokenBudget);
+      const executions = await tx.execution.count({ where: { tenantId: n.tenantId, createdAt: { gte: day } } });
+      if (executions >= limit.maxExecutionsPerDay) throw new HttpError(429, "quota_exceeded", "Daily execution limit reached");
+
       const execution = await tx.execution.create({
         data: { tenantId: n.tenantId, agentId: n.agentId, input: n.input, createdBy: n.createdBy, tokenBudget: n.tokenBudget, reservedTokens: n.tokenBudget, timeoutSeconds: n.timeoutSeconds, idempotencyKey: n.idempotencyKey },
       });

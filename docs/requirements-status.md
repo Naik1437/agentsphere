@@ -5,9 +5,9 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | Status | Count |
 |---|---|
 | VERIFIED | 275 |
-| IMPLEMENTED | 73 |
+| IMPLEMENTED | 74 |
 | PENDING | 33 |
-| BLOCKED | 12 |
+| BLOCKED | 11 |
 | Total | 393 |
 
 ## Requirements not VERIFIED
@@ -26,6 +26,7 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | GLOBAL-026 | IMPLEMENTED |  |
 | GLOBAL-027 | IMPLEMENTED |  |
 | GLOBAL-034 | IMPLEMENTED |  |
+| GLOBAL-036 | IMPLEMENTED | Local spending and isolation controls have targeted tests. Exact human decision binding and guarantees against providers violating token limits remain open. |
 | GLOBAL-035 | IMPLEMENTED | Mocks/sandboxes labeled in docs and API responses |
 | A01-007 | IMPLEMENTED | Simple bar list, no chart library |
 | A01-008 | IMPLEMENTED |  |
@@ -69,12 +70,11 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | A09-019 | PENDING | Requires the human learner/live review |
 | A09-021 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A09-023 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
-| A10-004 | BLOCKED | GitHub returns 403 (Pro required) for branch protection on a private repo |
 | A10-006 | IMPLEMENTED |  |
 | A10-014 | PENDING | Requires the human learner/live review |
 | A10-016 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A10-018 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
-| A11-006 | BLOCKED | Environment 'production' created (main only) but required reviewers need GitHub Pro; no approvals fabricated |
+| A11-006 | BLOCKED | Production has a branch policy only. Required reviewers and an approval run are absent. See evidence/phase6/github-governance.txt. |
 | A11-007 | IMPLEMENTED |  |
 | A11-008 | IMPLEMENTED | Staging/production-like configs validated with `compose config`, not deployed |
 | A11-016 | PENDING | Requires the human learner/live review |
@@ -307,6 +307,7 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | A09-015 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A09-020 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A09-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
+| A10-004 | evidence/phase6/github-governance.txt | Public main requires six strict status checks. Required PR reviews and administrator enforcement are disabled. |
 | A10-001 | evidence/phase2/regression/api-unit.txt |  |
 | A10-002 | evidence/phase2/regression/api-unit.txt |  |
 | A10-003 | evidence/phase3/api-unit.txt | Prompt versions and tool schema changes both require a different approver |
@@ -389,11 +390,10 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | A15-018 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A15-020 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A15-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt | Verified locally |
-| GLOBAL-036 | evidence/phase4/api-audit6.txt; evidence/phase4/api-live-incidents.txt | Spending limits now also bind direct and streaming inference (atomic reservation, conservative settlement); approvals bound to the exact action; tenant isolation enforced by RLS + composite FKs. Verified locally. |
 | GLOBAL-037 | docs/incidents/README.md; evidence/phase4/api-live-incidents.txt | Controlled simulations, not evaluator-injected; each has detection, containment, recovery and regression |
 | GLOBAL-043 | evidence/phase3/alertmanager.txt; evidence/phase4/alert-path.txt | Metrics/health/logs verified; Alertmanager->API webhook verified with a direct alert; automatic Prometheus->Alertmanager->API delivery NOT reproduced in message 4 |
 | GLOBAL-044 | evidence/phase2/regression/api-unit.txt; evidence/phase2/restore-verify.txt |  |
-| GLOBAL-045 | https://github.com/Naik1437/agentsphere (private) | Private repo; ~7 commits |
+| GLOBAL-045 | evidence/phase6/github-governance.txt | Public GitHub repository and source history verified. |
 | GLOBAL-047 | README.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | README replayed from a clean clone. Pitfall found: shell-exported variables override .env in compose interpolation (documented) |
 | GLOBAL-049 | docs/api/; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI matches code (drift test); Postman executed with Newman (27/27) |
 | GLOBAL-050 | evidence/phase2/regression/ |  |
