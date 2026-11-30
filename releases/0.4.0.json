@@ -1,0 +1,27 @@
+{
+ "version": "0.4.0",
+ "sourceCommit": "a223282b76d38697560f9345d71ef891ff7ec652",
+ "sourceTree": "250bd44f4d92b2aa526853688f65238b8916dc6e",
+ "createdAt": "2026-11-30T13:17:55.473Z",
+ "scheme": "tag target = sourceCommit + releases/<version>.json only (verify with scripts/verify-release.mjs)",
+ "lockfiles": {
+  "api": "4087392399cbbcae1ff1da3ed28bd51461aa1fedf2a39251b1b0e79b3335bed1",
+  "web": "702dfe361c7d7381d1b0ee201357c656d3def52cb1fa027e55e3418e2989c479",
+  "ai": "004ef859a596532f3369c842e6dd4a061f71be5ef928f612926c86ecc839c6ef"
+ },
+ "migrations": {
+  "20261130000000_init": "6b26d66746e92c50d85d68e2fe9d67932a8732b914136fb475865d00becdaa01",
+  "20261130000100_constraints": "a51237aef100cad07f99d078bb297f1e4f5768e09851f94540b98570dabb4af7",
+  "20261130100000_phase2": "8dacfedaff3189547fcee0c345584b81af7f3010607ce6bd0df646f9b16556b4",
+  "20261130200000_rls_proposals": "128065c7e4342a6bfbcbb20f702328fca786bd568c25c3f6fe141beed6c00f5a",
+  "20261130300000_system_role": "df0c32c4d5a3b80d4ab7254001d0af6a7148f1ed8141ee0050c2f6b4d558574f",
+  "20261130400000_audit_remediation": "8543ff68d34f205287e8522cd0b90fb7c8434634970c637544b679db3b63ec66"
+ },
+ "promptAndOutputRegressionDataset": "a518b81d0e1e4cb9b5653c2abd6010cc62a2730de27193358c9c5c6bda462b6b",
+ "openapi": "bcb0ddc7fce1ab276443b98d0f71d1988f65a666e39877510b8151ab96a522c3",
+ "composeFiles": {
+  "base": "5c3a1e4709ff275d375a281d9d82c119a8b3a5ced19bdbaa494cc9f54c6de733",
+  "prod": "a8d8df12ea84412eef5866f4b9eb8dc5a850d58b9526d428100ce71dab417fcf"
+ },
+ "governance": "Prompt versions and tool schema versions are immutable DB rows (triggers); activation requires a different approver. This manifest covers repository artifacts only; no image digests (no registry)."
+}
