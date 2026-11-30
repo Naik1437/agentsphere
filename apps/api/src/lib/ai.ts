@@ -21,8 +21,8 @@ export const realDeps: Deps = {
     if (r.status !== 200) throw new Error("provider_unavailable");
     return r.body;
   },
-  async search(tenantId, query, k) {
-    const r = await aiPost<{ hits: Hit[] }>("/v1/search", { tenant_id: tenantId, query, k, provider: EMBED_PROVIDER() }, 60_000, { tenantId });
+  async search(tenantId, query, k, opts) {
+    const r = await aiPost<{ hits: Hit[] }>("/v1/search", { tenant_id: tenantId, query, k, provider: EMBED_PROVIDER() }, 60_000, { tenantId, signal: opts?.signal });
     if (r.status !== 200) throw new Error("search_unavailable");
     return r.body.hits;
   },

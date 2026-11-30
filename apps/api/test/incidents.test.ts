@@ -2,7 +2,7 @@
 // Evidence lines ("INCIDENT-EVIDENCE {...}") are captured into evidence/phase2/incidents/.
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
-import { advance } from "../src/lib/engine";
+import { advance, ProviderNotStarted } from "../src/lib/engine";
 import { prisma, redis } from "../src/lib/infra";
 import { createExecution } from "../src/lib/quota";
 import { app, bearer, gen, login, makeAgent, newExec, stubDeps, tenantId } from "./helpers";
@@ -72,7 +72,7 @@ describe("INC-03 provider outage", () => {
     process.env.QUEUE_DISABLED = "1";
     const { agent, tid } = await makeAgent("acme", [{ type: "generate" }]);
     let up = false;
-    const flaky = stubDeps({ generate: async () => { if (!up) throw new Error("ECONNREFUSED"); return gen("back online"); } });
+    const flaky = stubDeps({ generate: async () => { if (!up) throw new ProviderNotStarted("ECONNREFUSED"); return gen("back online"); } });
     const ids = [await newExec(tid, agent.id, "a"), await newExec(tid, agent.id, "b")];
     for (const id of ids) expect(await advance(id, flaky)).toBe("FAILED");
     const rows = await prisma.execution.findMany({ where: { id: { in: ids } } });

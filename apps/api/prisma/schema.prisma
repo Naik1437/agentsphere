@@ -317,6 +317,7 @@ model Execution {
   timeoutSeconds Int             @default(120)
   deadlineAt     DateTime?
   lockedUntil    DateTime?
+  leaseOwner     String?
   error          String?
   trace          Json?
   startedAt      DateTime?

@@ -271,7 +271,7 @@ r.get("/executions", g(ALL, "executions:read"), validate(pageQ, "query"), wrap(a
 r.get("/executions/:id", g(ALL, "executions:read"), wrap(async (req, res) => {
   const e = await prisma.execution.findFirst({ where: { id: uuidParam(req.params.id), tenantId: tid(req) }, include: { approvalEvents: { orderBy: { createdAt: "asc" } }, toolActions: { select: { stepIdx: true, toolName: true, status: true, output: true } } } });
   if (!e) throw new HttpError(404, "not_found", "Execution not found");
-  const { lockedUntil, ...safe } = e;
+  const { lockedUntil, leaseOwner, ...safe } = e;
   res.json({ ...safe, costMicros: e.costMicros.toString() });
 }));
 r.post("/executions/:id/cancel", g(RUN), wrap(async (req, res) => {

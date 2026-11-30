@@ -1,0 +1,10 @@
+GitHub API verification, 2026-12-01
+Repository: https://github.com/Naik1437/agentsphere
+GET /repos/Naik1437/agentsphere
+{"default_branch":"main","private":false,"visibility":"public"}
+GET /repos/Naik1437/agentsphere/branches/main
+{"protected":true,"sha":"b80cc22b8c3030639c14da9b3f840955f64d7676"}
+GET /repos/Naik1437/agentsphere/branches/main/protection
+{"required_status_checks":{"strict":true,"contexts":["security","api","web","ai","docker-build","e2e"]},"required_pull_request_reviews":null,"enforce_admins":{"enabled":false}}
+GET /repos/Naik1437/agentsphere/environments/production
+{"protection_rules":[{"type":"branch_policy"}]}
