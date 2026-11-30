@@ -1,0 +1,2 @@
+[('ai', 'up'), ('api', 'up')]
+rules loaded: 5

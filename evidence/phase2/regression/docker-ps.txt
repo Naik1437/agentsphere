@@ -1,0 +1,9 @@
+agentsphere-ai-1 Up 29 seconds (healthy)
+agentsphere-api-1 Up 28 seconds (healthy)
+agentsphere-gateway-1 Up 55 minutes (healthy)
+agentsphere-postgres-1 Up 55 minutes (healthy)
+agentsphere-prometheus-1 Up 4 minutes
+agentsphere-qdrant-1 Up 55 minutes (healthy)
+agentsphere-redis-1 Up 55 minutes (healthy)
+agentsphere-web-1 Up 10 minutes (healthy)
+agentsphere-worker-1 Up 23 seconds (healthy)

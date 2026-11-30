@@ -1,0 +1,49 @@
+{
+ "dataset": 1,
+ "provider": "none",
+ "total": 8,
+ "passed": 8,
+ "failed": [],
+ "results": [
+  {
+   "id": "S01",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S02",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S03",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S04",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S05",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S06",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S07",
+   "kind": "schema",
+   "pass": true
+  },
+  {
+   "id": "S08",
+   "kind": "schema",
+   "pass": true
+  }
+ ]
+}

@@ -61,7 +61,8 @@ if (require.main === module) {
   }
   setInterval(sweep, 15_000);
 
-  const beat = () => redis.set("worker:heartbeat", Date.now().toString(), "EX", 30).catch(() => undefined);
+  // readiness: heartbeat is only refreshed while the worker can actually reach Postgres and Redis
+  const beat = () => prisma.$queryRaw`SELECT 1`.then(() => redis.set("worker:heartbeat", Date.now().toString(), "EX", 30)).catch(() => undefined);
   beat(); setInterval(beat, 10_000);
   log("info", "worker started", { queues: ["ingestion", "executions"] });
 

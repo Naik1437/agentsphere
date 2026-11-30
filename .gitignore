@@ -15,3 +15,8 @@ coverage/
 *.docx
 project 9.docx
 requirements-matrix.csv
+backups/
+*.dump
+apps/web/test-results/
+apps/web/e2e-results.json
+apps/web/playwright-report/

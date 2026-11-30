@@ -1,0 +1,18 @@
+NOTICE:  database "agentsphere_restore_test" does not exist, skipping
+table                  live   restored
+Tenant                    3          3
+User                     12         12
+Agent                   116        116
+PromptVersion            24         24
+Tool                      7          7
+ToolVersion              10         10
+Document                 15         15
+Chunk                    15         15
+Execution               108        108
+TokenUsage              133        133
+AuditLog                521        521
+ApprovalEvent            33         33
+IngestionJob             18         18
+ToolAction               25         25
+migrations restored: 3
+RESTORE VERIFIED (scratch database dropped)

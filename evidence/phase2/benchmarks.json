@@ -1,0 +1,68 @@
+{
+ "extraction": {
+  "txt_1.2MB": {
+   "median_ms": 41.62,
+   "min_ms": 38.96,
+   "max_ms": 51.92,
+   "runs": 5,
+   "mb_per_s": 35.0,
+   "chars": 1457257
+  },
+  "docx_3000_words_ish": {
+   "median_ms": 14.28,
+   "min_ms": 9.24,
+   "max_ms": 25.04,
+   "runs": 5,
+   "bytes": 40106,
+   "chars": 29144
+  },
+  "pdf_1_page": {
+   "median_ms": 0.55,
+   "min_ms": 0.45,
+   "max_ms": 156.03,
+   "runs": 5,
+   "text": "Refunds take five days and shipping takes two days"
+  }
+ },
+ "chunking": {
+  "median_ms": 1.49,
+  "min_ms": 1.29,
+  "max_ms": 2.26,
+  "runs": 5,
+  "chunks": 2098,
+  "max_chunk_chars": 799,
+  "mean_chunk_chars": 795,
+  "word_coverage": 1.0,
+  "deterministic": true
+ },
+ "gateway": {
+  "generate_ollama_qwen2.5:1.5b": {
+   "median_ms": 45.8,
+   "min_ms": 43.2,
+   "max_ms": 69.4,
+   "usage_source": "provider",
+   "sample_usage": {
+    "prompt_tokens": 36,
+    "completion_tokens": 2,
+    "source": "provider"
+   }
+  },
+  "generate_mock": {
+   "median_ms": 4.0,
+   "usage_source": "estimate"
+  },
+  "stream_ollama": {
+   "time_to_first_token_ms": 51.0,
+   "total_ms": 76.5,
+   "token_frames": 2
+  },
+  "embed_ollama_nomic": {
+   "median_ms": 27.8,
+   "dimensions": 768
+  },
+  "mock_label": {
+   "mock": true,
+   "model": "mock-deterministic"
+  }
+ }
+}

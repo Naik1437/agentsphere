@@ -1,0 +1,1 @@
+{"incident":"INC-04 cross-tenant retrieval","reproduced":"vector layer returns data when caller passes foreign tenant id","detection":"canary sweep across tenants","contained":"API derives tenant from credential; client tenant ids ignored","regression":"attack with body/query/header tenant ids returns no canary"}

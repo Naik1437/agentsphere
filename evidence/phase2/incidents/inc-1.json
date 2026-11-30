@@ -1,0 +1,1 @@
+{"incident":"INC-01 token-cost spike","detected":{"tokensLastHour":81973,"threshold":5000},"contained":{"cancelled":1,"creationStatus":423},"recovered":"resume + per-day token limit","regression":"createExecution -> 429 quota_exceeded"}

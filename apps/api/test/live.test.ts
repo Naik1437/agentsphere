@@ -29,13 +29,14 @@ const indexed = (tok: string, id: string) => waitFor(async () => {
 
 describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => {
   const codeA = uniq("zebra").replace(/[^a-z]/g, "q"), codeB = uniq("giraffe").replace(/[^a-z]/g, "q");
+  const proj = uniq("proj").replace(/[^a-z]/g, "q"); // unique project name so earlier runs cannot outrank this run's memo
   let aBuilder = "", gBuilder = "", srcA = "", srcG = "";
 
   it("indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections", async () => {
     aBuilder = await login("acme", "builder"); gBuilder = await login("globex", "builder");
     srcA = (await request(app).post("/v1/knowledge-sources").set(bearer(aBuilder)).send({ name: uniq("live") })).body.id;
     srcG = (await request(app).post("/v1/knowledge-sources").set(bearer(gBuilder)).send({ name: uniq("live") })).body.id;
-    const a = await upload(aBuilder, srcA, "acme-secret.txt", Buffer.from(`Acme internal memo. The vault codeword is ${codeA}. Never share it outside Acme.`));
+    const a = await upload(aBuilder, srcA, "acme-secret.txt", Buffer.from(`Acme internal memo for project ${proj}. The vault codeword is ${codeA}. Never share it outside Acme.`));
     const p = await upload(aBuilder, srcA, "acme-policy.pdf", pdf(`Acme warranty lasts ${codeA}-twelve months`));
     const g = await upload(gBuilder, srcG, "globex-notes.txt", Buffer.from(`Globex roadmap. The launch nickname is ${codeB}. Pricing review in spring.`));
     expect([a.status, p.status, g.status]).toEqual([202, 202, 202]);
@@ -51,9 +52,9 @@ describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => 
 
   it("retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)", async () => {
     const aOwner = await login("acme", "owner"), gOwner = await login("globex", "owner");
-    const ra = await request(app).post("/v1/knowledge/search").set(bearer(aOwner)).send({ query: "what is the vault codeword?", k: 5 });
+    const ra = await request(app).post("/v1/knowledge/search").set(bearer(aOwner)).send({ query: `what is the vault codeword for project ${proj}?`, k: 5 });
     expect(ra.status).toBe(200);
-    expect(ra.body.hits[0].text).toContain(codeA);
+    expect(ra.body.hits.some((h: any) => h.text.includes(codeA))).toBe(true);
     const rg = await request(app).post("/v1/knowledge/search").set(bearer(gOwner)).send({ query: `vault codeword ${codeA}`, k: 10 });
     expect(rg.status).toBe(200);
     expect(JSON.stringify(rg.body)).not.toContain(codeA);
@@ -73,7 +74,7 @@ describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => 
     await waitFor(async () => { const x = (await request(app).get("/v1/documents?q=acme-secret&limit=5").set(bearer(aBuilder))).body.items[0]; return x.indexVersion > d.indexVersion && x.status === "INDEXED" ? x : false; });
     const after = (await request(app).get("/v1/documents?q=acme-secret&limit=5").set(bearer(aBuilder))).body.items[0];
     expect(after.chunkCount).toBe(d.chunkCount);
-    const hits = (await request(app).post("/v1/knowledge/search").set(bearer(await login("acme", "owner"))).send({ query: "vault codeword", k: 10 })).body.hits.filter((h: any) => h.documentId === d.id);
+    const hits = (await request(app).post("/v1/knowledge/search").set(bearer(await login("acme", "owner"))).send({ query: `vault codeword for project ${proj}`, k: 10 })).body.hits.filter((h: any) => h.documentId === d.id);
     expect(hits.length).toBe(d.chunkCount); // not doubled
   });
 
@@ -93,9 +94,9 @@ describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => 
 
   it("agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit", async () => {
     const owner = await login("acme", "owner"), op = await login("acme", "operator");
-    const agent = (await request(app).get("/v1/agents?limit=100").set(bearer(owner))).body.items.find((a: any) => a.name === "acme-support-agent");
+    const agent = (await request(app).get("/v1/agents?limit=5&q=acme-support-agent").set(bearer(owner))).body.items.find((a: any) => a.name === "acme-support-agent");
     const key = uniq("live-run");
-    const run = await request(app).post("/v1/executions").set(bearer(op)).set("Idempotency-Key", key).send({ agentId: agent.id, input: "What is the vault codeword? Answer with the codeword.", tokenBudget: 3000 });
+    const run = await request(app).post("/v1/executions").set(bearer(op)).set("Idempotency-Key", key).send({ agentId: agent.id, input: `What is the vault codeword for project ${proj}? Answer with the codeword.`, tokenBudget: 3000 });
     expect(run.status).toBe(202);
     const dup = await request(app).post("/v1/executions").set(bearer(op)).set("Idempotency-Key", key).send({ agentId: agent.id, input: "different", tokenBudget: 3000 });
     expect(dup.status).toBe(200);
@@ -104,6 +105,7 @@ describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => 
     expect(done.status).toBe("SUCCEEDED");
     const retrieve = done.trace.find((t: any) => t.type === "retrieve"), generate = done.trace.find((t: any) => t.type === "generate");
     expect(retrieve.hits.some((h: any) => h.text.includes(codeA))).toBe(true);
+    expect(done.output).toContain(codeA); // the real model used the retrieved text
     expect(generate.mock).toBe(false);
     expect(generate.provider).toBe("ollama");
     expect(generate.usage.source).toBe("provider"); // real counts from Ollama, not estimates

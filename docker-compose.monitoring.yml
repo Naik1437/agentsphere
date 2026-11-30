@@ -1,0 +1,12 @@
+# Optional monitoring:  docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus
+services:
+  prometheus:
+    image: prom/prometheus:v2.55.1
+    volumes:
+      - ./infra/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./infra/prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9099:9090"]
+    networks: [private, edge]
+    mem_limit: 192m
+    cpus: 0.5
+    restart: unless-stopped

@@ -1,0 +1,13 @@
+
+Running 8 tests using 1 worker
+
+  ok 1 e2e\roles.spec.ts:24:1 › login validation and wrong password are visible, safe errors (4.6s)
+  ok 2 e2e\roles.spec.ts:35:1 › ORG_OWNER: sees management menu, members, usage limits, can switch simulated plan (2.1s)
+  ok 3 e2e\roles.spec.ts:47:1 › AI_BUILDER: builds an agent with the structured workflow builder, versions a prompt; cannot approve prompts or see approvals (2.5s)
+  ok 4 e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result (6.5s)
+  ok 5 e2e\roles.spec.ts:80:1 › WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; cannot see builder pages (2.2s)
+  ok 6 e2e\roles.spec.ts:102:1 › AUDITOR: read-only — audit log visible, no create/approve controls (2.0s)
+  ok 7 e2e\roles.spec.ts:114:1 › PLATFORM_ADMIN: sees anomaly console; keyboard-only navigation reaches main content (2.0s)
+  ok 8 e2e\roles.spec.ts:125:1 › session: sign out clears access to protected pages (1.8s)
+
+  8 passed (26.7s)

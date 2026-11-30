@@ -7,15 +7,15 @@ import { authenticate, HttpError, requireAccess, validate } from "../middleware/
 export const apiRouter = Router();
 apiRouter.use(authenticate);
 
-const page = z.object({ limit: z.coerce.number().int().min(1).max(100).default(20), offset: z.coerce.number().int().min(0).default(0) });
+const page = z.object({ limit: z.coerce.number().int().min(1).max(100).default(20), offset: z.coerce.number().int().min(0).default(0), q: z.string().max(100).optional() });
 
 // ---- Agents (tenant-scoped; every query is filtered by the credential's tenantId) ----
 const agentIn = z.object({ name: z.string().min(1).max(100), description: z.string().max(500).optional(), maxSteps: z.number().int().min(1).max(50).optional() });
 
 apiRouter.get("/agents", requireAccess({ scope: "agents:read" }), validate(page, "query"), async (req, res, next) => {
   try {
-    const { limit, offset } = req.query as unknown as z.infer<typeof page>;
-    const where = { tenantId: req.principal!.tenantId, archived: false };
+    const { limit, offset, q } = req.query as unknown as z.infer<typeof page>;
+    const where = { tenantId: req.principal!.tenantId, archived: false, ...(q ? { name: { contains: q, mode: "insensitive" as const } } : {}) };
     const [items, total] = await Promise.all([prisma.agent.findMany({ where, take: limit, skip: offset, orderBy: { createdAt: "desc" } }), prisma.agent.count({ where })]);
     res.json({ items, total, limit, offset });
   } catch (e) { next(e); }

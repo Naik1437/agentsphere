@@ -1,0 +1,23 @@
+groups:
+  - name: agentsphere
+    rules:
+      - alert: TokenSpike
+        expr: api_tokens_last_hour > 50000
+        for: 5m
+        annotations: { summary: "Token usage spike (INC-01). Check /v1/admin/anomalies; suspend tenant if needed." }
+      - alert: ExecutionFailuresHigh
+        expr: api_executions{status="FAILED"} > 50
+        for: 10m
+        annotations: { summary: "Many failed executions (INC-02/03)." }
+      - alert: UnrecoveredFailedJobs
+        expr: api_failed_jobs_unrecovered > 0
+        for: 10m
+        annotations: { summary: "Failed background jobs await recovery." }
+      - alert: QueueBacklog
+        expr: api_queue_jobs{state="waiting"} > 100
+        for: 5m
+        annotations: { summary: "Queue backlog; worker down or slow." }
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        annotations: { summary: "Scrape target down." }

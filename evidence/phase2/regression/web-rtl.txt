@@ -1,0 +1,8 @@
+ RUN  v5.1.2 C:/Users/rahul/Projects/AgentSphere/apps/web
+
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+   Start at  14:03:18
+   Duration  6.10s (environment 57%, tests 22%, setup 13%, import 7%, transform 1%, worker 1%)
+

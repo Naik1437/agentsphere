@@ -1,0 +1,54 @@
+# Production-like override:  docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Differences from local: only the HTTPS gateway publishes a port, stricter restart/logging, read-only app filesystems,
+# no seed password in service environments. NOT a claim of a deployed production environment (see docs/deployment-feasibility.md).
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "3" }
+
+services:
+  api:
+    ports: !reset []
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+    environment:
+      NODE_ENV: production
+      CORS_ORIGIN: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN}
+      SEED_PASSWORD: ""
+  worker:
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+    environment:
+      SEED_PASSWORD: ""
+  ai:
+    ports: !reset []
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+  web:
+    ports: !reset []
+    read_only: true
+    tmpfs: [/tmp, /app/.next/cache]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+    logging: *logging
+    build:
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_ORIGIN:?set PUBLIC_ORIGIN}/api
+  postgres:
+    logging: *logging
+    security_opt: ["no-new-privileges:true"]
+  redis:
+    logging: *logging
+  qdrant:
+    logging: *logging
+  gateway:
+    logging: *logging
+    ports: ["${GATEWAY_BIND:-127.0.0.1}:8449:8449"]

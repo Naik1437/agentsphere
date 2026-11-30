@@ -1,0 +1,14 @@
+{
+ "metadata": {
+  "format": "txt",
+  "bytes": 126,
+  "chars": 126
+ },
+ "chunk_size": 60,
+ "overlap": 10,
+ "chunks": [
+  "Acme handbook. Refund policy: refunds are processed within",
+  "sed within five business days after approval. Shipping",
+  ". Shipping takes two to four days."
+ ]
+}

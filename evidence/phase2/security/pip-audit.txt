@@ -1,0 +1,14 @@
+Traceback (most recent call last):
+  File "<frozen runpy>", line 198, in _run_module_as_main
+  File "<frozen runpy>", line 88, in _run_code
+  File "C:\Users\rahul\Projects\AgentSphere\services\ai\.venv\Lib\site-packages\pip_audit\__main__.py", line 6, in <module>
+    from pip_audit._cli import audit
+  File "C:\Users\rahul\Projects\AgentSphere\services\ai\.venv\Lib\site-packages\pip_audit\_cli.py", line 18, in <module>
+    from pip_audit._audit import AuditOptions, Auditor
+  File "C:\Users\rahul\Projects\AgentSphere\services\ai\.venv\Lib\site-packages\pip_audit\_audit.py", line 11, in <module>
+    from pip_audit._dependency_source import DependencySource
+  File "C:\Users\rahul\Projects\AgentSphere\services\ai\.venv\Lib\site-packages\pip_audit\_dependency_source\__init__.py", line 13, in <module>
+    from .pylock import PyLockSource
+  File "C:\Users\rahul\Projects\AgentSphere\services\ai\.venv\Lib\site-packages\pip_audit\_dependency_source\pylock.py", line 9, in <module>
+    import tomli
+ImportError: DLL load failed while importing tomli: An Application Control policy has blocked this file.

@@ -1,0 +1,7 @@
+deepmerge-ts  <8.0.0
+Severity: high
+effect  <=3.22.0
+Severity: high
+zod  <4.6.6
+Severity: high
+5 high severity vulnerabilities

@@ -1,0 +1,1 @@
+{"incident":"INC-02 runaway loop","stoppedBy":"max_steps_exceeded","stepCount":5,"maxSteps":5,"modelCalls":0,"toolCalls":2,"recovered":"next run SUCCEEDED"}

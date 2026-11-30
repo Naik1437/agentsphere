@@ -1,0 +1,1653 @@
+{
+ "info": {
+  "name": "AgentSphere API",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "auth": {
+  "type": "bearer",
+  "bearer": [
+   {
+    "key": "token",
+    "value": "{{accessToken}}",
+    "type": "string"
+   }
+  ]
+ },
+ "variable": [
+  {
+   "key": "baseUrl",
+   "value": "http://localhost:4009"
+  },
+  {
+   "key": "accessToken",
+   "value": ""
+  },
+  {
+   "key": "refreshToken",
+   "value": ""
+  },
+  {
+   "key": "id",
+   "value": ""
+  },
+  {
+   "key": "version",
+   "value": "1"
+  }
+ ],
+ "item": [
+  {
+   "name": "Auth",
+   "item": [
+    {
+     "name": "POST /v1/auth/login",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/v1/auth/login",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "auth",
+        "login"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"tenantSlug\": \"acme\",\n  \"email\": \"owner@acme.test\",\n  \"password\": \"<SEED_PASSWORD>\"\n}"
+      },
+      "description": "Log in (tenant slug + email + password). Allowed: public"
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "type": "text/javascript",
+        "exec": [
+         "const j = pm.response.json(); pm.collectionVariables.set('accessToken', j.accessToken); pm.collectionVariables.set('refreshToken', j.refreshToken);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "POST /v1/auth/refresh",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/v1/auth/refresh",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "auth",
+        "refresh"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"refreshToken\": \"<token>\"\n}"
+      },
+      "description": "Rotate refresh token (reuse revokes the family). Allowed: public"
+     }
+    },
+    {
+     "name": "POST /v1/auth/logout",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/v1/auth/logout",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "auth",
+        "logout"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"refreshToken\": \"<token>\"\n}"
+      },
+      "description": "Revoke refresh-token family. Allowed: public"
+     }
+    },
+    {
+     "name": "GET /v1/auth/me",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/auth/me",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "auth",
+        "me"
+       ]
+      },
+      "description": "Current principal. Allowed: any"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tenants",
+   "item": [
+    {
+     "name": "GET /v1/tenant",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tenant",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tenant"
+       ]
+      },
+      "description": "Own tenant. Allowed: all roles"
+     }
+    },
+    {
+     "name": "GET /v1/tenants",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tenants",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tenants"
+       ]
+      },
+      "description": "List tenants. Allowed: PLATFORM_ADMIN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Members",
+   "item": [
+    {
+     "name": "GET /v1/members",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/members",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "members"
+       ]
+      },
+      "description": "List members. Allowed: ORG_OWNER, AUDITOR"
+     }
+    },
+    {
+     "name": "POST /v1/members",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/members",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "members"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"new@acme.test\",\n  \"role\": \"AI_BUILDER\",\n  \"password\": \"a-long-password-1\"\n}"
+      },
+      "description": "Add member. Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "PATCH /v1/members/{id}",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/members/{{id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "members",
+        "{{id}}"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"active\": false\n}"
+      },
+      "description": "Change role / deactivate (revokes sessions). Allowed: ORG_OWNER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Agents",
+   "item": [
+    {
+     "name": "GET /v1/agents",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents"
+       ]
+      },
+      "description": "List agents (filter q, pagination). Allowed: all roles / scope agents:read"
+     }
+    },
+    {
+     "name": "POST /v1/agents",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"support-agent\",\n  \"maxSteps\": 8\n}"
+      },
+      "description": "Create agent. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "GET /v1/agents/{id}",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}"
+       ]
+      },
+      "description": "Get agent. Allowed: scope agents:read / roles"
+     }
+    },
+    {
+     "name": "GET /v1/agents/{id}/detail",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/detail",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "detail"
+       ]
+      },
+      "description": "Agent with tools and prompt versions. Allowed: all roles"
+     }
+    },
+    {
+     "name": "PATCH /v1/agents/{id}",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"workflow\": [\n    {\n      \"type\": \"retrieve\"\n    },\n    {\n      \"type\": \"generate\",\n      \"instruction\": \"Answer briefly\"\n    }\n  ],\n  \"maxSteps\": 8\n}"
+      },
+      "description": "Update agent / structured workflow. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "PUT /v1/agents/{id}/tools",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/tools",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "tools"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"toolIds\": [\n    \"<tool-uuid>\"\n  ]\n}"
+      },
+      "description": "Set the agent's tool allowlist. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Prompt versions",
+   "item": [
+    {
+     "name": "GET /v1/agents/{id}/prompts",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/prompts",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "prompts"
+       ]
+      },
+      "description": "List prompt versions. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/agents/{id}/prompts",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/prompts",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "prompts"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"content\": \"You are a support agent.\"\n}"
+      },
+      "description": "Create immutable prompt version (DRAFT). Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "POST /v1/agents/{id}/prompts/{version}/approve",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/prompts/{{version}}/approve",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "prompts",
+        "{{version}}",
+        "approve"
+       ]
+      },
+      "description": "Approve (approver must differ from author). Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "POST /v1/agents/{id}/prompts/{version}/activate",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/agents/{{id}}/prompts/{{version}}/activate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "agents",
+        "{{id}}",
+        "prompts",
+        "{{version}}",
+        "activate"
+       ]
+      },
+      "description": "Activate an APPROVED version. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Tool registry",
+   "item": [
+    {
+     "name": "GET /v1/tools",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tools",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tools"
+       ]
+      },
+      "description": "List tools. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/tools",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tools",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tools"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"lookup_order\",\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"orderId\": {\n        \"type\": \"string\",\n        \"pattern\": \"^[A-Za-z0-9-]{1,20}$\"\n      }\n    },\n    \"required\": [\n      \"orderId\"\n    ]\n  },\n  \"requiresApproval\": false,\n  \"config\": {\n    \"kind\": \"http\",\n    \"method\": \"GET\",\n    \"urlTemplate\": \"http://ai:8009/v1/sandbox/orders/{orderId}\",\n    \"allowedHosts\": [\n      \"ai\"\n    ]\n  }\n}"
+      },
+      "description": "Register HTTP tool (SSRF-checked URL, schema v1). Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "GET /v1/tools/{id}/versions",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tools/{{id}}/versions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tools",
+        "{{id}}",
+        "versions"
+       ]
+      },
+      "description": "Schema versions. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/tools/{id}/versions",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tools/{{id}}/versions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tools",
+        "{{id}}",
+        "versions"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {}\n  }\n}"
+      },
+      "description": "Publish a new immutable schema version. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Knowledge ingestion",
+   "item": [
+    {
+     "name": "GET /v1/knowledge-sources",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/knowledge-sources",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "knowledge-sources"
+       ]
+      },
+      "description": "List knowledge sources. Allowed: all roles / scope knowledge:read"
+     }
+    },
+    {
+     "name": "POST /v1/knowledge-sources",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/knowledge-sources",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "knowledge-sources"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"handbook\"\n}"
+      },
+      "description": "Create source. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "POST /v1/documents",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/documents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "documents"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"sourceId\": \"<uuid>\",\n  \"filename\": \"policy.txt\",\n  \"contentBase64\": \"<base64>\"\n}"
+      },
+      "description": "Upload TXT/PDF/DOCX (base64, max 5 MB) and queue ingestion. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "GET /v1/documents",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/documents",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "documents"
+       ]
+      },
+      "description": "List documents (status, sourceId, q filters). Allowed: all roles / scope knowledge:read"
+     }
+    },
+    {
+     "name": "GET /v1/documents/{id}/chunks",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/documents/{{id}}/chunks",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "documents",
+        "{{id}}",
+        "chunks"
+       ]
+      },
+      "description": "Chunks of a document. Allowed: all roles / scope knowledge:read"
+     }
+    },
+    {
+     "name": "POST /v1/documents/{id}/reindex",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/documents/{{id}}/reindex",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "documents",
+        "{{id}}",
+        "reindex"
+       ]
+      },
+      "description": "Retry-safe re-index. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "GET /v1/ingestion-jobs",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/ingestion-jobs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "ingestion-jobs"
+       ]
+      },
+      "description": "List ingestion jobs. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/ingestion-jobs/{id}/retry",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/ingestion-jobs/{{id}}/retry",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "ingestion-jobs",
+        "{{id}}",
+        "retry"
+       ]
+      },
+      "description": "Controlled recovery of a FAILED job. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Retrieval",
+   "item": [
+    {
+     "name": "POST /v1/knowledge/search",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/knowledge/search",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "knowledge",
+        "search"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"query\": \"refund policy\",\n  \"k\": 4\n}"
+      },
+      "description": "Tenant-scoped semantic retrieval. Allowed: all roles / scope knowledge:read"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Executions",
+   "item": [
+    {
+     "name": "POST /v1/executions",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       },
+       {
+        "key": "Idempotency-Key",
+        "value": "{{$guid}}"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/executions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "executions"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"agentId\": \"<uuid>\",\n  \"input\": \"What is the refund policy?\",\n  \"tokenBudget\": 2000\n}"
+      },
+      "description": "Start an execution (atomic quota reservation; Idempotency-Key header supported). Allowed: ORG_OWNER, AI_BUILDER, WORKFLOW_OPERATOR"
+     }
+    },
+    {
+     "name": "GET /v1/executions",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/executions",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "executions"
+       ]
+      },
+      "description": "List executions. Allowed: all roles / scope executions:read"
+     }
+    },
+    {
+     "name": "GET /v1/executions/{id}",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/executions/{{id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "executions",
+        "{{id}}"
+       ]
+      },
+      "description": "Execution with persisted trace. Allowed: all roles / scope executions:read"
+     }
+    },
+    {
+     "name": "POST /v1/executions/{id}/cancel",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/executions/{{id}}/cancel",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "executions",
+        "{{id}}",
+        "cancel"
+       ]
+      },
+      "description": "Cancel (race-safe). Allowed: ORG_OWNER, AI_BUILDER, WORKFLOW_OPERATOR"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Approvals",
+   "item": [
+    {
+     "name": "GET /v1/approvals",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/approvals",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "approvals"
+       ]
+      },
+      "description": "Pending approvals. Allowed: ORG_OWNER, WORKFLOW_OPERATOR, AUDITOR"
+     }
+    },
+    {
+     "name": "POST /v1/approvals/{id}/decision",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/approvals/{{id}}/decision",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "approvals",
+        "{{id}}",
+        "decision"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"decision\": \"APPROVED\",\n  \"reason\": \"verified\"\n}"
+      },
+      "description": "Approve/reject (requester cannot self-approve). Allowed: ORG_OWNER, WORKFLOW_OPERATOR"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Usage",
+   "item": [
+    {
+     "name": "GET /v1/usage",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/usage",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "usage"
+       ]
+      },
+      "description": "Usage dashboard data. Allowed: all roles / scope executions:read"
+     }
+    },
+    {
+     "name": "PUT /v1/usage/limits",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/usage/limits",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "usage",
+        "limits"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"maxExecutionsPerDay\": 100,\n  \"maxTokensPerDay\": 100000,\n  \"maxCostMicrosPerMonth\": 0\n}"
+      },
+      "description": "Set limits. Allowed: ORG_OWNER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Billing simulation",
+   "item": [
+    {
+     "name": "GET /v1/subscription",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/subscription",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "subscription"
+       ]
+      },
+      "description": "Subscription (simulated). Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/subscription/change",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/subscription/change",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "subscription",
+        "change"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"plan\": \"PRO\"\n}"
+      },
+      "description": "Change plan (simulation; no payment). Allowed: ORG_OWNER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Providers",
+   "item": [
+    {
+     "name": "GET /v1/provider-configs",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/provider-configs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "provider-configs"
+       ]
+      },
+      "description": "List provider configs. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/provider-configs",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/provider-configs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "provider-configs"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"provider\": \"ollama\",\n  \"model\": \"qwen2.5:1.5b\"\n}"
+      },
+      "description": "Configure provider (secret must belong to tenant). Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "GET /v1/providers/health",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/providers/health",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "providers",
+        "health"
+       ]
+      },
+      "description": "Provider health (Ollama + mock). Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/providers/generate",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/providers/generate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "providers",
+        "generate"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"prompt\": \"Say hi\",\n  \"provider\": \"ollama\"\n}"
+      },
+      "description": "Generate text (real Ollama or mock; fallback labeled). Allowed: ORG_OWNER, AI_BUILDER, WORKFLOW_OPERATOR / scope providers:invoke"
+     }
+    },
+    {
+     "name": "POST /v1/providers/generate/stream",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/providers/generate/stream",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "providers",
+        "generate",
+        "stream"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"prompt\": \"Say hi\",\n  \"provider\": \"ollama\",\n  \"maxTokens\": 64\n}"
+      },
+      "description": "Server-sent events stream of tokens; final frame has usage (source: provider|estimate). Allowed: ORG_OWNER, AI_BUILDER, WORKFLOW_OPERATOR / scope providers:invoke"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Security",
+   "item": [
+    {
+     "name": "POST /v1/secrets",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/secrets",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "secrets"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"provider-key\",\n  \"value\": \"secret-value\"\n}"
+      },
+      "description": "Store encrypted secret (never returned). Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "GET /v1/secrets",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/secrets",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "secrets"
+       ]
+      },
+      "description": "List secret names. Allowed: ORG_OWNER, AI_BUILDER, AUDITOR"
+     }
+    },
+    {
+     "name": "POST /v1/api-keys",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/api-keys",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "api-keys"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"ci\",\n  \"scopes\": [\n    \"agents:read\"\n  ]\n}"
+      },
+      "description": "Create scoped API key (shown once). Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "DELETE /v1/api-keys/{id}",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/api-keys/{{id}}",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "api-keys",
+        "{{id}}"
+       ]
+      },
+      "description": "Revoke API key. Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "GET /v1/audit",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/audit",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "audit"
+       ]
+      },
+      "description": "Audit log. Allowed: ORG_OWNER, AUDITOR"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Platform admin",
+   "item": [
+    {
+     "name": "GET /v1/admin/anomalies",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/anomalies",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "anomalies"
+       ]
+      },
+      "description": "Token anomaly feed. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "POST /v1/admin/tenants/{id}/suspend",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/suspend",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "tenants",
+        "{{id}}",
+        "suspend"
+       ]
+      },
+      "description": "Suspend tenant (cancels active runs). Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "POST /v1/admin/tenants/{id}/resume",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/resume",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "tenants",
+        "{{id}}",
+        "resume"
+       ]
+      },
+      "description": "Resume tenant. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "GET /v1/admin/failed-jobs",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/failed-jobs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "failed-jobs"
+       ]
+      },
+      "description": "Failed jobs. Allowed: PLATFORM_ADMIN"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Operations",
+   "item": [
+    {
+     "name": "GET /health",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/health",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "health"
+       ]
+      },
+      "description": "Liveness. Allowed: public"
+     }
+    },
+    {
+     "name": "GET /ready",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/ready",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "ready"
+       ]
+      },
+      "description": "Readiness (postgres, redis). Allowed: public"
+     }
+    },
+    {
+     "name": "GET /metrics",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "auth": {
+       "type": "noauth"
+      },
+      "url": {
+       "raw": "{{baseUrl}}/metrics",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "metrics"
+       ]
+      },
+      "description": "Prometheus metrics. Allowed: public (bind to private network in production)"
+     }
+    }
+   ]
+  }
+ ]
+}
