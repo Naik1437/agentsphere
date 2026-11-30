@@ -1,0 +1,9 @@
+ERROR:  column " tenants, " does not exist
+LINE 1: SELECT (SELECT count(*) FROM "Tenant")||" tenants, "||(SELEC...
+                                                ^
+agentsphere_pgdata
+agentsphere_qdrantdata
+agentsphere_redisdata
+{"mock":{"status":"ok"},"ollama":{"status":"ok","models":["nomic-embed-text:latest","qwen2.5:1.5b"],"chat_model_present":true,"embed_model_present":true}}
+{"provider":"ollama","model":"qwen2.5:1.5b","mock":false,"text":"ok","usage":{"prompt_tokens":33,"completion_tokens":2,"source":"provider"}}
+{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}6 tenants, 21 users, 274 agents, 35 docs, 35 chunks, 310 executions, 1213 audit

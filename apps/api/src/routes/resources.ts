@@ -1,6 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config";
+import { signedHeaders } from "../lib/internal-auth";
 import { audit, encrypt, prisma, randomToken, sha256, system } from "../lib/infra";
 import { authenticate, HttpError, requireAccess, validate } from "../middleware/core";
 
@@ -101,13 +102,15 @@ apiRouter.get("/audit", requireAccess({ roles: ["ORG_OWNER", "AUDITOR"] }), vali
 apiRouter.get("/tenants", requireAccess({ roles: [] }), async (req, res, next) => {
   try {
     if (req.principal!.role !== "PLATFORM_ADMIN") throw new HttpError(403, "forbidden", "Insufficient permissions");
+    await audit({ tenantId: req.principal!.tenantId, actorId: req.principal!.userId, action: "admin.exception", resource: "/v1/tenants", requestId: req.id });
     res.json({ items: await system.tenant.findMany({ select: { id: true, slug: true, name: true, isPlatform: true, suspended: true } }) });
   } catch (e) { next(e); }
 });
 
 // ---- Provider gateway proxy (FastAPI). Ollama is real; "mock" is a deterministic fallback. ----
 async function ai(path: string, init?: RequestInit) {
-  const r = await fetch(`${config.AI_SERVICE_URL}${path}`, { ...init, headers: { "content-type": "application/json", "x-service-token": config.AI_SERVICE_TOKEN }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+  const url = `${config.AI_SERVICE_URL}${path}`;
+  const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...signedHeaders((init?.method as string) ?? "GET", url, (init?.body as string) ?? "") }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
   if (!r) throw new HttpError(502, "provider_unavailable", "AI service unreachable");
   return r;
 }

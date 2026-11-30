@@ -15,3 +15,17 @@ GitHub Actions on a private repo: free quota applies (2,000 min/month for person
 
 ## Phase 2 update (still UNRESOLVED)
 No new hosting was activated. Prepared and verified locally: production-like compose override (config validated), monitoring (Prometheus verified locally), backup/restore verification on an isolated scratch database, release manifests. **Remaining blockers for a public deployment:** (1) a free always-on host able to run Postgres+Redis+Qdrant+worker+FastAPI+Next+Nginx without a card  -  none verified; (2) a domain + trusted TLS certificate (free options exist, e.g. Let's Encrypt, but need a host and a domain); (3) Ollama needs a GPU/large-RAM host  -  a free VM would run the mock provider only; (4) off-host backups; (5) GitHub Pro for branch protection / environment reviewers on a private repo (or public visibility). Local HTTPS with a self-signed certificate, mock fallback and the local Docker stack must **not** be presented as a production deployment.
+
+## Message 4 assessment (time-boxed web check, 2026-11-30; secondary sources, verify against official pages)
+Requirement: full persistent stack (Postgres, Redis, Qdrant, worker, FastAPI, Next.js, Nginx) at no cost, no payment details, always on.
+| Option | Finding |
+|---|---|
+| Render free | Free web services sleep after idle and have an ephemeral filesystem; free Postgres is time-limited. Not always-on/persistent. |
+| Fly.io | Sources say no real free tier any more (card required / trial only). |
+| Koyeb | Sources conflict; free compute appears removed. Treated as paid. |
+| SnapDeploy (one vendor claim) | "4 containers, 512 MB, 0.25 vCPU, no card" - unverified, and far below the stack's need (Qdrant + Postgres + Redis + 4 app services). |
+| Oracle Always Free | Not confirmed in this search; historically needs card verification, which violates the no-payment-details rule. Not attempted. |
+| Vercel | UI only; cannot host the stateful services. Not a substitute. |
+| Home/laptop + free tunnel | Technically possible (e.g. a free Cloudflare tunnel) but it would expose a personal machine, is not persistent, and would be a demo, not a production deployment. Not done. |
+**Conclusion:** no verified zero-cost, no-card, persistent host for the full stack. Nothing was deployed; there is no deployment URL. Ollama would additionally need a GPU/large-RAM host, so any hosted variant would run the mock provider.
+Sources: https://render.com/articles/platforms-with-a-real-free-tier-for-developers-in-2026 , https://flaviocopes.com/hosting-free-tiers/ , https://dev.to/snapdeploy/free-backend-hosting-7-platforms-that-wont-kill-your-api-2026-1i1g

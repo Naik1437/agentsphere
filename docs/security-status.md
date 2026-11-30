@@ -10,10 +10,16 @@ Tenant scoping on every query (credential-derived tenant id; 404 for foreign ids
 - **Tool-schema second approver**: schema changes are proposals; a different `ORG_OWNER` must approve (self-approval and builder approval are refused).
 - **Dependencies**: `npm audit` (prod) reports 0 vulnerabilities for api and web after Zod 4 and npm `overrides` (`effect`, `deepmerge-ts`, `postcss`). Prisma stays on 6.x (its own advisory fix is the 7.x major, not taken). `pip-audit` still cannot run on this Windows host (application-control policy); it runs in CI.
 
+## Closed in message 4 (executed, see evidence/phase4/)
+- **Least-privilege database access**: three roles. The owner (superuser) is used only for migrations, seed and start-up role setup. `agentsphere_app` (RLS enforced) serves API requests **and worker jobs**: each BullMQ job resolves its tenant with a minimal id-to-tenant lookup and then runs inside `runInTenant`, so a job running in another tenant's context cannot claim the execution or ingestion job (tested). `agentsphere_system` (non-superuser, BYPASSRLS, cannot alter schema/create roles/read migrations; tested) serves pre-auth lookups, the recovery sweeper, cross-tenant audit writes and platform-admin exceptions. `UPDATE`/`DELETE` on `AuditLog` is revoked from both runtime roles (plus the trigger).
+- **Platform-admin exceptions are explicit and audited**: every cross-tenant admin route first requires `PLATFORM_ADMIN` and writes an `admin.exception` audit row (tested; refused callers write none).
+- **Authenticated, integrity-protected API-to-AI calls**: every `/v1/*` request to the AI service carries an HMAC-SHA256 over method, path, timestamp, nonce and the SHA-256 of the exact body (the body carries the tenant id) using `INTERNAL_SIGNING_KEY`; the AI service rejects missing/legacy-token, wrong-key, tampered-body (tenant swapped), wrong-path, expired (60 s) and replayed (nonce cache) requests (pytest + API-level tests). Limitation: it is a shared secret, so a process holding the key can still sign any tenant id; the key is held only by api and ai (and the worker image).
+- **JWT signing-key rotation**: access tokens carry a `kid`; `JWT_ACCESS_SECRET_PREVIOUS` allows verification of tokens issued before rotation; retiring the previous key invalidates them; unknown kid, forged and non-HS256 tokens are refused; sessions survive a rotation end to end (tested). Refresh tokens are opaque and unaffected.
+- **A real bug found and fixed during this change**: under the RLS client Prisma returns `Bytes` columns in a different shape, which silently corrupted worker ingestion (text files indexed as base64 text, PDFs failed to parse). The worker now normalizes with `toBuf`, with a regression test.
+
 ## Known weaknesses (not hidden)
-- The AI service trusts the tenant id sent by the API (INC-04); it relies on the network boundary + service token.
 - Prompt-injection defense is delimiting + flagging + allowlist/approval, not a classifier.
-- RLS is **not** applied to the worker/engine path (owner role) or to the platform-admin routes; those rely on code-level scoping. The Postgres owner role is a superuser (Docker image default).
-- Cross-site cookie model assumes web and API are same-site (localhost/ same registrable domain behind the gateway).
-- No Alertmanager notification channel beyond the API webhook (logs); no pager/email.
-- HTTPS is a self-signed local certificate; Docker `read_only`/`cap_drop` hardening is exercised only in the isolated rehearsal project.
+- The Postgres owner role is a superuser (Docker image default); it is not used at runtime.
+- The internal signing key is a shared secret (see above); no per-tenant credential and no key rotation procedure for `INTERNAL_SIGNING_KEY` (change requires restarting api, worker and ai together).
+- No Alertmanager notification channel beyond the API webhook (logs); the automatic Prometheus -> Alertmanager -> API delivery could not be reproduced in the final runs (see `docs/operations.md`).
+- HTTPS is a self-signed local certificate; there is no public deployment.

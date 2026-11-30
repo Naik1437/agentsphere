@@ -1,0 +1,20 @@
+== staging: config check
+compose config valid
+== staging: up
+agentsphere-staging-ai-1 Up 13 seconds (healthy)
+agentsphere-staging-api-1 Up 18 seconds (healthy)
+agentsphere-staging-gateway-1 Up 12 seconds (healthy)
+agentsphere-staging-postgres-1 Up 24 seconds (healthy)
+agentsphere-staging-qdrant-1 Up 24 seconds (healthy)
+agentsphere-staging-redis-1 Up 23 seconds (healthy)
+agentsphere-staging-web-1 Up 23 seconds (healthy)
+agentsphere-staging-worker-1 Up 12 seconds (healthy)
+healthy services: 8
+npm notice
+login via TLS gateway: HTTP 200
+gateway ready: {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+published ports (should be only the gateway): agentsphere-staging-gateway-1 127.0.0.1:9450->8449/tcp;
+api runtime DB roles: agentsphere_app + agentsphere_system
+ai rejects unsigned call: HTTP 401
+== staging: stack stopped (volumes kept)
+STACK CHECK OK (staging)

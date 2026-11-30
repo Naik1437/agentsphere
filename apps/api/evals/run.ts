@@ -1,9 +1,15 @@
 // Prompt/output regression runner. Usage: npx tsx evals/run.ts [--gateway mock|ollama]
+import { createHash, createHmac, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { parseModelOutput } from "../src/lib/model-output";
 
 const ds = JSON.parse(readFileSync(new URL("./regression.json", import.meta.url), "utf8"));
 const gw = process.argv.includes("--gateway") ? process.argv[process.argv.indexOf("--gateway") + 1] : null;
+function signed(url: string, body: string) {
+  const ts = Math.floor(Date.now() / 1000).toString(), nonce = randomUUID();
+  const canon = ["POST", new URL(url).pathname, ts, nonce, createHash("sha256").update(body).digest("hex")].join(String.fromCharCode(10));
+  return { "x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-sig": createHmac("sha256", process.env.INTERNAL_SIGNING_KEY!).update(canon).digest("hex") };
+}
 const re = (s: string) => new RegExp(s.replace(/^\(\?i\)/, ""), s.startsWith("(?i)") ? "i" : "");
 
 (async () => {
@@ -14,7 +20,8 @@ const re = (s: string) => new RegExp(s.replace(/^\(\?i\)/, ""), s.startsWith("(?
       results.push({ id: c.id, kind: c.kind, pass: ok });
     } else if (gw) {
       const base = process.env.AI_URL ?? "http://localhost:8009";
-      const r = await fetch(`${base}/v1/generate`, { method: "POST", headers: { "content-type": "application/json", "x-service-token": process.env.AI_SERVICE_TOKEN! }, body: JSON.stringify({ prompt: c.prompt, provider: gw, max_tokens: 24, allow_fallback: false }) });
+      const u = `${base}/v1/generate`, payload = JSON.stringify({ prompt: c.prompt, provider: gw, max_tokens: 24, allow_fallback: false });
+      const r = await fetch(u, { method: "POST", headers: { "content-type": "application/json", ...signed(u, payload) }, body: payload });
       const j: any = await r.json();
       const text: string = j.text ?? "";
       let pass = r.ok && text.length <= c.maxChars;

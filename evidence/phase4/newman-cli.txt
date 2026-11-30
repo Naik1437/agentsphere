@@ -1,0 +1,131 @@
+newman
+
+AgentSphere API (executable)
+
+→ health
+  GET http://localhost:4009/health [200 OK, 995B, 26ms]
+  √  health
+
+→ ready
+  GET http://localhost:4009/ready [200 OK, 1.04kB, 8ms]
+  √  ready
+
+→ unauthenticated request is refused
+  GET http://localhost:4009/v1/agents [401 Unauthorized, 1.16kB, 10ms]
+  √  unauthenticated request is refused
+
+→ login (bearer mode)
+  POST http://localhost:4009/v1/auth/login [200 OK, 1.46kB, 82ms]
+  √  login (bearer mode)
+
+→ me
+  GET http://localhost:4009/v1/auth/me [200 OK, 1.11kB, 12ms]
+  √  me
+
+→ create agent
+  POST http://localhost:4009/v1/agents [201 Created, 1.35kB, 75ms]
+  √  create agent
+
+→ get agent
+  GET http://localhost:4009/v1/agents/04075697-3555-4619-b3d1-33e79d0ffd65 [200 OK, 1.34kB, 13ms]
+  √  get agent
+
+→ update workflow (structured)
+  PATCH http://localhost:4009/v1/agents/04075697-3555-4619-b3d1-33e79d0ffd65 [200 OK, 1.38kB, 25ms]
+  √  update workflow (structured)
+
+→ reject non-structured workflow step
+  PATCH http://localhost:4009/v1/agents/04075697-3555-4619-b3d1-33e79d0ffd65 [400 Bad Request, 1.3kB, 13ms]
+  √  reject non-structured workflow step
+
+→ create prompt version
+  POST http://localhost:4009/v1/agents/04075697-3555-4619-b3d1-33e79d0ffd65/prompts [201 Created, 1.37kB, 26ms]
+  √  create prompt version
+
+→ author cannot approve own prompt
+  POST http://localhost:4009/v1/agents/04075697-3555-4619-b3d1-33e79d0ffd65/prompts/1/approve [403 Forbidden, 1.19kB, 10ms]
+  √  author cannot approve own prompt
+
+→ list tools
+  GET http://localhost:4009/v1/tools?limit=5 [200 OK, 3.25kB, 20ms]
+  √  list tools
+
+→ reject unsafe tool URL
+  POST http://localhost:4009/v1/tools [400 Bad Request, 1.17kB, 11ms]
+  √  reject unsafe tool URL
+
+→ list knowledge sources
+  GET http://localhost:4009/v1/knowledge-sources [200 OK, 4.29kB, 13ms]
+  √  list knowledge sources
+
+→ tenant-scoped search (real Ollama embeddings + Qdrant)
+  POST http://localhost:4009/v1/knowledge/search [200 OK, 1.68kB, 178ms]
+  √  tenant-scoped search (real Ollama embeddings + Qdrant)
+
+→ provider health
+  GET http://localhost:4009/v1/providers/health [200 OK, 1.19kB, 50ms]
+  √  provider health
+
+→ generate (mock provider is labeled)
+  POST http://localhost:4009/v1/providers/generate [200 OK, 1.19kB, 20ms]
+  √  generate (mock provider is labeled)
+
+→ generate (real Ollama reports provider token counts)
+  POST http://localhost:4009/v1/providers/generate [200 OK, 1.17kB, 313ms]
+  √  generate (real Ollama reports provider token counts)
+
+→ list executions (filter + pagination)
+  GET http://localhost:4009/v1/executions?limit=2&offset=0 [200 OK, 1.73kB, 15ms]
+  √  list executions (filter + pagination)
+
+→ usage dashboard is flagged simulated
+  GET http://localhost:4009/v1/usage?days=7 [200 OK, 1.56kB, 27ms]
+  √  usage dashboard is flagged simulated
+
+→ approvals inbox
+  GET http://localhost:4009/v1/approvals [200 OK, 5.84kB, 21ms]
+  √  approvals inbox
+
+→ invalid execution input is a safe 400
+  POST http://localhost:4009/v1/executions [400 Bad Request, 1.29kB, 8ms]
+  √  invalid execution input is a safe 400
+
+→ unknown id is 404 (no cross-tenant disclosure)
+  GET http://localhost:4009/v1/agents/00000000-0000-4000-8000-000000000000 [404 Not Found, 1.15kB, 10ms]
+  √  unknown id is 404 (no cross-tenant disclosure)
+
+→ owner is not platform admin
+  GET http://localhost:4009/v1/admin/anomalies [403 Forbidden, 1.16kB, 7ms]
+  √  owner is not platform admin
+
+→ metrics
+  GET http://localhost:4009/metrics [200 OK, 2.73kB, 9ms]
+  √  metrics
+
+→ logout
+  POST http://localhost:4009/v1/auth/logout [204 No Content, 1.02kB, 17ms]
+  √  logout
+
+→ refresh after logout is refused
+  POST http://localhost:4009/v1/auth/refresh [401 Unauthorized, 1.16kB, 12ms]
+  √  refresh after logout is refused
+
+┌─────────────────────────┬───────────────────┬──────────────────┐
+│                         │          executed │           failed │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              iterations │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│                requests │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│            test-scripts │                27 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│      prerequest-scripts │                 1 │                0 │
+├─────────────────────────┼───────────────────┼──────────────────┤
+│              assertions │                27 │                0 │
+├─────────────────────────┴───────────────────┴──────────────────┤
+│ total run duration: 3.1s                                       │
+├────────────────────────────────────────────────────────────────┤
+│ total data received: 17.51kB (approx)                          │
+├────────────────────────────────────────────────────────────────┤
+│ average response time: 38ms [min: 7ms, max: 313ms, s.d.: 64ms] │
+└────────────────────────────────────────────────────────────────┘

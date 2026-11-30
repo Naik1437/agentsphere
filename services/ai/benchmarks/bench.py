@@ -17,6 +17,7 @@ from docx import Document  # noqa: E402
 
 from app import extract  # noqa: E402
 from test_pipeline import make_pdf  # noqa: E402
+from signing import sign  # noqa: E402
 
 WORDS = ("refund policy shipping warranty support invoice account tenant agent vector retrieval " * 12).split()
 
@@ -61,12 +62,25 @@ def chunking(text):
             "word_coverage": round(len(words & covered) / len(words), 4), "deterministic": out == extract.chunk_text(text, 800, 100)}
 
 
+class SignedHttp(httpx.Client):
+    """Signs internal requests (HMAC over method/path/ts/nonce/body) when the sentinel header is present."""
+    def request(self, method, url, **kw):
+        headers = dict(kw.pop("headers", None) or {})
+        if headers.pop("x-sign-me", None):
+            body = b""
+            if "json" in kw:
+                import json as _j
+                body = _j.dumps(kw.pop("json"), separators=(",", ":")).encode(); kw["content"] = body; headers["content-type"] = "application/json"
+            from urllib.parse import urlparse
+            headers.update(sign(method, urlparse(str(url)).path, body))
+        return super().request(method, url, headers=headers, **kw)
+
+
 def gateway():
-    tok = os.environ.get("AI_SERVICE_TOKEN")
-    H = {"x-service-token": tok}
+    H = {"x-sign-me": "1"}
     base = os.environ.get("AI_URL", "http://localhost:8009")
     res = {}
-    with httpx.Client(timeout=120) as c:
+    with SignedHttp(timeout=120) as c:
         c.post(f"{base}/v1/generate", json={"prompt": "warm", "max_tokens": 4}, headers=H)  # warm model load
         ts, usage = [], None
         for _ in range(5):

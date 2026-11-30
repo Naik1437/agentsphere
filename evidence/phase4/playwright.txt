@@ -1,0 +1,9 @@
+
+Running 4 tests using 1 worker
+
+  ✓  1 e2e\closure.spec.ts:30:1 › tool configuration: builder registers an HTTP tool, unsafe URLs are refused, schema change needs a second approver (12.2s)
+  ✓  2 e2e\closure.spec.ts:63:1 › execution trace: a real tool run shows its steps, output and tool actions (903ms)
+  ✓  3 e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result (8.8s)
+  ✓  4 e2e\roles.spec.ts:80:1 › WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; cannot see builder pages (1.3s)
+
+  4 passed (26.9s)

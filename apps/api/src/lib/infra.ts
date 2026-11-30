@@ -6,7 +6,7 @@ import { config } from "../config";
 import { AsyncLocalStorage } from "node:async_hooks";
 
 /** `system` connects as the owner role (bypasses RLS): pre-auth lookups, workers, platform-admin and audit paths only. */
-export const system = new PrismaClient();
+export const system = config.SYSTEM_DATABASE_URL ? new PrismaClient({ datasources: { db: { url: config.SYSTEM_DATABASE_URL } } }) : new PrismaClient();
 const appBase = config.APP_DATABASE_URL ? new PrismaClient({ datasources: { db: { url: config.APP_DATABASE_URL } } }) : null;
 const als = new AsyncLocalStorage<{ tenantId: string }>();
 /** Bind the rest of this request to a tenant: every query then runs as the RLS-enforced role with app.tenant_id set. */
@@ -102,4 +102,14 @@ export async function audit(a: {
   await client.auditLog.create({
     data: { tenantId: a.tenantId, actorId: a.actorId ?? null, action: a.action, resource: a.resource, requestId: a.requestId, meta: a.meta as object | undefined },
   });
+}
+
+/** Bytes columns come back as a Buffer from direct clients but can be a base64 string through the RLS extension's batch path; normalize. */
+export function toBuf(v: unknown): Buffer {
+  if (v == null) return Buffer.alloc(0);
+  if (typeof v === "string") return Buffer.from(v, "base64");
+  if (Buffer.isBuffer(v)) return v;
+  if (v instanceof Uint8Array) return Buffer.from(v);
+  if (typeof v === "object" && (v as any).type === "Buffer" && Array.isArray((v as any).data)) return Buffer.from((v as any).data);
+  throw new Error("unsupported bytes value");
 }

@@ -1,14 +1,16 @@
 import { Queue } from "bullmq";
 import { config } from "../config";
+import { signedHeaders } from "./internal-auth";
 import { Deps, GenOut, Hit } from "./engine";
 import { redis } from "./infra";
 
 export const EMBED_PROVIDER = () => (process.env.EMBED_PROVIDER === "mock" ? "mock" : "ollama");
 
 export async function aiPost<T>(path: string, body: unknown, timeoutMs = 90_000): Promise<{ status: number; body: T }> {
-  const r = await fetch(`${config.AI_SERVICE_URL}${path}`, {
-    method: "POST", body: JSON.stringify(body), signal: AbortSignal.timeout(timeoutMs),
-    headers: { "content-type": "application/json", "x-service-token": config.AI_SERVICE_TOKEN },
+  const url = `${config.AI_SERVICE_URL}${path}`, payload = JSON.stringify(body);
+  const r = await fetch(url, {
+    method: "POST", body: payload, signal: AbortSignal.timeout(timeoutMs),
+    headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload) },
   });
   return { status: r.status, body: (await r.json().catch(() => ({}))) as T };
 }

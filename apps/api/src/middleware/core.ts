@@ -62,8 +62,18 @@ export const validate = <T>(schema: ZodSchema<T>, src: "body" | "query" = "body"
     next();
   };
 
+export const jwtKid = (secret: string) => crypto.createHash("sha256").update(secret).digest("hex").slice(0, 8);
 export function signAccess(u: { id: string; tenantId: string; role: Role }) {
-  return jwt.sign({ sub: u.id, tid: u.tenantId, role: u.role }, config.JWT_ACCESS_SECRET, { algorithm: "HS256", expiresIn: config.ACCESS_TTL_SECONDS });
+  return jwt.sign({ sub: u.id, tid: u.tenantId, role: u.role }, config.JWT_ACCESS_SECRET, { algorithm: "HS256", expiresIn: config.ACCESS_TTL_SECONDS, keyid: jwtKid(config.JWT_ACCESS_SECRET) });
+}
+/** Verifies with the key named by the token's kid (current or previous); tokens without a kid (issued before rotation support) try every configured key. */
+export function verifyAccess(token: string): any {
+  const keys = [config.JWT_ACCESS_SECRET, ...(config.JWT_ACCESS_SECRET_PREVIOUS ? config.JWT_ACCESS_SECRET_PREVIOUS.split(",") : [])];
+  const kid = (jwt.decode(token, { complete: true }) as any)?.header?.kid as string | undefined;
+  const candidates = kid ? keys.filter((k) => jwtKid(k) === kid) : keys;
+  let last: unknown = new Error("no matching key");
+  for (const k of candidates) { try { return jwt.verify(token, k, { algorithms: ["HS256"] }); } catch (e) { last = e; } }
+  throw last;
 }
 
 /** Accepts Bearer JWT (user) or X-API-Key (scoped key). Tenant always comes from the credential, never from the request. */
@@ -78,7 +88,7 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
     }
     if (auth?.startsWith("Bearer ") || cookieTok) {
       let p: any;
-      try { p = jwt.verify(cookieTok ?? auth!.slice(7), config.JWT_ACCESS_SECRET, { algorithms: ["HS256"] }); }
+      try { p = verifyAccess(cookieTok ?? auth!.slice(7)); }
       catch { throw new HttpError(401, "unauthorized", "Invalid or expired token"); }
       const user = await system.user.findUnique({ where: { id: p.sub } });
       if (!user || !user.active || user.tenantId !== p.tid) throw new HttpError(401, "unauthorized", "Invalid or expired token");

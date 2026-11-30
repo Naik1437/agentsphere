@@ -88,7 +88,7 @@ describe.skipIf(!LIVE)("LIVE: ingestion -> retrieval -> agent execution", () => 
     await prisma.document.update({ where: { id: bad.body.id }, data: { raw: pdf("Recovered document text for retry") } });
     const retry = await request(app).post(`/v1/ingestion-jobs/${failed.id}/retry`).set(bearer(aBuilder));
     expect(retry.status).toBe(202);
-    const d = await indexed(aBuilder, bad.body.id);
+    const d = await waitFor(async () => { const x = (await request(app).get("/v1/documents?limit=100").set(bearer(aBuilder))).body.items.find((y: any) => y.id === bad.body.id); return x?.status === "INDEXED" ? x : false; }); // FAILED from the first attempt is expected until the retry runs
     expect(d.chunkCount).toBeGreaterThan(0);
   });
 

@@ -1,0 +1,5 @@
+automatic path (no manual post): Prometheus rule WatchdogTest -> Alertmanager -> API webhook
+alertmanager active: ['WatchdogTest']
+api_alerts_received_total 0
+after restart of Prometheus+Alertmanager:
+api_alerts_received_total 0

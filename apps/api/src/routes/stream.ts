@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { config } from "../config";
+import { signedHeaders } from "../lib/internal-auth";
 import { prisma } from "../lib/infra";
 import { HttpError, requireAccess, validate } from "../middleware/core";
 import { apiRouter } from "./resources";
@@ -11,11 +12,9 @@ apiRouter.post("/providers/generate/stream", requireAccess({ roles: ["ORG_OWNER"
   const ctrl = new AbortController();
   res.on("close", () => ctrl.abort());
   try {
-    const up = await fetch(`${config.AI_SERVICE_URL}/v1/generate/stream`, {
-      method: "POST", signal: ctrl.signal,
-      headers: { "content-type": "application/json", "x-service-token": config.AI_SERVICE_TOKEN },
-      body: JSON.stringify({ prompt: req.body.prompt, provider: req.body.provider, max_tokens: req.body.maxTokens }),
-    }).catch(() => null);
+    const url = `${config.AI_SERVICE_URL}/v1/generate/stream`;
+    const payload = JSON.stringify({ prompt: req.body.prompt, provider: req.body.provider, max_tokens: req.body.maxTokens });
+    const up = await fetch(url, { method: "POST", signal: ctrl.signal, headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload) }, body: payload }).catch(() => null);
     if (!up || !up.ok || !up.body) throw new HttpError(502, "provider_unavailable", "AI service unavailable");
     res.status(200).set({ "content-type": "text/event-stream", "cache-control": "no-cache", "x-accel-buffering": "no" });
     let tail = "";

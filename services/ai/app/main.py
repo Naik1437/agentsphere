@@ -1,6 +1,7 @@
 import asyncio
 import base64
 import collections
+import hashlib
 import hmac
 import json
 import logging
@@ -22,7 +23,8 @@ log = logging.getLogger("ai")
 
 
 class Settings(BaseSettings):
-    ai_service_token: str = Field(min_length=16)
+    ai_service_token: str = Field(default="", description="legacy; no longer accepted for /v1 calls")
+    internal_signing_key: str = Field(min_length=32)
     ollama_url: str = "http://host.docker.internal:11434"
     ollama_chat_model: str = "qwen2.5:1.5b"
     ollama_embed_model: str = "nomic-embed-text"
@@ -50,9 +52,33 @@ async def request_id(request: Request, call_next):
     return response
 
 
-def require_token(x_service_token: str | None = Header(default=None)):
-    if not x_service_token or not hmac.compare_digest(x_service_token, settings.ai_service_token):
+_seen_nonces: dict[str, float] = {}
+SKEW_SECONDS = 60
+
+
+async def require_token(request: Request):
+    """Authenticate an internal request: HMAC over method, path, timestamp, nonce and the SHA-256 of the exact body.
+    The tenant id travels in the signed body, so it cannot be changed, replayed (nonce cache) or forged without the key."""
+    ts = request.headers.get("x-internal-ts", "")
+    nonce = request.headers.get("x-internal-nonce", "")
+    sig = request.headers.get("x-internal-sig", "")
+    if not (ts.isdigit() and 8 <= len(nonce) <= 64 and len(sig) == 64):
         raise HTTPException(status_code=401, detail="unauthorized")
+    if abs(time.time() - int(ts)) > SKEW_SECONDS:
+        raise HTTPException(status_code=401, detail="unauthorized")
+    body = await request.body()
+    canon = "\n".join([request.method.upper(), request.url.path, ts, nonce, hashlib.sha256(body).hexdigest()])
+    expected = hmac.new(settings.internal_signing_key.encode(), canon.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(expected, sig):
+        METRICS["ai_internal_auth_failures_total"] += 1
+        raise HTTPException(status_code=401, detail="unauthorized")
+    now = time.time()
+    for k in [k for k, v in _seen_nonces.items() if v < now - SKEW_SECONDS * 2]:
+        _seen_nonces.pop(k, None)
+    if nonce in _seen_nonces:  # replay
+        METRICS["ai_internal_auth_failures_total"] += 1
+        raise HTTPException(status_code=401, detail="unauthorized")
+    _seen_nonces[nonce] = now
 
 
 class GenerateIn(BaseModel):

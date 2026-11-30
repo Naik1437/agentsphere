@@ -2,12 +2,12 @@
 
 Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it does not mean production-ready or fully complete. This is not a score.
 
-Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
+Latest CI: (pending)
 
 | Status | Count |
 |---|---|
-| VERIFIED | 228 |
-| IMPLEMENTED | 120 |
+| VERIFIED | 229 |
+| IMPLEMENTED | 119 |
 | PENDING | 33 |
 | BLOCKED | 12 |
 | Total | 393 |
@@ -79,7 +79,6 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A08-017 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A08-019 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A09-010 | IMPLEMENTED |  |
-| A09-011 | IMPLEMENTED | Production-like override executed in an isolated project; staging config only validated |
 | A09-012 | IMPLEMENTED |  |
 | A09-013 | IMPLEMENTED |  |
 | A09-014 | IMPLEMENTED |  |
@@ -133,7 +132,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A13-016 | PENDING | Requires the human learner/live review |
 | A13-018 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A13-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
-| A14-001 | BLOCKED | Production-like stack, backup/restore and rollback rehearsed locally; no public deployment (no free host) |
+| A14-001 | BLOCKED | Production-like and staging-profile stacks executed locally; no public deployment: no verified zero-cost no-card persistent host (docs/deployment-feasibility.md) |
 | A14-002 | BLOCKED | Controls verified locally and in a production-like local project; no public deployment (no free host) |
 | A14-003 | BLOCKED | Controls verified locally and in a production-like local project; no public deployment (no free host) |
 | A14-004 | BLOCKED | Controls verified locally and in a production-like local project; no public deployment (no free host) |
@@ -158,7 +157,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A15-017 | PENDING | Requires the human learner/live review |
 | A15-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A15-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
-| GLOBAL-038 | IMPLEMENTED | RLS, cookies, key rotation, SSRF, tenant isolation tested; HTTPS only self-signed locally (no deployment) |
+| GLOBAL-038 | IMPLEMENTED | RLS (API+worker), signed internal calls, cookies, key rotation (encryption+JWT), SSRF tested; HTTPS only self-signed locally (no deployment) |
 | GLOBAL-039 | IMPLEMENTED | Retries/timeouts/duplicates/restart/provider outage tested; database/Redis outage not tested |
 | GLOBAL-040 | IMPLEMENTED | Pagination + indexes; no measured query-plan evidence |
 | GLOBAL-041 | IMPLEMENTED | RTL + Playwright keyboard checks; no formal accessibility audit |
@@ -254,7 +253,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A03-019 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A03-021 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A03-023 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
-| A04-001 | evidence/phase3/api-unit.txt; evidence/phase3/api-live-incidents.txt | App-level scoping + PostgreSQL RLS (non-superuser role); worker and platform-admin paths use the owner role by design |
+| A04-001 | evidence/phase4/api-unit.txt; evidence/phase4/api-live-incidents.txt | RLS on API and worker paths; system role (non-superuser BYPASSRLS) used only for audited exceptions, pre-auth and sweeper; AI service tenant id is now signed (shared-secret HMAC) |
 | A04-002 | evidence/phase3/api-unit.txt | Key ids + dual-key rotation tested; JWT secret rotation not implemented |
 | A04-003 | evidence/phase2/regression/api-unit.txt |  |
 | A04-004 | evidence/phase2/regression/api-unit.txt |  |
@@ -335,6 +334,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A09-007 | evidence/foundation/compose-ps.txt |  |
 | A09-008 | evidence/foundation/resource-limits.txt; evidence/foundation/docker-stats.txt |  |
 | A09-009 | evidence/foundation/compose-ps.txt; evidence/foundation/health-checks.txt |  |
+| A09-011 | evidence/phase4/staging-check.txt; evidence/phase3/rollback-rehearsal.txt | Local, staging-profile and production-like stacks all executed (staging/prod-like run on this laptop, not on separate hosts) |
 | A09-020 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A09-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A10-001 | evidence/phase2/regression/api-unit.txt |  |
@@ -393,7 +393,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | A15-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt | Verified locally |
 | GLOBAL-036 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt | Verified locally against stub and real Ollama |
 | GLOBAL-037 | docs/incidents/README.md | Controlled simulations, not evaluator-injected |
-| GLOBAL-043 | evidence/phase3/alertmanager.txt; evidence/phase3/api-unit.txt | Alertmanager->API webhook verified; Prometheus->Alertmanager delivery observed once, not reproduced in the final re-run; no pager/email |
+| GLOBAL-043 | evidence/phase3/alertmanager.txt; evidence/phase4/alert-path.txt | Metrics/health/logs verified; Alertmanager->API webhook verified with a direct alert; automatic Prometheus->Alertmanager->API delivery NOT reproduced in message 4 |
 | GLOBAL-044 | evidence/phase2/regression/api-unit.txt; evidence/phase2/restore-verify.txt |  |
 | GLOBAL-045 | https://github.com/Naik1437/agentsphere (private) | Private repo; ~7 commits |
 | GLOBAL-049 | docs/api/; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI matches code (drift test); Postman executed with Newman (27/27) |
@@ -410,7 +410,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46390012328
 | GLOBAL-073 | evidence/foundation/ai-tests.txt |  |
 | GLOBAL-074 | evidence/foundation/migrations.txt; evidence/foundation/seed.txt |  |
 | GLOBAL-075 | evidence/phase3/api-live-incidents.txt |  |
-| GLOBAL-076 | evidence/foundation/api-tests.txt | Resource-level authz verified for agents/keys only |
+| GLOBAL-076 | evidence/phase4/api-unit.txt | JWT/refresh/revocation/RBAC verified; JWT signing-key rotation (kid + previous key) and cookie sessions tested; resource-level authz verified across the API |
 | GLOBAL-077 | evidence/phase2/regression/ | Vitest, RTL, Supertest, pytest, HTTPX, Playwright all executed |
 | GLOBAL-078 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | GLOBAL-079 | docs/api/; evidence/phase3/newman-report.json |  |

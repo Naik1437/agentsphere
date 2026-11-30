@@ -4,6 +4,9 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().default(4009),
   DATABASE_URL: z.string().url(),
+  SYSTEM_DATABASE_URL: z.string().url().optional(), // least-privilege BYPASSRLS role (not the owner)
+  JWT_ACCESS_SECRET_PREVIOUS: z.string().optional(),
+  INTERNAL_SIGNING_KEY: z.string().min(32),
   APP_DATABASE_URL: z.string().url().optional(), // non-superuser role => RLS enforced on the request path
   ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
   REDIS_URL: z.string().url(),

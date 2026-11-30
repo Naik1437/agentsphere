@@ -1,14 +1,16 @@
 import os
 
 os.environ.setdefault("AI_SERVICE_TOKEN", "test-token-0123456789")
+os.environ.setdefault("INTERNAL_SIGNING_KEY", "test-internal-signing-key-0123456789abcdef")
 
 import httpx  # noqa: E402
 from fastapi.testclient import TestClient  # noqa: E402
 
 from app import main  # noqa: E402
 
-client = TestClient(main.app)
-H = {"x-service-token": os.environ["AI_SERVICE_TOKEN"]}
+from tests.signing import H, SignedClient  # noqa: E402
+
+client = SignedClient(main.app)
 
 
 def test_health_open():

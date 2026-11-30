@@ -11,6 +11,8 @@ writeFileSync(".env", [
   `JWT_ACCESS_SECRET=${r(32)}`,
   `ENCRYPTION_KEY=${randomBytes(32).toString("base64")}`,
   `APP_DB_PASSWORD=${r(16)}`,
+  `SYSTEM_DB_PASSWORD=${r(16)}`,
+  `INTERNAL_SIGNING_KEY=${r(32)}`,
   `SEED_PASSWORD=${r(10)}Aa1!`,
   `OLLAMA_URL=http://host.docker.internal:11434`,
   `NEXT_PUBLIC_API_URL=http://localhost:4009`,

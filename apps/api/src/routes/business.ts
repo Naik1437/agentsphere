@@ -353,17 +353,21 @@ r.post("/provider-configs", g(OWNER), validate(pcIn), wrap(async (req, res) => {
 }));
 
 // ======== Platform admin: anomaly detection and containment ========
-const platformOnly = (req: any) => { if (req.principal.role !== "PLATFORM_ADMIN") throw new HttpError(403, "forbidden", "Insufficient permissions"); };
+/** Platform-admin exception: the ONLY way to reach the cross-tenant (BYPASSRLS) role. Requires PLATFORM_ADMIN and writes an `admin.exception` audit row first. */
+const platformOnly = async (req: any, action?: string) => {
+  if (req.principal.role !== "PLATFORM_ADMIN") throw new HttpError(403, "forbidden", "Insufficient permissions");
+  await audit({ tenantId: req.principal.tenantId, actorId: req.principal.userId, action: "admin.exception", resource: action ?? req.path, requestId: req.id, meta: { method: req.method } });
+};
 // Platform administration deliberately spans tenants, so it uses the owner-role client (bypasses RLS); every action is audited.
 r.get("/admin/anomalies", g([]), wrap(async (req, res) => {
-  platformOnly(req);
+  await platformOnly(req);
   const threshold = Number(req.query.threshold ?? 5000);
   const rows = await system.$queryRaw<any[]>`SELECT t.id, t.slug, t.suspended, COALESCE(SUM(u."promptTokens"+u."completionTokens"),0)::int AS tokens_last_hour, COUNT(DISTINCT u."executionId")::int AS executions FROM "Tenant" t LEFT JOIN "TokenUsage" u ON u."tenantId"=t.id AND u."createdAt" > now() - interval '1 hour' GROUP BY t.id ORDER BY 4 DESC`;
   res.json({ threshold, items: rows.map((x) => ({ ...x, anomalous: x.tokens_last_hour > threshold })) });
 }));
 for (const action of ["suspend", "resume"] as const) {
   r.post(`/admin/tenants/:id/${action}`, g([]), wrap(async (req, res) => {
-    platformOnly(req);
+    await platformOnly(req);
     const id = uuidParam(req.params.id);
     const t = await system.tenant.update({ where: { id }, data: { suspended: action === "suspend" } }).catch(() => { throw new HttpError(404, "not_found", "Tenant not found"); });
     let cancelled = 0;
@@ -372,11 +376,11 @@ for (const action of ["suspend", "resume"] as const) {
     res.json({ slug: t.slug, suspended: t.suspended, cancelledExecutions: cancelled });
   }));
 }
-r.get("/admin/failed-jobs", g([]), wrap(async (req, res) => { platformOnly(req); res.json({ items: await system.failedJob.findMany({ orderBy: { createdAt: "desc" }, take: 50 }) }); }));
-r.post("/admin/secrets/rotate", g([]), wrap(async (req, res) => { platformOnly(req); const out = await rotateSecrets(); await audit({ tenantId: tid(req), actorId: uid(req), action: "secrets.rotate", requestId: req.id, meta: out }); res.json(out); }));
+r.get("/admin/failed-jobs", g([]), wrap(async (req, res) => { await platformOnly(req); res.json({ items: await system.failedJob.findMany({ orderBy: { createdAt: "desc" }, take: 50 }) }); }));
+r.post("/admin/secrets/rotate", g([]), wrap(async (req, res) => { await platformOnly(req); const out = await rotateSecrets(); await audit({ tenantId: tid(req), actorId: uid(req), action: "secrets.rotate", requestId: req.id, meta: out }); res.json(out); }));
 const tenantIn = z.object({ slug: z.string().regex(/^[a-z][a-z0-9-]{1,40}$/), name: z.string().min(1).max(100), ownerEmail: z.string().email().max(254), ownerPassword: z.string().min(12).max(200) });
 r.post("/admin/tenants", g([]), validate(tenantIn), wrap(async (req, res) => {
-  platformOnly(req);
+  await platformOnly(req);
   const b = req.body as z.infer<typeof tenantIn>;
   const out = await system.$transaction(async (tx) => {
     const t = await tx.tenant.create({ data: { slug: b.slug, name: b.name } });

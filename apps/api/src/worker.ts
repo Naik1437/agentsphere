@@ -1,7 +1,7 @@
 import { Worker } from "bullmq";
 import { EMBED_PROVIDER, aiPost, enqueueExecution, enqueueIngestion, realDeps } from "./lib/ai";
 import { advance } from "./lib/engine";
-import { log, prisma, redis } from "./lib/infra";
+import { log, prisma, redis, runInTenant, system, toBuf } from "./lib/infra";
 
 const conn = () => redis.duplicate();
 
@@ -18,30 +18,38 @@ export async function processIngestion(jobId: string, attemptsLeft = 0) {
   };
   let res;
   try {
-    res = await aiPost<any>("/v1/ingest", { tenant_id: doc.tenantId, document_id: doc.id, filename: doc.filename, content_base64: Buffer.from(doc.raw ?? Buffer.alloc(0)).toString("base64"), provider: EMBED_PROVIDER() }, 180_000);
+    res = await aiPost<any>("/v1/ingest", { tenant_id: doc.tenantId, document_id: doc.id, filename: doc.filename, content_base64: toBuf(doc.raw).toString("base64"), provider: EMBED_PROVIDER() }, 180_000);
   } catch (e) {
     await fail(`ai service unreachable: ${(e as Error).message}`, attemptsLeft <= 0);
     throw e; // let BullMQ retry
   }
   if (res.status === 422) { await fail(res.body?.detail?.message ?? "invalid document", true); return "rejected"; } // permanent
   if (res.status !== 200) { await fail(`ingest failed (${res.status})`, attemptsLeft <= 0); throw new Error(`ingest ${res.status}`); }
-  await prisma.$transaction([
-    prisma.chunk.deleteMany({ where: { documentId: doc.id } }),
-    prisma.chunk.createMany({ data: res.body.chunks.map((c: any) => ({ tenantId: doc.tenantId, documentId: doc.id, ordinal: c.ordinal, text: c.text, qdrantId: c.pointId })) }),
-    prisma.document.update({ where: { id: doc.id }, data: { status: "INDEXED", chunkCount: res.body.chunks.length, indexVersion: { increment: 1 }, metadata: { ...res.body.metadata, provider: res.body.provider, elapsed_ms: res.body.elapsed_ms }, errorMessage: null } }),
-    prisma.ingestionJob.update({ where: { id: jobId }, data: { status: "SUCCEEDED", error: null } }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    await tx.chunk.deleteMany({ where: { documentId: doc.id } });
+    await tx.chunk.createMany({ data: res.body.chunks.map((c: any) => ({ tenantId: doc.tenantId, documentId: doc.id, ordinal: c.ordinal, text: c.text, qdrantId: c.pointId })) });
+    await tx.document.update({ where: { id: doc.id }, data: { status: "INDEXED", chunkCount: res.body.chunks.length, indexVersion: { increment: 1 }, metadata: { ...res.body.metadata, provider: res.body.provider, elapsed_ms: res.body.elapsed_ms }, errorMessage: null } });
+    await tx.ingestionJob.update({ where: { id: jobId }, data: { status: "SUCCEEDED", error: null } });
+  });
   return "indexed";
 }
 
 if (require.main === module) {
-  const ing = new Worker("ingestion", async (j) => processIngestion(j.data.jobId, (j.opts.attempts ?? 1) - j.attemptsMade - 1), { connection: conn(), concurrency: 2 });
-  const exe = new Worker("executions", async (j) => advance(j.data.executionId, realDeps), { connection: conn(), concurrency: 4 });
+  // Least privilege: every job runs under the RLS-enforced application role bound to the job's own tenant. The tenant id is
+  // resolved with a minimal system-role lookup (id -> tenantId only); the job body can then reach nothing outside that tenant.
+  const ing = new Worker("ingestion", async (j) => {
+    const t = (await system.ingestionJob.findUnique({ where: { id: j.data.jobId }, select: { tenantId: true } }))?.tenantId;
+    return t ? runInTenant(t, () => processIngestion(j.data.jobId, (j.opts.attempts ?? 1) - j.attemptsMade - 1)) : "gone";
+  }, { connection: conn(), concurrency: 2 });
+  const exe = new Worker("executions", async (j) => {
+    const t = (await system.execution.findUnique({ where: { id: j.data.executionId }, select: { tenantId: true } }))?.tenantId;
+    return t ? runInTenant(t, () => advance(j.data.executionId, realDeps)) : "gone";
+  }, { connection: conn(), concurrency: 4 });
 
   for (const [name, w] of [["ingestion", ing], ["executions", exe]] as const) {
     w.on("failed", async (job, err) => {
       if (!job || job.attemptsMade < (job.opts.attempts ?? 1)) return;
-      await prisma.failedJob.create({ data: { tenantId: job.data?.tenantId ?? null, queue: name, jobId: String(job.id), payload: job.data, error: err.message.slice(0, 500), attempts: job.attemptsMade } }).catch(() => undefined);
+      await system.failedJob.create({ data: { tenantId: job.data?.tenantId ?? null, queue: name, jobId: String(job.id), payload: job.data, error: err.message.slice(0, 500), attempts: job.attemptsMade } }).catch(() => undefined);
       log("error", "job exhausted retries", { queue: name, jobId: job.id });
     });
   }
@@ -49,12 +57,13 @@ if (require.main === module) {
   // Recovery sweeper: re-enqueue work orphaned by a crashed worker (expired lease) or a lost enqueue.
   async function sweep() {
     try {
-      const stuck = await prisma.execution.findMany({ where: { OR: [{ status: "RUNNING", lockedUntil: { lt: new Date() } }, { status: "QUEUED", createdAt: { lt: new Date(Date.now() - 30_000) } }] }, select: { id: true }, take: 50 });
+      // sweeper: documented cross-tenant exception (system role, selects ids only)
+      const stuck = await system.execution.findMany({ where: { OR: [{ status: "RUNNING", lockedUntil: { lt: new Date() } }, { status: "QUEUED", createdAt: { lt: new Date(Date.now() - 30_000) } }] }, select: { id: true }, take: 50 });
       for (const e of stuck) await enqueueExecution(e.id);
       if (stuck.length) log("warn", "recovered executions", { count: stuck.length });
-      const jobs = await prisma.ingestionJob.findMany({ where: { OR: [{ status: "QUEUED", updatedAt: { lt: new Date(Date.now() - 30_000) } }, { status: "RUNNING", updatedAt: { lt: new Date(Date.now() - 300_000) } }] }, select: { id: true, status: true }, take: 50 });
+      const jobs = await system.ingestionJob.findMany({ where: { OR: [{ status: "QUEUED", updatedAt: { lt: new Date(Date.now() - 30_000) } }, { status: "RUNNING", updatedAt: { lt: new Date(Date.now() - 300_000) } }] }, select: { id: true, status: true }, take: 50 });
       for (const j of jobs) {
-        if (j.status === "RUNNING") await prisma.ingestionJob.updateMany({ where: { id: j.id, status: "RUNNING" }, data: { status: "QUEUED" } });
+        if (j.status === "RUNNING") await system.ingestionJob.updateMany({ where: { id: j.id, status: "RUNNING" }, data: { status: "QUEUED" } });
         await enqueueIngestion(j.id).catch(() => undefined);
       }
     } catch (e) { log("error", "sweep failed", { err: (e as Error).message }); }
@@ -62,7 +71,7 @@ if (require.main === module) {
   setInterval(sweep, 15_000);
 
   // readiness: heartbeat is only refreshed while the worker can actually reach Postgres and Redis
-  const beat = () => prisma.$queryRaw`SELECT 1`.then(() => redis.set("worker:heartbeat", Date.now().toString(), "EX", 30)).catch(() => undefined);
+  const beat = () => system.$queryRaw`SELECT 1`.then(() => redis.set("worker:heartbeat", Date.now().toString(), "EX", 30)).catch(() => undefined);
   beat(); setInterval(beat, 10_000);
   log("info", "worker started", { queues: ["ingestion", "executions"] });
 

@@ -1,4 +1,5 @@
 import { config } from "../config";
+import { signedHeaders } from "./internal-auth";
 import { assertSafeUrl, internalHosts } from "./ssrf";
 
 type Schema = { type?: string; properties?: Record<string, any>; required?: string[] };
@@ -44,7 +45,7 @@ export async function callHttpTool(cfg: HttpToolConfig, args: Record<string, unk
         method: cfg.method,
         redirect: "error", // a redirect could bypass the allowlist
         signal: AbortSignal.timeout(5000),
-        headers: { "content-type": "application/json", "idempotency-key": idemKey, ...(internal ? { "x-service-token": config.AI_SERVICE_TOKEN } : {}) },
+        headers: { "content-type": "application/json", "idempotency-key": idemKey, ...(internal ? signedHeaders(cfg.method, url.toString(), cfg.method === "POST" ? JSON.stringify(args) : "") : {}) },
         body: cfg.method === "POST" ? JSON.stringify(args) : undefined,
       });
       const text = (await r.text()).slice(0, 100_000);

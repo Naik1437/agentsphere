@@ -97,7 +97,7 @@ describe.skipIf(process.env.LIVE !== "1")("INC-04 cross-tenant retrieval (live Q
     const acme = await tenantId("acme");
     // REPRODUCE the historical defect class: if the API trusted a client-supplied tenant id, B could read A.
     const { aiPost } = await import("../src/lib/ai");
-    const buggy = await aiPost<any>("/v1/search", { tenant_id: acme, query: canary, k: 3, provider: "ollama" });
+    const buggy = await aiPost<any>("/v1/search", { tenant_id: acme, query: `Acme confidential canary ${canary}`, k: 10, provider: "ollama" });
     expect(JSON.stringify(buggy.body)).toContain(canary); // the leak exists at the vector layer if the caller supplies the wrong tenant
     // DETECTION: canary sweep - search as every other tenant and look for the canary
     const sweep = async (tok: string) => JSON.stringify((await request(app).post("/v1/knowledge/search").set(bearer(tok)).send({ query: canary, k: 10 })).body).includes(canary);
