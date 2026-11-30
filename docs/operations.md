@@ -33,7 +33,7 @@ Result: `evidence/phase2/restore-verify.txt` (14 tables matched, 3 migrations re
 - CI uses free GitHub-hosted runners; four short jobs per push.
 
 ## Secrets
-JWT rotation: set the new `JWT_ACCESS_SECRET` and move the old value to `JWT_ACCESS_SECRET_PREVIOUS`; restart api; after the access-token TTL (15 min) remove the previous key. Key rotation: set the new `ENCRYPTION_KEY` and keep the old one in `ENCRYPTION_KEY_PREVIOUS`, restart, call `POST /v1/admin/secrets/rotate`, then drop the previous key. `.env*` git-ignored; `.env.*.example` placeholders only; tenant secrets AES-256-GCM encrypted at rest (key from `ENCRYPTION_KEY`; **no key rotation procedure yet**). Service-to-service auth uses a shared `AI_SERVICE_TOKEN`.
+JWT rotation: set the new `JWT_ACCESS_SECRET` and move the old value to `JWT_ACCESS_SECRET_PREVIOUS`; restart api; after the access-token TTL (15 min) remove the previous key. JWT rotation: set the new `JWT_ACCESS_SECRET` and move the old value to `JWT_ACCESS_SECRET_PREVIOUS`; restart api; after the access-token TTL (15 min) remove the previous key. Key rotation: set the new `ENCRYPTION_KEY` and keep the old one in `ENCRYPTION_KEY_PREVIOUS`, restart, call `POST /v1/admin/secrets/rotate`, then drop the previous key. `.env*` git-ignored; `.env.*.example` placeholders only; tenant secrets AES-256-GCM encrypted at rest (key from `ENCRYPTION_KEY`; **no key rotation procedure yet**). Service-to-service auth uses a shared `AI_SERVICE_TOKEN`.
 
 ## Incident handling
 `docs/incidents/README.md` (5 simulated incidents with RCAs).
