@@ -2,7 +2,7 @@
 
 Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it does not mean production-ready or fully complete. This is not a score and no marks are claimed.
 
-Latest CI: (pending)
+Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 
 | Status | Count |
 |---|---|
