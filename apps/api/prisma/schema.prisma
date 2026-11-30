@@ -85,6 +85,7 @@ model Tenant {
   refreshTokens    RefreshToken[]
   toolVersions     ToolVersion[]
   ingestionJobs    IngestionJob[]
+  schemaProposals  ToolSchemaProposal[]
   toolActions      ToolAction[]
 }
 
@@ -147,6 +148,7 @@ model Secret {
   ciphertext String
   iv         String
   authTag    String
+  keyId      String   @default("legacy")
   createdAt  DateTime @default(now())
 
   tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
@@ -224,6 +226,7 @@ model Tool {
   tenant     Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   agentTools AgentTool[]
   versions   ToolVersion[]
+  proposals  ToolSchemaProposal[]
   actions    ToolAction[]
 
   @@unique([tenantId, name])
@@ -465,4 +468,21 @@ model ToolAction {
   tool      Tool?     @relation(fields: [toolId], references: [id], onDelete: SetNull)
 
   @@unique([executionId, stepIdx])
+}
+
+model ToolSchemaProposal {
+  id         String    @id @default(uuid())
+  tenantId   String
+  toolId     String
+  schemaJson Json
+  proposedBy String?
+  status     String    @default("PENDING")
+  decidedBy  String?
+  decidedAt  DateTime?
+  createdAt  DateTime  @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tool   Tool   @relation(fields: [toolId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, status])
 }

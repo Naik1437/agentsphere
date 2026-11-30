@@ -20,7 +20,7 @@ describe("LoginForm", () => {
     expect(f).not.toHaveBeenCalled();
   });
   it("submits valid credentials and reports success with the role", async () => {
-    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ accessToken: "a", refreshToken: "r", role: "AUDITOR" }), { status: 200 })));
+    vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ role: "AUDITOR" }), { status: 200 })));
     const ok = vi.fn();
     render(wrap(<LoginForm onSuccess={ok} />));
     await userEvent.type(screen.getByLabelText("Tenant"), "acme");
@@ -28,7 +28,7 @@ describe("LoginForm", () => {
     await userEvent.type(screen.getByLabelText("Password"), "pw");
     await userEvent.keyboard("{Enter}");
     await waitFor(() => expect(ok).toHaveBeenCalled());
-    expect(ok.mock.calls[0][0]).toEqual({ accessToken: "a", refreshToken: "r", role: "AUDITOR" });
+    expect(ok.mock.calls[0][0]).toEqual({ role: "AUDITOR" });
   });
   it("shows the server's safe error message on failure", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ error: { message: "Invalid credentials" } }), { status: 401 })));

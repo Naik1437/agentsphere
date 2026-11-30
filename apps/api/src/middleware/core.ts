@@ -3,7 +3,7 @@ import jwt from "jsonwebtoken";
 import crypto from "node:crypto";
 import { ZodError, ZodSchema } from "zod";
 import { config } from "../config";
-import { log, prisma, redis, sha256 } from "../lib/infra";
+import { runInTenant, log, prisma, redis, sha256, system } from "../lib/infra";
 
 export type Role = "ORG_OWNER" | "AI_BUILDER" | "WORKFLOW_OPERATOR" | "AUDITOR" | "PLATFORM_ADMIN";
 export interface Principal {
@@ -18,6 +18,9 @@ declare module "express-serve-static-core" {
 }
 
 export const httpCounts = new Map<string, number>();
+export const durationBuckets = [0.01, 0.05, 0.1, 0.25, 0.5, 1, 2.5, 5];
+export const duration = { counts: new Array(durationBuckets.length + 1).fill(0) as number[], sum: 0, n: 0 };
+export const readCookie = (req: Request, name: string) => (req.headers.cookie ?? "").split(/;\s*/).map((c) => c.split("=")).find(([k]) => k === name)?.slice(1).join("=");
 
 export class HttpError extends Error {
   constructor(public status: number, public code: string, message: string) { super(message); }
@@ -28,7 +31,9 @@ export function requestId(req: Request, res: Response, next: NextFunction) {
   req.id = incoming && /^[\w-]{8,64}$/.test(incoming) ? incoming : crypto.randomUUID();
   res.setHeader("x-request-id", req.id);
   const start = Date.now();
-  res.on("finish", () => { httpCounts.set(String(res.statusCode), (httpCounts.get(String(res.statusCode)) ?? 0) + 1); log("info", "request", { requestId: req.id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start }); });
+  res.on("finish", () => { httpCounts.set(String(res.statusCode), (httpCounts.get(String(res.statusCode)) ?? 0) + 1);
+    const sec = (Date.now() - start) / 1000; const bi = durationBuckets.findIndex((b) => sec <= b); duration.sum += sec; duration.n++; duration.counts[bi === -1 ? durationBuckets.length : bi]++;
+    log("info", "request", { requestId: req.id, method: req.method, path: req.path, status: res.statusCode, ms: Date.now() - start }); });
   next();
 }
 
@@ -66,24 +71,29 @@ export async function authenticate(req: Request, _res: Response, next: NextFunct
   try {
     const auth = req.header("authorization");
     const apiKey = req.header("x-api-key");
-    if (auth?.startsWith("Bearer ")) {
+    const cookieTok = !auth && !apiKey ? readCookie(req, "as_at") : undefined;
+    if (cookieTok && !["GET", "HEAD", "OPTIONS"].includes(req.method) && req.header("x-csrf-token") !== "1") {
+      // cookie-authenticated state changes must carry a custom header (cross-site forms cannot set it; CORS blocks the rest)
+      throw new HttpError(403, "csrf", "Missing CSRF header");
+    }
+    if (auth?.startsWith("Bearer ") || cookieTok) {
       let p: any;
-      try { p = jwt.verify(auth.slice(7), config.JWT_ACCESS_SECRET, { algorithms: ["HS256"] }); }
+      try { p = jwt.verify(cookieTok ?? auth!.slice(7), config.JWT_ACCESS_SECRET, { algorithms: ["HS256"] }); }
       catch { throw new HttpError(401, "unauthorized", "Invalid or expired token"); }
-      const user = await prisma.user.findUnique({ where: { id: p.sub } });
+      const user = await system.user.findUnique({ where: { id: p.sub } });
       if (!user || !user.active || user.tenantId !== p.tid) throw new HttpError(401, "unauthorized", "Invalid or expired token");
       req.principal = { kind: "user", tenantId: user.tenantId, userId: user.id, role: user.role as Role };
-      return next();
+      return runInTenant(user.tenantId, () => next());
     }
     if (apiKey) {
       const prefix = apiKey.split("_")[1];
-      const rec = prefix ? await prisma.apiKey.findUnique({ where: { prefix } }) : null;
+      const rec = prefix ? await system.apiKey.findUnique({ where: { prefix } }) : null;
       const ok = rec && !rec.revokedAt && (!rec.expiresAt || rec.expiresAt > new Date()) &&
         crypto.timingSafeEqual(Buffer.from(sha256(apiKey)), Buffer.from(rec.keyHash));
       if (!ok || !rec) throw new HttpError(401, "unauthorized", "Invalid API key");
-      prisma.apiKey.update({ where: { id: rec.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
+      system.apiKey.update({ where: { id: rec.id }, data: { lastUsedAt: new Date() } }).catch(() => undefined);
       req.principal = { kind: "apikey", tenantId: rec.tenantId, scopes: rec.scopes };
-      return next();
+      return runInTenant(rec.tenantId, () => next());
     }
     throw new HttpError(401, "unauthorized", "Authentication required");
   } catch (e) { next(e); }

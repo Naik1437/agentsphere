@@ -2,7 +2,7 @@ import { z } from "zod";
 
 export const modelAction = z.discriminatedUnion("action", [
   z.object({ action: z.literal("final"), answer: z.string().max(2000) }),
-  z.object({ action: z.literal("tool"), tool: z.string().max(60), args: z.record(z.unknown()).default({}) }),
+  z.object({ action: z.literal("tool"), tool: z.string().max(60), args: z.record(z.string(), z.unknown()).default({}) }),
 ]);
 
 /** Parse untrusted model output into a validated action, or null. Never throws. */

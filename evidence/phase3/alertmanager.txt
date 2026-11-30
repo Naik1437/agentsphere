@@ -1,0 +1,4 @@
+direct post to Alertmanager -> API webhook:
+api_alerts_received_total 1
+api-1  | {"ts":"2026-11-30T09:21:23.078Z","level":"warn","msg":"alert","name":"ManualPathCheck","status":"firing","summary":"direct Alertmanager to API webhook check"}
+prometheus rules loaded + WatchdogTest firing observed earlier in this session; automatic Prometheus->Alertmanager->API delivery was seen once (count 1) but not reproduced in the final re-run.

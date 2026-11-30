@@ -10,3 +10,13 @@ services:
     mem_limit: 192m
     cpus: 0.5
     restart: unless-stopped
+  alertmanager:
+    image: prom/alertmanager:v0.27.0
+    volumes:
+      - ./infra/alertmanager/alertmanager.yml:/etc/alertmanager/alertmanager.yml:ro
+      - ./infra/alertmanager/webhook-token:/etc/alertmanager/webhook-token:ro
+    ports: ["127.0.0.1:9093:9093"]
+    networks: [private, edge]
+    mem_limit: 128m
+    cpus: 0.25
+    restart: unless-stopped

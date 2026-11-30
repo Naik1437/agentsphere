@@ -9,10 +9,10 @@ export function LoginForm({ onSuccess }: { onSuccess: (s: Session) => void }) {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const login = useMutation({
     mutationFn: async (v: unknown) => {
-      const r = await fetch(`${API}/v1/auth/login`, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(v) });
+      const r = await fetch(`${API}/v1/auth/login`, { method: "POST", credentials: "include", headers: { "content-type": "application/json", "x-auth-mode": "cookie" }, body: JSON.stringify(v) });
       const b = await r.json().catch(() => ({}));
       if (!r.ok) throw new Error(b?.error?.message ?? "Login failed");
-      return { accessToken: b.accessToken as string, refreshToken: b.refreshToken as string, role: b.role as Role };
+      return { role: b.role as Role };
     },
     onSuccess,
   });

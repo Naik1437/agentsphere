@@ -1,0 +1,15 @@
+
+=== 0. previous release checkout (v0.2.0) ===
+9a33577 chore(release): manifest for v0.2.0
+
+=== 1. deploy v0.2.0 with production override ===
+NOT HEALTHY
+NAME                          IMAGE                     COMMAND                  SERVICE    CREATED         STATUS                          PORTS
+agentsphere-prod-ai-1         agentsphere-prod-ai       "uvicorn app.main:ap…"   ai         4 minutes ago   Up 3 minutes (healthy)          8009/tcp
+agentsphere-prod-api-1        agentsphere-prod-api      "docker-entrypoint.s…"   api        4 minutes ago   Up 4 minutes (healthy)          4009/tcp
+agentsphere-prod-gateway-1    nginx:1.27-alpine         "/docker-entrypoint.…"   gateway    4 minutes ago   Restarting (1) 10 seconds ago   
+agentsphere-prod-postgres-1   postgres:16-alpine        "docker-entrypoint.s…"   postgres   4 minutes ago   Up 4 minutes (healthy)          5432/tcp
+agentsphere-prod-qdrant-1     qdrant/qdrant:v1.12.4     "./entrypoint.sh"        qdrant     4 minutes ago   Up 4 minutes (healthy)          6333-6334/tcp
+agentsphere-prod-redis-1      redis:7-alpine            "docker-entrypoint.s…"   redis      4 minutes ago   Up 4 minutes (healthy)          6379/tcp
+agentsphere-prod-web-1        agentsphere-prod-web      "docker-entrypoint.s…"   web        4 minutes ago   Up 4 minutes (healthy)          3009/tcp
+agentsphere-prod-worker-1     agentsphere-prod-worker   "docker-entrypoint.s…"   worker     4 minutes ago   Up 3 minutes (healthy)          4009/tcp

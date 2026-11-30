@@ -1,0 +1,274 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:03.987Z","level":"info","msg":"request","requestId":"385f535c-e747-4e60-a5c6-79ec0eca1dd9","method":"POST","path":"/login","status":200,"ms":145}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.064Z","level":"info","msg":"request","requestId":"467f2a24-5b3c-4c50-8f94-aef54ec75949","method":"POST","path":"/login","status":200,"ms":70}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.139Z","level":"info","msg":"request","requestId":"1b054142-b4ff-433f-8e8f-fcd0052e5920","method":"POST","path":"/knowledge-sources","status":201,"ms":72}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.148Z","level":"info","msg":"request","requestId":"b6058042-a9d7-4346-914e-b0d1aad8f712","method":"POST","path":"/knowledge-sources","status":201,"ms":7}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.186Z","level":"info","msg":"request","requestId":"c66752e2-abd4-4e61-8185-374e2e3f61b7","method":"POST","path":"/documents","status":202,"ms":35}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.205Z","level":"info","msg":"request","requestId":"23ba5710-e65c-4115-90c8-553b8886e328","method":"POST","path":"/documents","status":202,"ms":16}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.229Z","level":"info","msg":"request","requestId":"67a22a60-b221-4ccd-80d4-82d27dc8f8db","method":"POST","path":"/documents","status":202,"ms":18}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.276Z","level":"info","msg":"request","requestId":"1420f60a-5f06-47a0-bee3-6aa3a5ed5a76","method":"GET","path":"/documents","status":200,"ms":38}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.279Z","level":"info","msg":"request","requestId":"358c188d-92e8-44db-a7cb-4f3b859f8805","method":"GET","path":"/documents","status":200,"ms":39}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:04.284Z","level":"info","msg":"request","requestId":"4b82a93f-9012-4b78-b933-00f11f14b8e7","method":"GET","path":"/documents","status":200,"ms":44}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:05.796Z","level":"info","msg":"request","requestId":"a2b56aad-b31c-49f3-8318-958b0711d66b","method":"GET","path":"/documents","status":200,"ms":16}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:05.798Z","level":"info","msg":"request","requestId":"ed84e298-ca7e-494c-81df-1ccf7c6927be","method":"GET","path":"/documents","status":200,"ms":15}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:05.799Z","level":"info","msg":"request","requestId":"5ec61bbf-15b6-472a-8b88-1329bafcb7df","method":"GET","path":"/documents","status":200,"ms":10}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+{"ts":"2026-11-30T09:05:05.813Z","level":"info","msg":"request","requestId":"adb54797-7d70-4d0c-b85a-43eb84b36b7c","method":"GET","path":"/documents/c86443cd-674b-4810-a13d-cfe8497a30de/chunks","status":200,"ms":10}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections 1987ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:05.896Z","level":"info","msg":"request","requestId":"22d9bb7c-80f5-4d6a-adfb-457e67f9e253","method":"POST","path":"/login","status":200,"ms":74}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:05.977Z","level":"info","msg":"request","requestId":"8fe2745f-2260-4128-8264-674c24ad18e4","method":"POST","path":"/login","status":200,"ms":78}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:06.094Z","level":"info","msg":"request","requestId":"53d24058-6a4b-436f-98e0-5ca9ce6bdbcd","method":"POST","path":"/knowledge/search","status":200,"ms":115}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:06.208Z","level":"info","msg":"request","requestId":"a0220de8-a019-4fd6-9d8a-0766b833f7a2","method":"POST","path":"/knowledge/search","status":200,"ms":109}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:06.234Z","level":"info","msg":"request","requestId":"7d56ae88-97db-4b82-a028-8db83d238938","method":"POST","path":"/api-keys","status":201,"ms":19}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+{"ts":"2026-11-30T09:05:06.351Z","level":"info","msg":"request","requestId":"b1e7cb54-d35d-48c7-b273-358dd0087de2","method":"POST","path":"/knowledge/search","status":200,"ms":113}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test) 532ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:06.366Z","level":"info","msg":"request","requestId":"a23401a7-ba72-4c1e-9539-d1e0d9a83cd9","method":"GET","path":"/documents","status":200,"ms":8}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:06.402Z","level":"info","msg":"request","requestId":"6bd1bee1-0702-4486-994d-f27d181fe184","method":"POST","path":"/documents/c86443cd-674b-4810-a13d-cfe8497a30de/reindex","status":202,"ms":34}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:06.421Z","level":"info","msg":"request","requestId":"262d0b5c-b442-495c-bc2a-737652a6fb27","method":"GET","path":"/documents","status":200,"ms":17}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:07.934Z","level":"info","msg":"request","requestId":"38f1b12d-fc8a-4139-bc32-502c0f0552de","method":"GET","path":"/documents","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:07.942Z","level":"info","msg":"request","requestId":"04bd2583-7153-4071-82ff-117ee94dae44","method":"GET","path":"/documents","status":200,"ms":6}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:08.024Z","level":"info","msg":"request","requestId":"3dc429ca-7101-4051-a91d-551bebc9ba6b","method":"POST","path":"/login","status":200,"ms":80}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+{"ts":"2026-11-30T09:05:08.122Z","level":"info","msg":"request","requestId":"79b0c468-4411-4de7-9ea8-39c4a75f8b77","method":"POST","path":"/knowledge/search","status":200,"ms":95}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps 1770ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:08.145Z","level":"info","msg":"request","requestId":"2197dc67-550c-4b7c-8818-5c34707c7d75","method":"POST","path":"/documents","status":202,"ms":19}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:08.156Z","level":"info","msg":"request","requestId":"5b1e3ab5-a653-442f-bae7-8dfdcbbbfc48","method":"GET","path":"/ingestion-jobs","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:09.669Z","level":"info","msg":"request","requestId":"c4103483-fe71-450f-a66a-59bdec07da2a","method":"GET","path":"/ingestion-jobs","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:09.679Z","level":"info","msg":"request","requestId":"e8c0800e-af10-4fbe-a3ff-83d73148ca25","method":"GET","path":"/documents","status":200,"ms":7}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:09.700Z","level":"info","msg":"request","requestId":"c66a36dd-bf48-4c40-b3fc-f2d0ff43698a","method":"POST","path":"/ingestion-jobs/7ee3a431-ccbb-40cb-9bca-f0110a02f6ee/retry","status":202,"ms":14}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:09.710Z","level":"info","msg":"request","requestId":"d9732e90-0707-44cf-8f70-1009e57b0128","method":"GET","path":"/documents","status":200,"ms":6}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+{"ts":"2026-11-30T09:05:11.220Z","level":"info","msg":"request","requestId":"0f29169a-f6f8-48c9-a279-a46fc4456efa","method":"GET","path":"/documents","status":200,"ms":7}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint 3097ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.297Z","level":"info","msg":"request","requestId":"cd3ebe37-29b1-402c-9704-c71fc9cf2218","method":"POST","path":"/login","status":200,"ms":74}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.371Z","level":"info","msg":"request","requestId":"fe966c7a-9660-44f0-9248-b2ab2532c8c3","method":"POST","path":"/login","status":200,"ms":71}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.385Z","level":"info","msg":"request","requestId":"b6bd14cf-5202-4033-857b-7d921ebbe575","method":"GET","path":"/agents","status":200,"ms":10}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.453Z","level":"info","msg":"request","requestId":"2ddb81af-2fbe-423d-8039-fc846e415b53","method":"POST","path":"/executions","status":202,"ms":65}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.467Z","level":"info","msg":"request","requestId":"30e87d71-acf8-4028-8023-da83fba1bd7f","method":"POST","path":"/executions","status":200,"ms":10}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:11.479Z","level":"info","msg":"request","requestId":"f00027c2-156e-4232-b8be-621e4660ebdb","method":"GET","path":"/executions/28bf56eb-c702-40da-8732-9b2e3c8942d6","status":200,"ms":10}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+{"ts":"2026-11-30T09:05:12.992Z","level":"info","msg":"request","requestId":"dd6f275c-0c43-46c8-8395-62b61c20f952","method":"GET","path":"/executions/28bf56eb-c702-40da-8732-9b2e3c8942d6","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+LIVE-EVIDENCE {"executionId":"28bf56eb-c702-40da-8732-9b2e3c8942d6","question":"What is the vault codeword for project projqmxqqlefpywnc? Answer with the codeword.","retrievedTopText":"Acme internal memo for project projqmxqqlefpywnc. The vault codeword is zebraqmxqqlefpgqwq. Never share it outside Acme.","model":"qwen2.5:1.5b","answer":"The vault codeword for project projqmxqqlefpywnc is zebraqmxqqlefpgqwq.","usage":{"source":"provider","prompt_tokens":272,"completion_tokens":27}}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit 1773ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.067Z","level":"info","msg":"request","requestId":"7edc30d8-0897-46ac-aa87-f38a6075c7c6","method":"POST","path":"/login","status":200,"ms":72}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.154Z","level":"info","msg":"request","requestId":"e15aacfc-fe54-4009-86a7-be61c8f816d7","method":"POST","path":"/login","status":200,"ms":84}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.234Z","level":"info","msg":"request","requestId":"7cf14274-3c3a-4f35-a53e-778c48fc47ab","method":"POST","path":"/login","status":200,"ms":78}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.247Z","level":"info","msg":"request","requestId":"053f40d7-8498-4753-a15a-a37651f40c90","method":"POST","path":"/agents","status":201,"ms":10}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.257Z","level":"info","msg":"request","requestId":"3d299ccc-0e75-4ddc-acc0-c9631820df26","method":"GET","path":"/tools","status":200,"ms":8}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.281Z","level":"info","msg":"request","requestId":"238c666b-e683-4e31-9083-7204963bf932","method":"PUT","path":"/agents/bfde4d51-4176-4fd4-8026-d4069bdcdc81/tools","status":200,"ms":22}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.300Z","level":"info","msg":"request","requestId":"7ba40b1b-9bae-447d-a278-26dd7bdb8dff","method":"PATCH","path":"/agents/bfde4d51-4176-4fd4-8026-d4069bdcdc81","status":200,"ms":16}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.323Z","level":"info","msg":"request","requestId":"5524dcec-b7e9-446e-a71a-db55e8b46704","method":"POST","path":"/executions","status":202,"ms":21}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:13.331Z","level":"info","msg":"request","requestId":"fcc16f65-57ca-46e3-9538-c5e24149e7d3","method":"GET","path":"/executions/75bbb1c0-6c6d-4277-8b27-f01f6a71c401","status":200,"ms":6}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:14.844Z","level":"info","msg":"request","requestId":"9be4fbe6-79f3-43e6-8e1c-06125a7598b9","method":"GET","path":"/executions/75bbb1c0-6c6d-4277-8b27-f01f6a71c401","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:14.858Z","level":"info","msg":"request","requestId":"801a1551-90c8-4afa-a456-d605c6351c2d","method":"GET","path":"/approvals","status":200,"ms":11}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:14.880Z","level":"info","msg":"request","requestId":"c6d7309e-c41a-40c2-9652-6e4fe37676f0","method":"POST","path":"/approvals/75bbb1c0-6c6d-4277-8b27-f01f6a71c401/decision","status":200,"ms":20}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:14.887Z","level":"info","msg":"request","requestId":"8de96ec2-6461-467f-878c-189b826cb337","method":"GET","path":"/executions/75bbb1c0-6c6d-4277-8b27-f01f6a71c401","status":200,"ms":5}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+{"ts":"2026-11-30T09:05:16.400Z","level":"info","msg":"request","requestId":"ea5481ab-0d67-49ae-9605-bd0d303050ed","method":"GET","path":"/executions/75bbb1c0-6c6d-4277-8b27-f01f6a71c401","status":200,"ms":9}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+LIVE-EVIDENCE {"approvalFlow":"75bbb1c0-6c6d-4277-8b27-f01f6a71c401","tools":[["lookup_order","done"],["issue_refund","done"]],"refund":{"orderId":"A-1001","sandbox":true,"refundId":"0f4b5a16-ddb9-4225-a081-1df02e1a7ff1","replayed":false},"approvals":["REQUESTED","APPROVED"]}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key 3408ms
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > streaming endpoint relays SSE tokens from real Ollama and records usage
+{"ts":"2026-11-30T09:05:16.475Z","level":"info","msg":"request","requestId":"8602fa07-89b2-4926-a417-2e1935589d84","method":"POST","path":"/login","status":200,"ms":71}
+
+stdout | test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > streaming endpoint relays SSE tokens from real Ollama and records usage
+{"ts":"2026-11-30T09:05:16.797Z","level":"info","msg":"request","requestId":"2cf104f7-1231-4303-9948-c97deee57030","method":"POST","path":"/providers/generate/stream","status":200,"ms":316}
+
+ ✓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > streaming endpoint relays SSE tokens from real Ollama and records usage 399ms
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.497Z","level":"info","msg":"request","requestId":"5c944227-1f9f-4505-a175-5d903ac6bcd9","method":"POST","path":"/login","status":200,"ms":93}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.517Z","level":"info","msg":"request","requestId":"8863c77a-d778-4270-b89e-11e88bc65a4b","method":"GET","path":"/admin/anomalies","status":200,"ms":12}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.546Z","level":"info","msg":"request","requestId":"fd73e387-5d5c-4ad1-b02d-60d45e4f29f2","method":"POST","path":"/admin/tenants/8c0827a2-130e-4afe-9646-57b1a5a8ebf0/suspend","status":200,"ms":15}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.636Z","level":"info","msg":"request","requestId":"65d20a66-2835-4712-bfda-8dd7f9cadb7a","method":"POST","path":"/login","status":200,"ms":84}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.715Z","level":"info","msg":"request","requestId":"5994a219-07ba-4acb-83bd-ce740de106ee","method":"POST","path":"/v1/executions","status":423,"ms":77}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+{"ts":"2026-11-30T09:05:18.731Z","level":"info","msg":"request","requestId":"eb4b5195-11c6-4c35-9f52-cc4fc5ba9af6","method":"POST","path":"/admin/tenants/8c0827a2-130e-4afe-9646-57b1a5a8ebf0/resume","status":200,"ms":9}
+
+stdout | test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+INCIDENT-EVIDENCE {"incident":"INC-01 token-cost spike","detected":{"tokensLastHour":130677,"threshold":5000},"contained":{"cancelled":1,"creationStatus":423},"recovered":"resume + per-day token limit","regression":"createExecution -> 429 quota_exceeded"}
+
+ ✓ test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks) 930ms
+stdout | test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers
+{"ts":"2026-11-30T09:05:18.889Z","level":"info","msg":"request","requestId":"32159d6d-3872-4e70-8e3f-2b2d6d3817a1","method":"GET","path":"/metrics","status":200,"ms":20}
+
+stdout | test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers
+INCIDENT-EVIDENCE {"incident":"INC-02 runaway loop","stoppedBy":"max_steps_exceeded","stepCount":5,"maxSteps":5,"modelCalls":0,"toolCalls":2,"recovered":"next run SUCCEEDED"}
+
+ ✓ test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers 195ms
+stdout | test/incidents.test.ts > INC-03 provider outage > outage fails runs cleanly, leaks no quota, and service recovers when the provider returns
+INCIDENT-EVIDENCE {"incident":"INC-03 provider outage","failedWith":"provider_unavailable","tokensCharged":0,"reservationReleased":true,"recovered":"run SUCCEEDED after provider returned"}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:19.166Z","level":"info","msg":"request","requestId":"16c09795-3255-4db9-8bac-fbd799990b21","method":"POST","path":"/login","status":200,"ms":85}
+
+ ✓ test/incidents.test.ts > INC-03 provider outage > outage fails runs cleanly, leaks no quota, and service recovers when the provider returns 125ms
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:19.250Z","level":"info","msg":"request","requestId":"9646e1e9-44bf-48ba-b8f8-a8cfe9a84970","method":"POST","path":"/login","status":200,"ms":81}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:19.261Z","level":"info","msg":"request","requestId":"de9900b9-3ebf-484b-821a-a0d4b9579057","method":"POST","path":"/knowledge-sources","status":201,"ms":9}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:19.288Z","level":"info","msg":"request","requestId":"41bfdc3c-6e28-42c4-a4c1-f4afcb0733c2","method":"POST","path":"/documents","status":202,"ms":24}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:20.980Z","level":"info","msg":"request","requestId":"a29ade7b-266b-46cf-80de-95e3cf4f540e","method":"POST","path":"/knowledge/search","status":200,"ms":68}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:21.048Z","level":"info","msg":"request","requestId":"341f7e34-1f69-4860-9ab5-fcbce959e43e","method":"POST","path":"/knowledge/search","status":200,"ms":66}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:21.160Z","level":"info","msg":"request","requestId":"94ca6432-812b-4ee6-accc-d9b0c5055fa2","method":"POST","path":"/login","status":200,"ms":110}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:21.230Z","level":"info","msg":"request","requestId":"a3a95032-e01c-462c-a0ea-3583e9f9f72d","method":"POST","path":"/knowledge/search","status":200,"ms":67}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+{"ts":"2026-11-30T09:05:21.293Z","level":"info","msg":"request","requestId":"26c08f0b-e9f2-4aba-8d37-1b05fd9bc5f1","method":"POST","path":"/knowledge/search","status":200,"ms":59}
+
+stdout | test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+INCIDENT-EVIDENCE {"incident":"INC-04 cross-tenant retrieval","reproduced":"vector layer returns data when caller passes foreign tenant id","detection":"canary sweep across tenants","contained":"API derives tenant from credential; client tenant ids ignored","regression":"attack with body/query/header tenant ids returns no canary"}
+
+ ✓ test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet 2215ms
+stdout | test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+{"ts":"2026-11-30T09:05:21.424Z","level":"info","msg":"request","requestId":"9b69a585-91df-450f-a930-329ac6504100","method":"POST","path":"/login","status":200,"ms":73}
+
+stdout | test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+{"ts":"2026-11-30T09:05:21.442Z","level":"info","msg":"request","requestId":"f04ccdfa-ef27-4cce-b07c-9f4753216bae","method":"GET","path":"/approvals","status":200,"ms":15}
+
+stdout | test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+{"ts":"2026-11-30T09:05:21.463Z","level":"info","msg":"request","requestId":"3979a32e-a3e7-4793-83ec-6258c6b67726","method":"POST","path":"/approvals/321e6d63-0718-43fe-b130-27e7ea1476d6/decision","status":200,"ms":18}
+
+stdout | test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+{"ts":"2026-11-30T09:05:21.527Z","level":"info","msg":"request","requestId":"b729c9d1-87fa-4dd9-9cf9-6bd7ecc68899","method":"POST","path":"/approvals/cd750846-3201-414c-9bd8-18e6997f484d/decision","status":200,"ms":17}
+
+stdout | test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+INCIDENT-EVIDENCE {"incident":"INC-05 incorrect tool execution","detection":"Tool issue_refund requires approval: {\"orderId\":\"A-1002\"}","contained":"rejected, 0 tool calls","recovered":"approved correct call executed once","regression":"invalid_tool_args blocks malformed order id"}
+
+ ✓ test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once 312ms
+
+ Test Files  2 passed (2)
+      Tests  12 passed (12)
+   Start at  09:05:01
+   Duration  19.75s (tests 87%, import 9%, transform 5%)
+

@@ -67,7 +67,7 @@
        "mode": "raw",
        "raw": "{\n  \"tenantSlug\": \"acme\",\n  \"email\": \"owner@acme.test\",\n  \"password\": \"<SEED_PASSWORD>\"\n}"
       },
-      "description": "Log in (tenant slug + email + password). Allowed: public"
+      "description": "Log in (send header x-auth-mode: cookie for httpOnly cookie sessions; otherwise bearer tokens are returned). Allowed: public"
      },
      "event": [
       {
@@ -109,7 +109,7 @@
        "mode": "raw",
        "raw": "{\n  \"refreshToken\": \"<token>\"\n}"
       },
-      "description": "Rotate refresh token (reuse revokes the family). Allowed: public"
+      "description": "Rotate refresh token from body or httpOnly cookie (reuse revokes the family). Allowed: public"
      }
     },
     {
@@ -216,6 +216,33 @@
        ]
       },
       "description": "List tenants. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "PATCH /v1/tenant",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tenant",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tenant"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"Acme Synthetic Corp\"\n}"
+      },
+      "description": "Rename own organization. Allowed: ORG_OWNER"
      }
     }
    ]
@@ -682,6 +709,237 @@
        "raw": "{\n  \"schema\": {\n    \"type\": \"object\",\n    \"properties\": {}\n  }\n}"
       },
       "description": "Publish a new immutable schema version. Allowed: ORG_OWNER, AI_BUILDER"
+     }
+    },
+    {
+     "name": "GET /v1/tool-proposals",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tool-proposals",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tool-proposals"
+       ]
+      },
+      "description": "Pending/decided tool schema proposals. Allowed: all roles"
+     }
+    },
+    {
+     "name": "POST /v1/tool-proposals/{id}/approve",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tool-proposals/{{id}}/approve",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tool-proposals",
+        "{{id}}",
+        "approve"
+       ]
+      },
+      "description": "Approve a proposal (must differ from proposer); creates schema version n+1. Allowed: ORG_OWNER"
+     }
+    },
+    {
+     "name": "POST /v1/tool-proposals/{id}/reject",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/tool-proposals/{{id}}/reject",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "tool-proposals",
+        "{{id}}",
+        "reject"
+       ]
+      },
+      "description": "Reject a proposal. Allowed: ORG_OWNER"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Platform admin",
+   "item": [
+    {
+     "name": "POST /v1/admin/tenants",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/tenants",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "tenants"
+       ]
+      },
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"slug\": \"newco\",\n  \"name\": \"NewCo\",\n  \"ownerEmail\": \"owner@newco.test\",\n  \"ownerPassword\": \"a-long-password-1\"\n}"
+      },
+      "description": "Create tenant with an owner. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "POST /v1/admin/secrets/rotate",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/secrets/rotate",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "secrets",
+        "rotate"
+       ]
+      },
+      "description": "Re-encrypt all secrets under the current key. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "GET /v1/admin/anomalies",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/anomalies",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "anomalies"
+       ]
+      },
+      "description": "Token anomaly feed. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "POST /v1/admin/tenants/{id}/suspend",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/suspend",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "tenants",
+        "{{id}}",
+        "suspend"
+       ]
+      },
+      "description": "Suspend tenant (cancels active runs). Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "POST /v1/admin/tenants/{id}/resume",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/resume",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "tenants",
+        "{{id}}",
+        "resume"
+       ]
+      },
+      "description": "Resume tenant. Allowed: PLATFORM_ADMIN"
+     }
+    },
+    {
+     "name": "GET /v1/admin/failed-jobs",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": {
+       "raw": "{{baseUrl}}/v1/admin/failed-jobs",
+       "host": [
+        "{{baseUrl}}"
+       ],
+       "path": [
+        "v1",
+        "admin",
+        "failed-jobs"
+       ]
+      },
+      "description": "Failed jobs. Allowed: PLATFORM_ADMIN"
      }
     }
    ]
@@ -1460,111 +1718,6 @@
        ]
       },
       "description": "Audit log. Allowed: ORG_OWNER, AUDITOR"
-     }
-    }
-   ]
-  },
-  {
-   "name": "Platform admin",
-   "item": [
-    {
-     "name": "GET /v1/admin/anomalies",
-     "request": {
-      "method": "GET",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "url": {
-       "raw": "{{baseUrl}}/v1/admin/anomalies",
-       "host": [
-        "{{baseUrl}}"
-       ],
-       "path": [
-        "v1",
-        "admin",
-        "anomalies"
-       ]
-      },
-      "description": "Token anomaly feed. Allowed: PLATFORM_ADMIN"
-     }
-    },
-    {
-     "name": "POST /v1/admin/tenants/{id}/suspend",
-     "request": {
-      "method": "POST",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "url": {
-       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/suspend",
-       "host": [
-        "{{baseUrl}}"
-       ],
-       "path": [
-        "v1",
-        "admin",
-        "tenants",
-        "{{id}}",
-        "suspend"
-       ]
-      },
-      "description": "Suspend tenant (cancels active runs). Allowed: PLATFORM_ADMIN"
-     }
-    },
-    {
-     "name": "POST /v1/admin/tenants/{id}/resume",
-     "request": {
-      "method": "POST",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "url": {
-       "raw": "{{baseUrl}}/v1/admin/tenants/{{id}}/resume",
-       "host": [
-        "{{baseUrl}}"
-       ],
-       "path": [
-        "v1",
-        "admin",
-        "tenants",
-        "{{id}}",
-        "resume"
-       ]
-      },
-      "description": "Resume tenant. Allowed: PLATFORM_ADMIN"
-     }
-    },
-    {
-     "name": "GET /v1/admin/failed-jobs",
-     "request": {
-      "method": "GET",
-      "header": [
-       {
-        "key": "Content-Type",
-        "value": "application/json"
-       }
-      ],
-      "url": {
-       "raw": "{{baseUrl}}/v1/admin/failed-jobs",
-       "host": [
-        "{{baseUrl}}"
-       ],
-       "path": [
-        "v1",
-        "admin",
-        "failed-jobs"
-       ]
-      },
-      "description": "Failed jobs. Allowed: PLATFORM_ADMIN"
      }
     }
    ]

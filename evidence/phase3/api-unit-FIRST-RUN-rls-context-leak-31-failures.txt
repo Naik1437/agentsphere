@@ -1,0 +1,657 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+ ✓ test/business.test.ts > SSRF guard > blocks private, loopback, metadata and non-http targets 3ms
+ ✓ test/business.test.ts > SSRF guard > only explicitly internal sandbox hosts bypass the private check 1ms
+ ✓ test/business.test.ts > SSRF guard > tool registration rejects unsafe URLs (API level) 220ms
+ ✓ test/business.test.ts > SSRF guard > real HTTP tool call to the sandbox succeeds, is authenticated, and replays idempotently 35ms
+ ✓ test/business.test.ts > SSRF guard > tool call failure surfaces as an error, bounded by timeout/retry 904ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > validates types, patterns, ranges, required and unknown keys 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > wraps and neutralizes untrusted text 1ms
+ ✓ test/business.test.ts > argument validation and output safety helpers > redacts keys and tokens 0ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > prompt versions are immutable in the DB, need a different approver, and activation requires approval 351ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > concurrent prompt creation yields unique, gapless versions 164ms
+ ✓ test/business.test.ts > governance: prompt versions and tool schema versions > tool schema versions are append-only and immutable 255ms
+ × test/business.test.ts > governance: prompt versions and tool schema versions > attaching another tenant's tool to an agent is rejected 21ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ × test/business.test.ts > workflow builder validation > rejects invalid workflows, accepts structured ones, enforces ownership and roles 343ms
+   → expected 401 to be 200 // Object.is equality
+ × test/business.test.ts > members, provider configs, usage > owner manages members; deactivation revokes sessions; self-lockout prevented 428ms
+   → expected 401 to be 200 // Object.is equality
+ × test/business.test.ts > members, provider configs, usage > provider config requires the tenant's own secret 149ms
+   → expected 401 to be 200 // Object.is equality
+ × test/business.test.ts > members, provider configs, usage > usage dashboard, subscription simulation and limits 67ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/business.test.ts > members, provider configs, usage > list endpoints paginate and filter 96ms
+ × test/business.test.ts > uploads: validation and isolation > rejects bad names/types/sizes/empty/duplicates and foreign sources 149ms
+   → expected 401 to be 200 // Object.is equality
+ × test/business.test.ts > uploads: validation and isolation > cross-tenant access to executions, approvals and ids is 404/empty 100ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/business.test.ts > uploads: validation and isolation > API keys cannot start executions or approve (scope escalation) 124ms
+ × test/business.test.ts > uploads: validation and isolation > platform admin can list anomalies and suspend; others cannot 67ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/business.test.ts > observability > exposes prometheus metrics 29ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runs retrieve -> generate, persists trace, tokens and cost 205ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > runaway tool loop is stopped by the step bound 71ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > stops at the token budget 60ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > fails on deadline (timeout) 43ms
+ ✓ test/engine.test.ts > orchestration: happy path and bounds > invalid state transitions are rejected 2ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > malformed model output: two in a row fails safely; one then valid recovers 128ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > unauthorized tool (not on the agent allowlist) is denied and audited, never executed 59ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > a tool that belongs to another tenant cannot be invoked even by exact name 40ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > invalid tool arguments (injection-style path) are rejected before any call 97ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > prompt injection in a retrieved document cannot trigger a sensitive tool without approval 60ms
+ ✓ test/engine.test.ts > orchestration: untrusted model output > secrets in model output are redacted before persisting 57ms
+ × test/engine.test.ts > approvals, idempotency, cancellation, recovery > approval pause -> authorized approval -> resume; tool runs exactly once 509ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > requester cannot approve their own execution 175ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > rejection ends the execution without running the tool 158ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > tool actions are idempotent across re-execution of the same step 101ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancellation during a model call stops the run and is not overwritten 56ms
+ × test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancel API: authorized, tenant-scoped, race-safe, terminal is 409 90ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > worker restart: an expired lease is resumed from the persisted cursor; a live lease is not duplicated 110ms
+ ✓ test/engine.test.ts > approvals, idempotency, cancellation, recovery > concurrent workers: exactly one executes the run 245ms
+ × test/engine.test.ts > quota and idempotent creation (atomic reservation) > parallel creates can never exceed the daily token limit 5ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ × test/engine.test.ts > quota and idempotent creation (atomic reservation) > simulated monthly spend limit is enforced 3ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ ✓ test/engine.test.ts > quota and idempotent creation (atomic reservation) > idempotency key: concurrent duplicates create one execution 91ms
+ × test/engine.test.ts > quota and idempotent creation (atomic reservation) > suspended tenant cannot start executions 3ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ ✓ test/closure.test.ts > PostgreSQL row-level security > is active on the request path, and the application role cannot bypass it 127ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > without a tenant context the database returns nothing (fail closed) 57ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > a missing WHERE clause cannot leak: reads, updates and deletes only touch the bound tenant 128ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > inserting a row for another tenant is rejected by the policy 82ms
+ ✓ test/closure.test.ts > PostgreSQL row-level security > the app-level proxy routes through RLS: an unfiltered query inside a bound request sees only its tenant 60ms
+ × test/closure.test.ts > PostgreSQL row-level security > cross-tenant API regression still holds end-to-end under RLS 86ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > httpOnly cookie authentication > login in cookie mode sets HttpOnly SameSite=Strict cookies and returns no tokens in the body 71ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > httpOnly cookie authentication > cookie session works for reads; writes need the CSRF header; bearer clients are unaffected 71ms
+   → expected undefined to be 'AI_BUILDER' // Object.is equality
+ × test/closure.test.ts > httpOnly cookie authentication > refresh from the cookie rotates it; replaying the old refresh cookie revokes the family; logout clears cookies 74ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > encryption key rotation > secrets encrypted under the old key stay readable during rotation and are re-encrypted under the new key 63ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > encryption key rotation > only platform admins can trigger rotation 68ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > tool schema second-approver governance > a schema change is only a proposal until a different owner approves it 65ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > tool schema second-approver governance > an owner cannot approve their own proposal; a second owner can; rejection changes nothing 67ms
+   → expected 401 to be 200 // Object.is equality
+ × test/closure.test.ts > tenant APIs > platform admin creates a tenant with an owner; duplicates and non-admins are refused; the new tenant is isolated 66ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/closure.test.ts > metrics and alert webhook > exports request duration histogram and accepts authenticated Alertmanager webhooks only 33ms
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > indexes TXT and PDF with real Ollama embeddings into tenant-scoped Qdrant collections
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > retrieval is tenant-scoped: A finds its memo, B never sees A's content (negative test)
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > re-indexing is retry-safe: same chunk count, no duplicate vectors, version bumps
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > failed ingestion is recorded, then recovered through the controlled retry endpoint
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent run: retrieve (Qdrant) + generate (real Ollama), persisted trace, real token counts, idempotent submit
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > agent with approval-gated tool: pauses, human approves, sandbox refund runs once with an idempotency key
+ ↓ test/live.test.ts > LIVE: ingestion -> retrieval -> agent execution > streaming endpoint relays SSE tokens from real Ollama and records usage
+ × test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks) 605ms
+   → Tenant is suspended
+ × test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers 5ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ × test/incidents.test.ts > INC-03 provider outage > outage fails runs cleanly, leaks no quota, and service recovers when the provider returns 4ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ ↓ test/incidents.test.ts > INC-04 cross-tenant retrieval (live Qdrant) > a tenant-id-from-client bug leaks; the shipped design ignores client tenant ids and canaries stay quiet
+ × test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once 3ms
+   → 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ ✓ test/foundation.test.ts > health > health and readiness 130ms
+ ✓ test/foundation.test.ts > authentication > rejects wrong password and unknown tenant with the same generic error 151ms
+ ✓ test/foundation.test.ts > authentication > rejects malformed login input with 400 and no stack 6ms
+ ✓ test/foundation.test.ts > authentication > rejects missing/forged tokens 7ms
+ ✓ test/foundation.test.ts > authentication > rotates refresh tokens and revokes the family on reuse 131ms
+ ✓ test/foundation.test.ts > authentication > logout revokes the refresh token 86ms
+ ✓ test/foundation.test.ts > authentication > rate limits repeated logins 668ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > builder/owner may create agents; operator/auditor may not 300ms
+ × test/foundation.test.ts > RBAC (five roles) > only owner creates secrets; only owner/auditor read audit; only platform admin lists tenants 243ms
+   → expected 401 to be 200 // Object.is equality
+ × test/foundation.test.ts > tenant isolation > tenant B cannot read, list or fetch tenant A's agent 156ms
+   → expected 401 to be 200 // Object.is equality
+ × test/foundation.test.ts > tenant isolation > tenant cannot be spoofed via body/query/header 67ms
+   → expected 401 to be 200 // Object.is equality
+ × test/foundation.test.ts > tenant isolation > cross-tenant audit visibility is empty of other tenants' actions 64ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/foundation.test.ts > secrets and API keys > encrypts secrets at rest and never returns the value 98ms
+ ✓ test/foundation.test.ts > secrets and API keys > scoped API key: allowed scope works, other endpoints forbidden, revoked key rejected 141ms
+ × test/foundation.test.ts > secrets and API keys > api key from tenant A only sees tenant A agents 64ms
+   → expected 401 to be 200 // Object.is equality
+ ✓ test/foundation.test.ts > audit logging and DB integrity > records auth and secret events 7ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > audit log is append-only at the database level 7ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > CHECK constraint rejects negative token usage 5ms
+
+⎯⎯⎯⎯⎯⎯ Failed Tests 31 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  test/business.test.ts > governance: prompt versions and tool schema versions > attaching another tenant's tool to an agent is rejected
+ FAIL  test/engine.test.ts > quota and idempotent creation (atomic reservation) > parallel creates can never exceed the daily token limit
+ FAIL  test/engine.test.ts > quota and idempotent creation (atomic reservation) > simulated monthly spend limit is enforced
+ FAIL  test/engine.test.ts > quota and idempotent creation (atomic reservation) > suspended tenant cannot start executions
+ FAIL  test/incidents.test.ts > INC-02 runaway agent loop > loop is bounded, detected via FAILED+audit+metrics, and a corrected agent recovers
+ FAIL  test/incidents.test.ts > INC-03 provider outage > outage fails runs cleanly, leaks no quota, and service recovers when the provider returns
+ FAIL  test/incidents.test.ts > INC-05 incorrect tool execution > wrong-order refund is surfaced with its arguments at the approval gate, rejected, and never executed; the right one executes once
+PrismaClientKnownRequestError: 
+Invalid `prisma.tenant.findUniqueOrThrow()` invocation:
+
+
+An operation failed because it depends on one or more records that were required but not found. No record was found for a query.
+ ❯ ei.handleRequestError node_modules/@prisma/client/src/runtime/RequestHandler.ts:228:13
+ ❯ ei.handleAndLogRequestError node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12
+ ❯ ei.request node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { code: 'P2025', meta: { modelName: 'Tenant', cause: 'No record was found for a query.' }, clientVersion: '6.19.3', batchRequestIdx: 1 }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/25]⎯
+
+ FAIL  test/business.test.ts > workflow builder validation > rejects invalid workflows, accepts structured ones, enforces ownership and roles
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:127:89
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/25]⎯
+
+ FAIL  test/business.test.ts > members, provider configs, usage > owner manages members; deactivation revokes sessions; self-lockout prevented
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:152:20
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/25]⎯
+
+ FAIL  test/business.test.ts > members, provider configs, usage > provider config requires the tenant's own secret
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:158:49
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/25]⎯
+
+ FAIL  test/business.test.ts > members, provider configs, usage > usage dashboard, subscription simulation and limits
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:166:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/25]⎯
+
+ FAIL  test/business.test.ts > uploads: validation and isolation > rejects bad names/types/sizes/empty/duplicates and foreign sources
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:188:51
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[6/25]⎯
+
+ FAIL  test/business.test.ts > uploads: validation and isolation > cross-tenant access to executions, approvals and ids is 404/empty
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:209:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[7/25]⎯
+
+ FAIL  test/business.test.ts > uploads: validation and isolation > platform admin can list anomalies and suspend; others cannot
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/business.test.ts:225:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[8/25]⎯
+
+ FAIL  test/closure.test.ts > PostgreSQL row-level security > cross-tenant API regression still holds end-to-end under RLS
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:64:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[9/25]⎯
+
+ FAIL  test/closure.test.ts > httpOnly cookie authentication > login in cookie mode sets HttpOnly SameSite=Strict cookies and returns no tokens in the body
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ test/closure.test.ts:77:22
+     75|   it("login in cookie mode sets HttpOnly SameSite=Strict cookies and r…
+     76|     const r = await request(app).post("/v1/auth/login").set("x-auth-mo…
+     77|     expect(r.status).toBe(200);
+       |                      ^
+     78|     expect(r.body.accessToken).toBeUndefined();
+     79|     expect(r.body.refreshToken).toBeUndefined();
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[10/25]⎯
+
+ FAIL  test/closure.test.ts > httpOnly cookie authentication > cookie session works for reads; writes need the CSRF header; bearer clients are unaffected
+AssertionError: expected undefined to be 'AI_BUILDER' // Object.is equality
+
+- Expected:
+"AI_BUILDER"
+
++ Received:
+undefined
+
+ ❯ test/closure.test.ts:89:80
+     87|     const r = await request(app).post("/v1/auth/login").set("x-auth-mo…
+     88|     const c = jar(r);
+     89|     expect((await request(app).get("/v1/auth/me").set("Cookie", c)).bo…
+       |                                                                                ^
+     90|     const noCsrf = await request(app).post("/v1/agents").set("Cookie",…
+     91|     expect(noCsrf.status).toBe(403);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[11/25]⎯
+
+ FAIL  test/closure.test.ts > httpOnly cookie authentication > refresh from the cookie rotates it; replaying the old refresh cookie revokes the family; logout clears cookies
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ test/closure.test.ts:100:23
+     98|     const old = jar(r);
+     99|     const r2 = await request(app).post("/v1/auth/refresh").set("Cookie…
+    100|     expect(r2.status).toBe(200);
+       |                       ^
+    101|     expect(cookies(r2).some((c) => c.startsWith("as_rt="))).toBe(true);
+    102|     expect((await request(app).post("/v1/auth/refresh").set("Cookie", …
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[12/25]⎯
+
+ FAIL  test/closure.test.ts > encryption key rotation > secrets encrypted under the old key stay readable during rotation and are re-encrypted under the new key
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:115:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[13/25]⎯
+
+ FAIL  test/closure.test.ts > encryption key rotation > only platform admins can trigger rotation
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:143:76
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[14/25]⎯
+
+ FAIL  test/closure.test.ts > tool schema second-approver governance > a schema change is only a proposal until a different owner approves it
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:155:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[15/25]⎯
+
+ FAIL  test/closure.test.ts > tool schema second-approver governance > an owner cannot approve their own proposal; a second owner can; rejection changes nothing
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:170:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[16/25]⎯
+
+ FAIL  test/closure.test.ts > tenant APIs > platform admin creates a tenant with an owner; duplicates and non-admins are refused; the new tenant is isolated
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/closure.test.ts:189:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[17/25]⎯
+
+ FAIL  test/engine.test.ts > approvals, idempotency, cancellation, recovery > approval pause -> authorized approval -> resume; tool runs exactly once
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/engine.test.ts:142:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[18/25]⎯
+
+ FAIL  test/engine.test.ts > approvals, idempotency, cancellation, recovery > cancel API: authorized, tenant-scoped, race-safe, terminal is 409
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/helpers.ts:16:20
+     14| export async function login(tenantSlug: string, who: string) {
+     15|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     16|   expect(r.status).toBe(200);
+       |                    ^
+     17|   return r.body.accessToken as string;
+     18| }
+ ❯ test/engine.test.ts:202:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[19/25]⎯
+
+ FAIL  test/foundation.test.ts > RBAC (five roles) > only owner creates secrets; only owner/auditor read audit; only platform admin lists tenants
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/foundation.test.ts:13:20
+     11| async function login(tenantSlug: string, who: string) {
+     12|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     13|   expect(r.status).toBe(200);
+       |                    ^
+     14|   return r.body as { accessToken: string; refreshToken: string };
+     15| }
+ ❯ test/foundation.test.ts:85:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[20/25]⎯
+
+ FAIL  test/foundation.test.ts > tenant isolation > tenant B cannot read, list or fetch tenant A's agent
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/foundation.test.ts:13:20
+     11| async function login(tenantSlug: string, who: string) {
+     12|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     13|   expect(r.status).toBe(200);
+       |                    ^
+     14|   return r.body as { accessToken: string; refreshToken: string };
+     15| }
+ ❯ test/foundation.test.ts:98:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[21/25]⎯
+
+ FAIL  test/foundation.test.ts > tenant isolation > tenant cannot be spoofed via body/query/header
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/foundation.test.ts:13:20
+     11| async function login(tenantSlug: string, who: string) {
+     12|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     13|   expect(r.status).toBe(200);
+       |                    ^
+     14|   return r.body as { accessToken: string; refreshToken: string };
+     15| }
+ ❯ test/foundation.test.ts:105:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[22/25]⎯
+
+ FAIL  test/foundation.test.ts > tenant isolation > cross-tenant audit visibility is empty of other tenants' actions
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/foundation.test.ts:13:20
+     11| async function login(tenantSlug: string, who: string) {
+     12|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     13|   expect(r.status).toBe(200);
+       |                    ^
+     14|   return r.body as { accessToken: string; refreshToken: string };
+     15| }
+ ❯ test/foundation.test.ts:114:16
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[23/25]⎯
+
+ FAIL  test/foundation.test.ts > secrets and API keys > api key from tenant A only sees tenant A agents
+AssertionError: expected 401 to be 200 // Object.is equality
+
+- Expected
++ Received
+
+- 200
++ 401
+
+ ❯ login test/foundation.test.ts:13:20
+     11| async function login(tenantSlug: string, who: string) {
+     12|   const r = await request(app).post("/v1/auth/login").set("X-Forwarded…
+     13|   expect(r.status).toBe(200);
+       |                    ^
+     14|   return r.body as { accessToken: string; refreshToken: string };
+     15| }
+ ❯ test/foundation.test.ts:150:15
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[24/25]⎯
+
+ FAIL  test/incidents.test.ts > INC-01 token-cost spike > reproduce -> detect (anomaly feed) -> contain (suspend) -> recover (resume + limits) -> regression (quota blocks)
+Error: Tenant is suspended
+ ❯ prisma.$transaction.timeout src/lib/quota.ts:22:46
+     20|       }
+     21|       const tenant = await tx.tenant.findUnique({ where: { id: n.tenan…
+     22|       if (!tenant || tenant.suspended) throw new HttpError(423, "tenan…
+       |                                              ^
+     23|       await tx.usageLimit.upsert({ where: { tenantId: n.tenantId }, up…
+     24|       await tx.$queryRaw`SELECT "id" FROM "UsageLimit" WHERE "tenantId…
+ ❯ Proxy._transactionWithCallback node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18
+ ❯ createExecution src/lib/quota.ts:16:12
+ ❯ newExec test/helpers.ts:33:25
+ ❯ test/incidents.test.ts:29:22
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+Serialized Error: { status: 423, code: 'tenant_suspended' }
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[25/25]⎯
+
+
+ Test Files  5 failed | 1 skipped (6)
+      Tests  31 failed | 51 passed | 8 skipped (90)
+   Start at  08:56:25
+   Duration  16.27s (tests 66%, import 29%, transform 5%)
+

@@ -1,0 +1,50 @@
+
+Running 12 tests using 1 worker
+
+  ok  1 e2e\closure.spec.ts:15:1 › auth tokens are httpOnly cookies: invisible to JavaScript and absent from localStorage (4.8s)
+  ok  2 e2e\closure.spec.ts:30:1 › tool configuration: builder registers an HTTP tool, unsafe URLs are refused, schema change needs a second approver (4.4s)
+  ok  3 e2e\closure.spec.ts:63:1 › execution trace: a real tool run shows its steps, output and tool actions (2.1s)
+  ok  4 e2e\closure.spec.ts:84:1 › tenant workflows: platform admin creates a tenant; its owner signs in, renames the org and sees only its own data (4.2s)
+  ok  5 e2e\roles.spec.ts:24:1 › login validation and wrong password are visible, safe errors (1.8s)
+  ok  6 e2e\roles.spec.ts:35:1 › ORG_OWNER: sees management menu, members, usage limits, can switch simulated plan (2.0s)
+  ok  7 e2e\roles.spec.ts:47:1 › AI_BUILDER: builds an agent with the structured workflow builder, versions a prompt; cannot approve prompts or see approvals (2.4s)
+  x   8 e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result (6.6s)
+  ok  9 e2e\roles.spec.ts:80:1 › WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; cannot see builder pages (5.1s)
+  ok 10 e2e\roles.spec.ts:102:1 › AUDITOR: read-only — audit log visible, no create/approve controls (2.0s)
+  ok 11 e2e\roles.spec.ts:114:1 › PLATFORM_ADMIN: sees anomaly console; keyboard-only navigation reaches main content (2.0s)
+  ok 12 e2e\roles.spec.ts:125:1 › session: sign out clears access to protected pages (1.9s)
+
+
+  1) e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result 
+
+    Error: expect(locator).toHaveText(expected) failed
+
+    Locator: getByTestId('role')
+    Expected: "AI_BUILDER"
+    Timeout: 5000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toHaveText" getByTestId('role') with timeout 5000ms
+      - waiting for getByTestId('role')
+
+
+      18 |   await page.getByLabel("Password").fill(PW);
+      19 |   await page.getByRole("button", { name: "Sign in" }).click();
+    > 20 |   await expect(page.getByTestId("role")).toHaveText(role);
+         |                                          ^
+      21 | }
+      22 | const nav = (page: Page) => page.getByRole("navigation", { name: "Main" });
+      23 |
+        at login (C:\Users\rahul\Projects\AgentSphere\apps\web\e2e\roles.spec.ts:20:42)
+        at C:\Users\rahul\Projects\AgentSphere\apps\web\e2e\roles.spec.ts:69:3
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\roles-AI-BUILDER-knowledge-1316b-and-a-real-ingestion-result\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\roles-AI-BUILDER-knowledge-1316b-and-a-real-ingestion-result\error-context.md
+
+  1 failed
+    e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result 
+  11 passed (45.2s)

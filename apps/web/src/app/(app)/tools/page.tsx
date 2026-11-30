@@ -21,7 +21,10 @@ export default function Tools() {
     },
     onSuccess: () => { setF({ ...f, name: "" }); setLocal(""); qc.invalidateQueries({ queryKey: ["tools"] }); },
   });
-  const bump = useMutation({ mutationFn: async (id: string) => { const t = list.data.items.find((x: any) => x.id === id); return api(`/v1/tools/${id}/versions`, { body: { schema: t.schemaJson } }); }, onSuccess: () => qc.invalidateQueries({ queryKey: ["tools"] }) });
+  const [schemaEdit, setSchemaEdit] = useState<{ id: string; text: string } | null>(null);
+  const propose = useMutation({ mutationFn: async () => { let schema; try { schema = JSON.parse(schemaEdit!.text); } catch { throw new Error("Schema must be valid JSON"); } return api(`/v1/tools/${schemaEdit!.id}/versions`, { body: { schema } }); }, onSuccess: () => { setSchemaEdit(null); qc.invalidateQueries({ queryKey: ["proposals"] }); } });
+  const proposals = useQuery({ queryKey: ["proposals"], queryFn: () => api("/v1/tool-proposals?limit=20&status=PENDING") });
+  const decide = useMutation({ mutationFn: ({ id, d }: { id: string; d: string }) => api(`/v1/tool-proposals/${id}/${d}`, { method: "POST" }), onSuccess: () => qc.invalidateQueries() });
   return (
     <>
       <H1>Tool registry</H1>
@@ -46,9 +49,23 @@ export default function Tools() {
         <Async q={list} empty={(d: any) => d.items.length === 0}>{(d: any) => (<>
           <Table label="Tools" head={["Name", "Schema version", "Approval", "Host", ""]}>
             {d.items.map((t: any) => <tr key={t.id} className="border-b"><td className="p-2">{t.name}</td><td className="p-2">v{t.schemaVersion}</td><td className="p-2">{t.requiresApproval ? "required" : "no"}</td><td className="p-2">{t.config?.allowedHosts?.join(", ")}</td>
-              <td className="p-2">{can.build(role) && <button className="underline" onClick={() => bump.mutate(t.id)}>New schema version</button>}</td></tr>)}
+              <td className="p-2">{can.build(role) && <button className="underline" onClick={() => setSchemaEdit({ id: t.id, text: JSON.stringify(t.schemaJson, null, 1) })}>Propose schema change</button>}</td></tr>)}
           </Table><Pager total={d.total} limit={limit} offset={offset} onChange={setOffset} /></>)}</Async>
-        <ErrorNote error={bump.error} />
+      </Card>
+      {schemaEdit && (
+        <Card title="Propose new schema version">
+          <p className="mb-2 text-sm text-slate-600">A different owner must approve before the new version takes effect.</p>
+          <Field label="Schema (JSON)">{(i) => <textarea id={i} rows={8} value={schemaEdit.text} onChange={(e) => setSchemaEdit({ ...schemaEdit, text: e.target.value })} className={inputCls + " font-mono"} />}</Field>
+          <ErrorNote error={propose.error} />
+          <button className={btnCls} onClick={() => propose.mutate()}>Submit proposal</button>
+        </Card>)}
+      <Card title="Pending schema proposals">
+        <ErrorNote error={decide.error} />
+        <Async q={proposals} empty={(d: any) => d.items.length === 0}>{(d: any) => (
+          <Table label="Schema proposals" head={["Tool", "Proposed", "Schema", ""]}>
+            {d.items.map((p: any) => <tr key={p.id} className="border-b"><td className="p-2">{p.tool.name}</td><td className="p-2">{new Date(p.createdAt).toLocaleString()}</td><td className="p-2"><code className="text-xs">{JSON.stringify(p.schemaJson).slice(0, 80)}</code></td>
+              <td className="p-2">{role === "ORG_OWNER" && <><button className="mr-2 underline" onClick={() => decide.mutate({ id: p.id, d: "approve" })}>Approve</button><button className="underline" onClick={() => decide.mutate({ id: p.id, d: "reject" })}>Reject</button></>}</td></tr>)}
+          </Table>)}</Async>
       </Card>
     </>
   );

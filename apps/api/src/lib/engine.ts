@@ -11,7 +11,7 @@ const NAME = /^[a-z][a-z0-9_]{1,40}$/;
 export const stepSchema = z.discriminatedUnion("type", [
   z.object({ type: z.literal("retrieve"), query: z.string().max(500).optional(), k: z.number().int().min(1).max(8).optional() }),
   z.object({ type: z.literal("generate"), instruction: z.string().max(1000).optional() }),
-  z.object({ type: z.literal("tool"), tool: z.string().regex(NAME), args: z.record(z.string().max(200)).default({}) }),
+  z.object({ type: z.literal("tool"), tool: z.string().regex(NAME), args: z.record(z.string(), z.string().max(200)).default({}) }),
   z.object({ type: z.literal("approval"), reason: z.string().max(200).optional() }),
   z.object({ type: z.literal("react"), maxIterations: z.number().int().min(1).max(10).optional() }),
 ]);

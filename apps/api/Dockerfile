@@ -8,4 +8,4 @@ RUN npx prisma generate && npx tsc -p .
 ENV NODE_ENV=production
 USER node
 EXPOSE 4009
-CMD ["sh", "-c", "npx prisma migrate deploy && node dist/server.js"]
+CMD ["sh", "-c", "npx prisma migrate deploy && node dist/setup-role.js && exec node dist/server.js"]

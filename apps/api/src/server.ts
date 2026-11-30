@@ -6,6 +6,7 @@ const server = createApp().listen(config.PORT, () => log("info", "api listening"
 
 async function shutdown(sig: string) {
   log("info", "shutting down", { sig });
+  server.closeIdleConnections(); // keep-alive sockets would otherwise block close() until the kill timeout
   server.close(async () => {
     await prisma.$disconnect();
     redis.disconnect();

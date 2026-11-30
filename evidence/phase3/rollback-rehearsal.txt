@@ -1,0 +1,30 @@
+
+=== 0. previous release checkout (v0.2.0) ===
+9a33577 chore(release): manifest for v0.2.0
+
+=== 1. deploy v0.2.0 with production override ===
+seed complete
+login (previous release): HTTP 200
+row counts tenants/users/agents/audit: 3/9/2/1
+migrations applied (previous): 3
+
+=== 2. backup before upgrade ===
+66326 bytes
+
+=== 3. upgrade to current tree ===
+npm notice
+login (current release): HTTP 200
+migrations applied (current): 4
+RLS enforced on Agent: t
+row counts after upgrade: 3/9/2/2
+
+=== 4. ROLLBACK: redeploy v0.2.0 code against the already-migrated database ===
+login (rolled back): HTTP 200
+row counts after rollback: 3/9/2/3
+API reports version: {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+ROLLBACK OK: previous release serves traffic on the upgraded schema; data intact (before=3/9/2/1 after=3/9/2/3)
+
+=== 5. restore check of the pre-upgrade backup ===
+NOTICE:  database "rehearsal_restore" does not exist, skipping
+restored Tenant/User/Agent: 3/9/2
+REHEARSAL COMPLETE

@@ -31,6 +31,8 @@ jobs:
       QUEUE_DISABLED: "1"
       RATE_LIMIT_PER_MIN: "100000"
       DATABASE_URL: postgresql://agentsphere:ci-only-password@localhost:5432/agentsphere?schema=public
+      APP_DATABASE_URL: postgresql://agentsphere_app:ci-only-app-pw@localhost:5432/agentsphere?schema=public
+      APP_DB_PASSWORD: ci-only-app-pw
       REDIS_URL: redis://localhost:6379
       AI_SERVICE_URL: http://ai:8009
       AI_SERVICE_TOKEN: ci-only-token-0123456789
@@ -54,6 +56,8 @@ jobs:
       - run: npm ci
       - run: npx prisma generate && npx tsc -p . --noEmit
       - run: npx prisma migrate deploy
+      - name: Create the RLS application role (non-superuser)
+        run: npx tsx src/setup-role.ts
       - run: npm run seed
       - name: Prompt/output-schema regression (deterministic)
         run: npx tsx evals/run.ts

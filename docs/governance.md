@@ -6,7 +6,7 @@
 - Every create/approve/activate is in the append-only audit log, and each execution trace records the prompt version used.
 
 ## Tool schema versions
-`ToolVersion` rows are immutable (trigger); updating a schema creates version n+1 atomically (conditional bump arbitrates concurrent editors). Tool URLs are syntax-checked at registration (allowlisted host, no credentials, http/https) and re-checked with DNS resolution on every call (SSRF guard). **Gap:** tool schema changes do not require a second approver (only prompts do).
+`ToolVersion` rows are immutable (trigger); updating a schema creates version n+1 atomically (conditional bump arbitrates concurrent editors). Tool URLs are syntax-checked at registration (allowlisted host, no credentials, http/https) and re-checked with DNS resolution on every call (SSRF guard). Schema changes are **proposals** (`POST /v1/tools/:id/versions` returns 202); a different `ORG_OWNER` must approve (`/v1/tool-proposals/:id/approve`) before version n+1 exists (separation of duties, tested).
 
 ## Regression datasets
 `apps/api/evals/regression.json` — 8 output-schema cases (untrusted model output → validated action) and 3 gateway cases. CI runs the schema cases and the gateway cases against the **mock** provider. Results with the real model are informational (`evidence/phase2/evals/`). The dataset is small; it is a regression harness, not a quality benchmark.

@@ -7,10 +7,10 @@
 |---|---|---|
 | local | `.env` (from `node scripts/gen-env.mjs`) + `docker-compose.yml` | ports bound to 127.0.0.1; seeded synthetic data |
 | staging-like | `.env.staging.example` → `.env.staging` + `-f docker-compose.prod.yml` | config validated with `docker compose config`; **not executed** (no staging host) |
-| production-like | `.env.production.example` + `-f docker-compose.prod.yml` | only the HTTPS gateway publishes a port; read-only root filesystems, `cap_drop: ALL`, json-file log rotation; **config validated, containers not run with this override** |
+| production-like | `.env.production.example` + `-f docker-compose.prod.yml` | only the HTTPS gateway publishes a port; read-only root filesystems, `cap_drop: ALL`, json-file log rotation. **Executed** in an isolated project (`scripts/rollback-rehearsal.sh`): all 8 services healthy under the override; TLS certs are git-ignored and must be provisioned out of band (the first attempt crash-looped the gateway for that reason, `evidence/phase3/rollback-rehearsal-attempt1-gateway-certs-missing.txt`) |
 
 ## Monitoring
-`GET /metrics` on API and AI service (Prometheus text). Optional Prometheus: `docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus` (verified: both targets `up`, 5 alert rules loaded — `evidence/phase2/prometheus-targets.txt`). No Alertmanager/notification channel is configured, so alerts are visible only in the Prometheus UI. Health: `/health`, `/ready` (API, AI), worker readiness = heartbeat key refreshed only while Postgres and Redis are reachable (Docker healthcheck).
+`GET /metrics` on API and AI service (Prometheus text). Optional Prometheus: `docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d prometheus` (verified: both targets `up`, 5 alert rules loaded — `evidence/phase2/prometheus-targets.txt`). Alertmanager (compose monitoring profile) forwards alerts to the API webhook `/internal/alerts` (bearer service token, logged + counted in `api_alerts_received_total`); the Alertmanager→API leg was verified with a direct alert, the Prometheus→Alertmanager leg was observed once. No pager/email receiver is configured. `WatchdogTest` is an always-firing test alert. Health: `/health`, `/ready` (API, AI), worker readiness = heartbeat key refreshed only while Postgres and Redis are reachable (Docker healthcheck).
 
 ## Backup / restore (executed)
 ```bash
@@ -22,7 +22,8 @@ Result: `evidence/phase2/restore-verify.txt` (14 tables matched, 3 migrations re
 ## Rollback
 1. `git checkout <previous-tag>` (tags carry `releases/<version>.json` manifests: commit, lockfile/migration/dataset hashes).
 2. `docker compose up -d --build api worker ai web`.
-3. Migrations are forward-only. A rollback that must undo a migration needs a new compensating migration or a restore from backup (taken before every release). **Rollback was not rehearsed end to end.**
+3. Migrations are forward-only. A rollback that must undo a migration needs a new compensating migration or a restore from backup (taken before every release).
+4. **Rehearsed** (`scripts/rollback-rehearsal.sh v0.2.0`, evidence `evidence/phase3/rollback-rehearsal.txt`): v0.2.0 deployed with the production override, backed up, upgraded to the current tree (4th migration, RLS enforced), then rolled back to the v0.2.0 code against the migrated database: login 200, data intact, pre-upgrade backup restored in a scratch database. Rollback works because migrations so far are additive and the old code connects as the owner role. A destructive migration would need a compensating plan.
 
 ## Operational cost controls (₹0 posture)
 - All inference is local Ollama; no paid API is configured or contacted.
@@ -32,7 +33,7 @@ Result: `evidence/phase2/restore-verify.txt` (14 tables matched, 3 migrations re
 - CI uses free GitHub-hosted runners; four short jobs per push.
 
 ## Secrets
-`.env*` git-ignored; `.env.*.example` placeholders only; tenant secrets AES-256-GCM encrypted at rest (key from `ENCRYPTION_KEY`; **no key rotation procedure yet**). Service-to-service auth uses a shared `AI_SERVICE_TOKEN`.
+Key rotation: set the new `ENCRYPTION_KEY` and keep the old one in `ENCRYPTION_KEY_PREVIOUS`, restart, call `POST /v1/admin/secrets/rotate`, then drop the previous key. `.env*` git-ignored; `.env.*.example` placeholders only; tenant secrets AES-256-GCM encrypted at rest (key from `ENCRYPTION_KEY`; **no key rotation procedure yet**). Service-to-service auth uses a shared `AI_SERVICE_TOKEN`.
 
 ## Incident handling
 `docs/incidents/README.md` (5 simulated incidents with RCAs).

@@ -4,6 +4,8 @@ const schema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
   PORT: z.coerce.number().int().default(4009),
   DATABASE_URL: z.string().url(),
+  APP_DATABASE_URL: z.string().url().optional(), // non-superuser role => RLS enforced on the request path
+  ENCRYPTION_KEY_PREVIOUS: z.string().optional(),
   REDIS_URL: z.string().url(),
   AI_SERVICE_URL: z.string().url(),
   AI_SERVICE_TOKEN: z.string().min(16),

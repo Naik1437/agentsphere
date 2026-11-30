@@ -66,6 +66,8 @@ services:
       ENCRYPTION_KEY: ${ENCRYPTION_KEY}
       CORS_ORIGIN: http://localhost:3009,https://localhost:8449
       SEED_PASSWORD: ${SEED_PASSWORD}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set in .env}
+      APP_DATABASE_URL: postgresql://agentsphere_app:${APP_DB_PASSWORD}@postgres:5432/agentsphere?schema=public
     ports: ["127.0.0.1:4009:4009"]
     networks: [private, edge]
     depends_on:

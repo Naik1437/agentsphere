@@ -12,7 +12,7 @@ export default function AppShell({ children }: { children: ReactNode }) {
   useEffect(() => { const s = getSession(); if (!s) router.replace("/"); setS(s); }, [router]);
   if (!session) return <p role="status" className="p-6">Loading…</p>;
   async function logout() {
-    await api("/v1/auth/logout", { method: "POST", body: { refreshToken: session!.refreshToken } }).catch(() => undefined);
+    await api("/v1/auth/logout", { method: "POST", body: {} }).catch(() => undefined);
     setSession(null); router.replace("/");
   }
   return (

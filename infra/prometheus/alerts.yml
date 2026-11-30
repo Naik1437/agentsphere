@@ -21,3 +21,11 @@ groups:
         expr: up == 0
         for: 2m
         annotations: { summary: "Scrape target down." }
+      - alert: SlowAPI
+        expr: histogram_quantile(0.95, sum(rate(api_http_request_duration_seconds_bucket[5m])) by (le)) > 2.5
+        for: 10m
+        annotations: { summary: "API p95 latency above 2.5s." }
+      - alert: WatchdogTest
+        expr: vector(1)
+        labels: { severity: none }
+        annotations: { summary: "Always-firing test alert used to verify the Prometheus -> Alertmanager -> API webhook path." }

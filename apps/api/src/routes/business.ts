@@ -4,7 +4,7 @@ import crypto from "node:crypto";
 import { z } from "zod";
 import { EMBED_PROVIDER, aiPost, enqueueExecution, enqueueIngestion } from "../lib/ai";
 import { RATE_MICROS_PER_TOKEN, isTerminal, transition, workflowSchema } from "../lib/engine";
-import { audit, prisma, sha256 } from "../lib/infra";
+import { audit, prisma, rotateSecrets, sha256, system } from "../lib/infra";
 import { createExecution } from "../lib/quota";
 import { SsrfError, checkUrlSyntax } from "../lib/ssrf";
 import { HttpError, requireAccess, validate } from "../middleware/core";
@@ -74,7 +74,7 @@ r.put("/agents/:id/tools", g(BUILD), validate(z.object({ toolIds: z.array(z.stri
   if (!agent) throw new HttpError(404, "not_found", "Agent not found");
   const tools = await prisma.tool.findMany({ where: { id: { in: req.body.toolIds }, tenantId: tid(req) } });
   if (tools.length !== new Set(req.body.toolIds).size) throw new HttpError(404, "not_found", "Tool not found"); // foreign/unknown tool ids rejected
-  await prisma.$transaction([prisma.agentTool.deleteMany({ where: { agentId: id } }), prisma.agentTool.createMany({ data: tools.map((t) => ({ tenantId: tid(req), agentId: id, toolId: t.id })) })]);
+  await prisma.$transaction(async (tx) => { await tx.agentTool.deleteMany({ where: { agentId: id } }); await tx.agentTool.createMany({ data: tools.map((t) => ({ tenantId: tid(req), agentId: id, toolId: t.id })) }); });
   await audit({ tenantId: tid(req), actorId: uid(req), action: "agent.tools_set", resource: id, requestId: req.id, meta: { tools: tools.map((t) => t.name) } });
   res.json({ ok: true, tools: tools.map((t) => t.name) });
 }));
@@ -111,14 +111,14 @@ r.post("/agents/:id/prompts/:version/activate", g(BUILD), wrap(async (req, res) 
   const pv = await prisma.promptVersion.findFirst({ where: { agentId, version: Number(req.params.version), tenantId: tid(req) } });
   if (!pv) throw new HttpError(404, "not_found", "Prompt version not found");
   if (pv.status !== "APPROVED") throw new HttpError(409, "not_approved", "Only approved prompt versions can be activated");
-  await prisma.$transaction([prisma.promptVersion.updateMany({ where: { agentId, active: true }, data: { active: false } }), prisma.promptVersion.update({ where: { id: pv.id }, data: { active: true } })]);
+  await prisma.$transaction(async (tx) => { await tx.promptVersion.updateMany({ where: { agentId, active: true }, data: { active: false } }); await tx.promptVersion.update({ where: { id: pv.id }, data: { active: true } }); });
   await audit({ tenantId: tid(req), actorId: uid(req), action: "prompt.activate", resource: pv.id, requestId: req.id, meta: { version: pv.version } });
   res.json({ ok: true });
 }));
 
 // ======== Tool registry (versioned, immutable schemas) ========
 const toolName = z.string().regex(/^[a-z][a-z0-9_]{1,40}$/);
-const schemaIn = z.object({ type: z.literal("object"), properties: z.record(z.object({ type: z.enum(["string", "number", "integer", "boolean"]), pattern: z.string().max(100).optional(), maxLength: z.number().int().max(1000).optional(), enum: z.array(z.string()).max(50).optional(), minimum: z.number().optional(), maximum: z.number().optional() })), required: z.array(z.string()).optional() });
+const schemaIn = z.object({ type: z.literal("object"), properties: z.record(z.string(), z.object({ type: z.enum(["string", "number", "integer", "boolean"]), pattern: z.string().max(100).optional(), maxLength: z.number().int().max(1000).optional(), enum: z.array(z.string()).max(50).optional(), minimum: z.number().optional(), maximum: z.number().optional() })), required: z.array(z.string()).optional() });
 const configIn = z.object({ kind: z.literal("http"), method: z.enum(["GET", "POST"]), urlTemplate: z.string().url().max(300), allowedHosts: z.array(z.string().max(100)).min(1).max(5) });
 const toolIn = z.object({ name: toolName, description: z.string().max(500).optional(), schema: schemaIn, requiresApproval: z.boolean().default(false), config: configIn });
 const checkCfg = (c: z.infer<typeof configIn>) => { try { checkUrlSyntax(c.urlTemplate, c.allowedHosts); } catch (e) { if (e instanceof SsrfError) throw new HttpError(400, "unsafe_tool_url", e.message); throw e; } };
@@ -143,21 +143,41 @@ r.get("/tools/:id/versions", g(ALL), wrap(async (req, res) => {
   const id = uuidParam(req.params.id);
   res.json({ items: await prisma.toolVersion.findMany({ where: { toolId: id, tenantId: tid(req) }, orderBy: { version: "desc" } }) });
 }));
+/** Tool schema changes are PROPOSALS: an ORG_OWNER other than the proposer must approve before version n+1 exists. */
 r.post("/tools/:id/versions", g(BUILD), validate(z.object({ schema: schemaIn })), wrap(async (req, res) => {
   const id = uuidParam(req.params.id);
-  const out = await prisma.$transaction(async (tx) => {
-    const t = await tx.tool.findFirst({ where: { id, tenantId: tid(req) } });
-    if (!t) throw new HttpError(404, "not_found", "Tool not found");
-    const v = t.schemaVersion + 1;
-    // conditional bump arbitrates concurrent editors
-    const bumped = await tx.tool.updateMany({ where: { id, schemaVersion: t.schemaVersion }, data: { schemaVersion: v, schemaJson: req.body.schema } });
-    if (bumped.count !== 1) throw new HttpError(409, "conflict", "Concurrent schema update, retry");
-    await tx.toolVersion.create({ data: { tenantId: tid(req), toolId: id, version: v, schemaJson: req.body.schema, createdBy: uid(req) } });
-    return v;
-  });
-  await audit({ tenantId: tid(req), actorId: uid(req), action: "tool.new_version", resource: id, requestId: req.id, meta: { version: out } });
-  res.status(201).json({ version: out });
+  if (!(await prisma.tool.findFirst({ where: { id, tenantId: tid(req) } }))) throw new HttpError(404, "not_found", "Tool not found");
+  const p = await prisma.toolSchemaProposal.create({ data: { tenantId: tid(req), toolId: id, schemaJson: req.body.schema, proposedBy: uid(req) } });
+  await audit({ tenantId: tid(req), actorId: uid(req), action: "tool.schema_proposed", resource: p.id, requestId: req.id });
+  res.status(202).json({ proposalId: p.id, status: "PENDING" });
 }));
+r.get("/tool-proposals", g(ALL), validate(pageQ, "query"), wrap(async (req, res) => {
+  const { limit, offset, status } = req.query;
+  const where: any = { tenantId: tid(req), ...(status ? { status } : {}) };
+  const [items, total] = await Promise.all([prisma.toolSchemaProposal.findMany({ where, take: limit, skip: offset, orderBy: { createdAt: "desc" }, include: { tool: { select: { name: true } } } }), prisma.toolSchemaProposal.count({ where })]);
+  res.json({ items, total, limit, offset });
+}));
+for (const decision of ["approve", "reject"] as const) {
+  r.post(`/tool-proposals/:id/${decision}`, g(OWNER), wrap(async (req, res) => {
+    const id = uuidParam(req.params.id);
+    const out = await prisma.$transaction(async (tx) => {
+      const p = await tx.toolSchemaProposal.findFirst({ where: { id, tenantId: tid(req) } });
+      if (!p) throw new HttpError(404, "not_found", "Proposal not found");
+      if (p.proposedBy === uid(req)) throw new HttpError(403, "separation_of_duties", "The proposer cannot decide their own schema change");
+      const claimed = await tx.toolSchemaProposal.updateMany({ where: { id, status: "PENDING" }, data: { status: decision === "approve" ? "APPROVED" : "REJECTED", decidedBy: uid(req), decidedAt: new Date() } });
+      if (claimed.count !== 1) throw new HttpError(409, "not_pending", "Proposal already decided");
+      if (decision === "reject") return { version: null };
+      const t = await tx.tool.findFirstOrThrow({ where: { id: p.toolId, tenantId: tid(req) } });
+      const v = t.schemaVersion + 1;
+      const bumped = await tx.tool.updateMany({ where: { id: t.id, schemaVersion: t.schemaVersion }, data: { schemaVersion: v, schemaJson: p.schemaJson as any } });
+      if (bumped.count !== 1) throw new HttpError(409, "conflict", "Concurrent schema update, retry");
+      await tx.toolVersion.create({ data: { tenantId: tid(req), toolId: t.id, version: v, schemaJson: p.schemaJson as any, createdBy: p.proposedBy } });
+      return { version: v };
+    });
+    await audit({ tenantId: tid(req), actorId: uid(req), action: `tool.schema_${decision}d`, resource: id, requestId: req.id, meta: out });
+    res.json(out);
+  }));
+}
 
 // ======== Knowledge ========
 r.get("/knowledge-sources", g(ALL, "knowledge:read"), wrap(async (req, res) => {
@@ -313,10 +333,10 @@ r.put("/usage/limits", g(OWNER), validate(z.object({ maxExecutionsPerDay: z.numb
 r.get("/subscription", g(ALL), wrap(async (req, res) => { res.json({ subscription: await prisma.subscription.findUnique({ where: { tenantId: tid(req) } }), plans: PLANS, simulated: true }); }));
 r.post("/subscription/change", g(OWNER), validate(z.object({ plan: z.enum(["FREE", "PRO", "ENTERPRISE"]) })), wrap(async (req, res) => {
   const p = PLANS[req.body.plan as keyof typeof PLANS];
-  await prisma.$transaction([
-    prisma.subscription.upsert({ where: { tenantId: tid(req) }, update: { plan: req.body.plan, renewsAt: new Date(Date.now() + 30 * 864e5) }, create: { tenantId: tid(req), plan: req.body.plan } }),
-    prisma.usageLimit.upsert({ where: { tenantId: tid(req) }, update: { maxTokensPerDay: p.maxTokensPerDay, maxExecutionsPerDay: p.maxExecutionsPerDay }, create: { tenantId: tid(req), maxTokensPerDay: p.maxTokensPerDay, maxExecutionsPerDay: p.maxExecutionsPerDay } }),
-  ]);
+  await prisma.$transaction(async (tx) => {
+    await tx.subscription.upsert({ where: { tenantId: tid(req) }, update: { plan: req.body.plan, renewsAt: new Date(Date.now() + 30 * 864e5) }, create: { tenantId: tid(req), plan: req.body.plan } });
+    await tx.usageLimit.upsert({ where: { tenantId: tid(req) }, update: { maxTokensPerDay: p.maxTokensPerDay, maxExecutionsPerDay: p.maxExecutionsPerDay }, create: { tenantId: tid(req), maxTokensPerDay: p.maxTokensPerDay, maxExecutionsPerDay: p.maxExecutionsPerDay } });
+  });
   await audit({ tenantId: tid(req), actorId: uid(req), action: "subscription.change", requestId: req.id, meta: { plan: req.body.plan } });
   res.json({ plan: req.body.plan, simulated: true, note: "No payment is taken; this is a simulation." });
 }));
@@ -334,23 +354,44 @@ r.post("/provider-configs", g(OWNER), validate(pcIn), wrap(async (req, res) => {
 
 // ======== Platform admin: anomaly detection and containment ========
 const platformOnly = (req: any) => { if (req.principal.role !== "PLATFORM_ADMIN") throw new HttpError(403, "forbidden", "Insufficient permissions"); };
+// Platform administration deliberately spans tenants, so it uses the owner-role client (bypasses RLS); every action is audited.
 r.get("/admin/anomalies", g([]), wrap(async (req, res) => {
   platformOnly(req);
   const threshold = Number(req.query.threshold ?? 5000);
-  const rows = await prisma.$queryRaw<any[]>`SELECT t.id, t.slug, t.suspended, COALESCE(SUM(u."promptTokens"+u."completionTokens"),0)::int AS tokens_last_hour, COUNT(DISTINCT u."executionId")::int AS executions FROM "Tenant" t LEFT JOIN "TokenUsage" u ON u."tenantId"=t.id AND u."createdAt" > now() - interval '1 hour' GROUP BY t.id ORDER BY 4 DESC`;
+  const rows = await system.$queryRaw<any[]>`SELECT t.id, t.slug, t.suspended, COALESCE(SUM(u."promptTokens"+u."completionTokens"),0)::int AS tokens_last_hour, COUNT(DISTINCT u."executionId")::int AS executions FROM "Tenant" t LEFT JOIN "TokenUsage" u ON u."tenantId"=t.id AND u."createdAt" > now() - interval '1 hour' GROUP BY t.id ORDER BY 4 DESC`;
   res.json({ threshold, items: rows.map((x) => ({ ...x, anomalous: x.tokens_last_hour > threshold })) });
 }));
 for (const action of ["suspend", "resume"] as const) {
   r.post(`/admin/tenants/:id/${action}`, g([]), wrap(async (req, res) => {
     platformOnly(req);
     const id = uuidParam(req.params.id);
-    const t = await prisma.tenant.update({ where: { id }, data: { suspended: action === "suspend" } }).catch(() => { throw new HttpError(404, "not_found", "Tenant not found"); });
+    const t = await system.tenant.update({ where: { id }, data: { suspended: action === "suspend" } }).catch(() => { throw new HttpError(404, "not_found", "Tenant not found"); });
     let cancelled = 0;
-    if (action === "suspend") cancelled = (await prisma.execution.updateMany({ where: { tenantId: id, status: { in: ["QUEUED", "RUNNING", "WAITING_APPROVAL"] } }, data: { status: "CANCELLED", error: "tenant_suspended", finishedAt: new Date() } })).count;
+    if (action === "suspend") cancelled = (await system.execution.updateMany({ where: { tenantId: id, status: { in: ["QUEUED", "RUNNING", "WAITING_APPROVAL"] } }, data: { status: "CANCELLED", error: "tenant_suspended", finishedAt: new Date() } })).count;
     await audit({ tenantId: id, actorId: uid(req), action: `tenant.${action}`, requestId: req.id, meta: { cancelled } });
     res.json({ slug: t.slug, suspended: t.suspended, cancelledExecutions: cancelled });
   }));
 }
-r.get("/admin/failed-jobs", g([]), wrap(async (req, res) => { platformOnly(req); res.json({ items: await prisma.failedJob.findMany({ orderBy: { createdAt: "desc" }, take: 50 }) }); }));
+r.get("/admin/failed-jobs", g([]), wrap(async (req, res) => { platformOnly(req); res.json({ items: await system.failedJob.findMany({ orderBy: { createdAt: "desc" }, take: 50 }) }); }));
+r.post("/admin/secrets/rotate", g([]), wrap(async (req, res) => { platformOnly(req); const out = await rotateSecrets(); await audit({ tenantId: tid(req), actorId: uid(req), action: "secrets.rotate", requestId: req.id, meta: out }); res.json(out); }));
+const tenantIn = z.object({ slug: z.string().regex(/^[a-z][a-z0-9-]{1,40}$/), name: z.string().min(1).max(100), ownerEmail: z.string().email().max(254), ownerPassword: z.string().min(12).max(200) });
+r.post("/admin/tenants", g([]), validate(tenantIn), wrap(async (req, res) => {
+  platformOnly(req);
+  const b = req.body as z.infer<typeof tenantIn>;
+  const out = await system.$transaction(async (tx) => {
+    const t = await tx.tenant.create({ data: { slug: b.slug, name: b.name } });
+    await tx.user.create({ data: { tenantId: t.id, email: b.ownerEmail.toLowerCase(), role: "ORG_OWNER", passwordHash: await bcrypt.hash(b.ownerPassword, 10) } });
+    await tx.usageLimit.create({ data: { tenantId: t.id } });
+    await tx.subscription.create({ data: { tenantId: t.id, plan: "FREE" } });
+    return t;
+  }).catch((e) => { if (e.code === "P2002") throw new HttpError(409, "conflict", "Tenant slug already exists"); throw e; });
+  await audit({ tenantId: out.id, actorId: uid(req), action: "tenant.create", requestId: req.id });
+  res.status(201).json({ id: out.id, slug: out.slug, name: out.name });
+}));
+r.patch("/tenant", g(OWNER), validate(z.object({ name: z.string().min(1).max(100) })), wrap(async (req, res) => {
+  await prisma.tenant.update({ where: { id: tid(req) }, data: { name: req.body.name } });
+  await audit({ tenantId: tid(req), actorId: uid(req), action: "tenant.rename", requestId: req.id, meta: { name: req.body.name } });
+  res.json({ ok: true });
+}));
 
 export const _unused = crypto;

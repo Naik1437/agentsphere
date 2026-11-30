@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
 import { config } from "../config";
-import { audit, encrypt, prisma, randomToken, sha256 } from "../lib/infra";
+import { audit, encrypt, prisma, randomToken, sha256, system } from "../lib/infra";
 import { authenticate, HttpError, requireAccess, validate } from "../middleware/core";
 
 export const apiRouter = Router();
@@ -101,7 +101,7 @@ apiRouter.get("/audit", requireAccess({ roles: ["ORG_OWNER", "AUDITOR"] }), vali
 apiRouter.get("/tenants", requireAccess({ roles: [] }), async (req, res, next) => {
   try {
     if (req.principal!.role !== "PLATFORM_ADMIN") throw new HttpError(403, "forbidden", "Insufficient permissions");
-    res.json({ items: await prisma.tenant.findMany({ select: { id: true, slug: true, name: true, isPlatform: true } }) });
+    res.json({ items: await system.tenant.findMany({ select: { id: true, slug: true, name: true, isPlatform: true, suspended: true } }) });
   } catch (e) { next(e); }
 });
 

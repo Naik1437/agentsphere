@@ -7,8 +7,8 @@ const PAGE = [{ name: "limit", in: "query", schema: { type: "integer", minimum: 
 const Q = (n, s = { type: "string" }) => ({ name: n, in: "query", schema: s });
 
 const routes = [
-  R("post", "/v1/auth/login", "Log in (tenant slug + email + password)", "Auth", "public", { tenantSlug: "acme", email: "owner@acme.test", password: "<SEED_PASSWORD>" }, { noAuth: true }),
-  R("post", "/v1/auth/refresh", "Rotate refresh token (reuse revokes the family)", "Auth", "public", { refreshToken: "<token>" }, { noAuth: true }),
+  R("post", "/v1/auth/login", "Log in (send header x-auth-mode: cookie for httpOnly cookie sessions; otherwise bearer tokens are returned)", "Auth", "public", { tenantSlug: "acme", email: "owner@acme.test", password: "<SEED_PASSWORD>" }, { noAuth: true }),
+  R("post", "/v1/auth/refresh", "Rotate refresh token from body or httpOnly cookie (reuse revokes the family)", "Auth", "public", { refreshToken: "<token>" }, { noAuth: true }),
   R("post", "/v1/auth/logout", "Revoke refresh-token family", "Auth", "public", { refreshToken: "<token>" }, { noAuth: true }),
   R("get", "/v1/auth/me", "Current principal", "Auth", "any"),
   R("get", "/v1/tenant", "Own tenant", "Tenants", "all roles"),
@@ -30,6 +30,12 @@ const routes = [
   R("post", "/v1/tools", "Register HTTP tool (SSRF-checked URL, schema v1)", "Tool registry", "ORG_OWNER, AI_BUILDER", { name: "lookup_order", schema: { type: "object", properties: { orderId: { type: "string", pattern: "^[A-Za-z0-9-]{1,20}$" } }, required: ["orderId"] }, requiresApproval: false, config: { kind: "http", method: "GET", urlTemplate: "http://ai:8009/v1/sandbox/orders/{orderId}", allowedHosts: ["ai"] } }),
   R("get", "/v1/tools/{id}/versions", "Schema versions", "Tool registry", "all roles", null, { params: [idp()] }),
   R("post", "/v1/tools/{id}/versions", "Publish a new immutable schema version", "Tool registry", "ORG_OWNER, AI_BUILDER", { schema: { type: "object", properties: {} } }, { params: [idp()] }),
+  R("get", "/v1/tool-proposals", "Pending/decided tool schema proposals", "Tool registry", "all roles", null, { params: [...PAGE, Q("status")] }),
+  R("post", "/v1/tool-proposals/{id}/approve", "Approve a proposal (must differ from proposer); creates schema version n+1", "Tool registry", "ORG_OWNER", null, { params: [idp()] }),
+  R("post", "/v1/tool-proposals/{id}/reject", "Reject a proposal", "Tool registry", "ORG_OWNER", null, { params: [idp()] }),
+  R("patch", "/v1/tenant", "Rename own organization", "Tenants", "ORG_OWNER", { name: "Acme Synthetic Corp" }),
+  R("post", "/v1/admin/tenants", "Create tenant with an owner", "Platform admin", "PLATFORM_ADMIN", { slug: "newco", name: "NewCo", ownerEmail: "owner@newco.test", ownerPassword: "a-long-password-1" }),
+  R("post", "/v1/admin/secrets/rotate", "Re-encrypt all secrets under the current key", "Platform admin", "PLATFORM_ADMIN"),
   R("get", "/v1/knowledge-sources", "List knowledge sources", "Knowledge ingestion", "all roles / scope knowledge:read"),
   R("post", "/v1/knowledge-sources", "Create source", "Knowledge ingestion", "ORG_OWNER, AI_BUILDER", { name: "handbook" }),
   R("post", "/v1/documents", "Upload TXT/PDF/DOCX (base64, max 5 MB) and queue ingestion", "Knowledge ingestion", "ORG_OWNER, AI_BUILDER", { sourceId: "<uuid>", filename: "policy.txt", contentBase64: "<base64>" }),

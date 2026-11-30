@@ -106,7 +106,9 @@ describe("governance: prompt versions and tool schema versions", () => {
     const mk = await request(app).post("/v1/tools").set(bearer(b)).send({ name, schema: { type: "object", properties: { a: { type: "string" } } }, config: { kind: "http", method: "GET", urlTemplate: "http://ai:8009/v1/sandbox/orders/{a}", allowedHosts: ["ai"] } });
     expect(mk.status).toBe(201);
     const v2 = await request(app).post(`/v1/tools/${mk.body.id}/versions`).set(bearer(b)).send({ schema: { type: "object", properties: { a: { type: "string" }, b: { type: "integer" } } } });
-    expect(v2.body.version).toBe(2);
+    expect(v2.status).toBe(202); // proposal: needs a different owner
+    const appr = await request(app).post(`/v1/tool-proposals/${v2.body.proposalId}/approve`).set(bearer(await login("acme", "owner")));
+    expect(appr.body.version).toBe(2);
     const vs = await request(app).get(`/v1/tools/${mk.body.id}/versions`).set(bearer(b));
     expect(vs.body.items.map((x: any) => x.version)).toEqual([2, 1]);
     await expect(prisma.toolVersion.update({ where: { id: vs.body.items[0].id }, data: { version: 9 } })).rejects.toThrow();
