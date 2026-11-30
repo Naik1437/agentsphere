@@ -1,0 +1,23 @@
+{
+ "version": "0.2.0",
+ "commit": "418590834e4ee11c8058bc137193371577943407",
+ "dirtyWorkingTree": true,
+ "createdAt": "2026-11-30T08:34:54.791Z",
+ "lockfiles": {
+  "api": "fbf418ac3697bef2f0122e6645ac66e186bd9875638ff58b4267ecc18c933fd3",
+  "web": "c9a8c85f166b700fa61b1e4a54101d7ce80286636a64c05fed71068735f21512",
+  "ai": "e127e4de808d2cc0ee81b8df586270edfc815a965710863c82b3432190a4ca89"
+ },
+ "migrations": {
+  "20261130000000_init": "6b26d66746e92c50d85d68e2fe9d67932a8732b914136fb475865d00becdaa01",
+  "20261130000100_constraints": "a51237aef100cad07f99d078bb297f1e4f5768e09851f94540b98570dabb4af7",
+  "20261130100000_phase2": "8dacfedaff3189547fcee0c345584b81af7f3010607ce6bd0df646f9b16556b4"
+ },
+ "promptAndOutputRegressionDataset": "a518b81d0e1e4cb9b5653c2abd6010cc62a2730de27193358c9c5c6bda462b6b",
+ "openapi": "5b475946b5ec5240207c262961ef91a26c734267ea62abf940c5d00adcd81093",
+ "composeFiles": {
+  "base": "d899425af435a36d5f1c44d4fd6e6d81ece327e7d8e37407d8460d5589d26573",
+  "prod": "a8d8df12ea84412eef5866f4b9eb8dc5a850d58b9526d428100ce71dab417fcf"
+ },
+ "governance": "Prompt versions and tool schema versions are immutable DB rows (triggers); activation requires an approval by a different owner. This manifest covers repository artifacts only."
+}
