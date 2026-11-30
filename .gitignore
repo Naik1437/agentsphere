@@ -1,0 +1,17 @@
+node_modules/
+.next/
+dist/
+.env
+.env.*
+!.env.example
+infra/certs/*
+!infra/certs/.gitkeep
+__pycache__/
+.venv/
+.pytest_cache/
+*.pyc
+coverage/
+# confidential assessment material (never committed)
+*.docx
+project 9.docx
+requirements-matrix.csv
