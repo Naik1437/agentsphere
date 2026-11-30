@@ -5,9 +5,9 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | Status | Count |
 |---|---|
 | BLOCKED | 4 |
-| IMPLEMENTED | 22 |
-| PENDING | 330 |
-| VERIFIED | 37 |
+| IMPLEMENTED | 21 |
+| PENDING | 327 |
+| VERIFIED | 41 |
 
 ## Non-PENDING requirements
 
@@ -57,12 +57,15 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | A09-007 | VERIFIED | evidence/foundation/compose-ps.txt |  |
 | A09-008 | VERIFIED | evidence/foundation/resource-limits.txt; evidence/foundation/docker-stats.txt |  |
 | A09-009 | VERIFIED | evidence/foundation/compose-ps.txt; evidence/foundation/health-checks.txt |  |
-| A11-001 | IMPLEMENTED |  | CI result pending/recorded after push |
+| A11-001 | VERIFIED | https://github.com/Naik1437/agentsphere/actions/runs/46375719007 | API/AI/web tests only |
+| A11-002 | IMPLEMENTED | https://github.com/Naik1437/agentsphere/actions/runs/46375719007 | Only a grep-based hygiene job; no SAST/dependency scanner yet |
 | A11-003 | IMPLEMENTED | evidence/foundation/compose-up.log | Docker image build not in CI |
+| GLOBAL-045 | VERIFIED | https://github.com/Naik1437/agentsphere (private) | Private repo; ~7 commits |
 | GLOBAL-046 | BLOCKED | docs/deployment-feasibility.md | No free persistent full-stack hosting verified |
 | GLOBAL-047 | IMPLEMENTED |  | Run steps executed once on this machine |
 | GLOBAL-048 | IMPLEMENTED | docs/architecture.md | Architecture + ER diagrams only; no separate data-flow/service diagram beyond architecture flowchart |
 | GLOBAL-051 | VERIFIED | evidence/foundation/compose-up.log; evidence/foundation/compose-ps.txt |  |
+| GLOBAL-052 | VERIFIED | https://github.com/Naik1437/agentsphere/actions/runs/46375719007 | Workflow runs tests/build; no deploy stage |
 | GLOBAL-053 | BLOCKED | docs/deployment-feasibility.md | Deployment, domain/HTTPS and backup/restore evidence not available |
 | GLOBAL-059 | VERIFIED | evidence/foundation/secret-scan.txt |  |
 | GLOBAL-065 | BLOCKED | docs/deployment-feasibility.md | No public deployment; only local self-signed HTTPS |
@@ -74,7 +77,7 @@ Generated from the private requirements matrix (not committed: it quotes confide
 | GLOBAL-075 | IMPLEMENTED | evidence/foundation/health-checks.txt | Worker is a skeleton; retry-safe jobs pending |
 | GLOBAL-076 | VERIFIED | evidence/foundation/api-tests.txt | Resource-level authz verified for agents/keys only |
 | GLOBAL-077 | IMPLEMENTED | evidence/foundation/api-tests.txt; evidence/foundation/ai-tests.txt; evidence/foundation/web-tests.txt | Playwright and React Testing Library not yet used |
-| GLOBAL-078 | IMPLEMENTED | evidence/foundation/compose-ps.txt | GitHub Actions run result recorded in docs/requirements-status.md after CI |
+| GLOBAL-078 | VERIFIED | https://github.com/Naik1437/agentsphere/actions/runs/46375719007; evidence/foundation/compose-ps.txt | GitHub Actions run result recorded in docs/requirements-status.md after CI |
 | GLOBAL-080 | BLOCKED | docs/deployment-feasibility.md | Free cloud VM/DNS/HTTPS/backups unresolved |
 
 All other requirements are PENDING (not started or not yet verified). Learning-outcome rows (GLOBAL-018..025) and assessment checklist/evidence rows remain PENDING by design.
