@@ -1,0 +1,25 @@
+{
+ "version": "0.3.0",
+ "sourceCommit": "f3239e6b48d1884fb7829e121048dc99a5d568a2",
+ "sourceTree": "087229a73ea2628bfc3f5200bffa64946b40866c",
+ "createdAt": "2026-11-30T09:26:45.903Z",
+ "scheme": "tag target = sourceCommit + releases/<version>.json only (verify with scripts/verify-release.mjs)",
+ "lockfiles": {
+  "api": "b37239730ede9bdd081377bb384417a9187a171f6942733e2e4f58477f80ec39",
+  "web": "702dfe361c7d7381d1b0ee201357c656d3def52cb1fa027e55e3418e2989c479",
+  "ai": "004ef859a596532f3369c842e6dd4a061f71be5ef928f612926c86ecc839c6ef"
+ },
+ "migrations": {
+  "20261130000000_init": "6b26d66746e92c50d85d68e2fe9d67932a8732b914136fb475865d00becdaa01",
+  "20261130000100_constraints": "a51237aef100cad07f99d078bb297f1e4f5768e09851f94540b98570dabb4af7",
+  "20261130100000_phase2": "8dacfedaff3189547fcee0c345584b81af7f3010607ce6bd0df646f9b16556b4",
+  "20261130200000_rls_proposals": "128065c7e4342a6bfbcbb20f702328fca786bd568c25c3f6fe141beed6c00f5a"
+ },
+ "promptAndOutputRegressionDataset": "a518b81d0e1e4cb9b5653c2abd6010cc62a2730de27193358c9c5c6bda462b6b",
+ "openapi": "2fbdc89373b9a3a1f4854f9ef84d063a9d9e5a0afa2e3798e9bf62ad72fbc03d",
+ "composeFiles": {
+  "base": "bb0b03e6f3a2f73f897b24794d70687f84eb9a11d77f02c308dadf9206dae67f",
+  "prod": "a8d8df12ea84412eef5866f4b9eb8dc5a850d58b9526d428100ce71dab417fcf"
+ },
+ "governance": "Prompt versions and tool schema versions are immutable DB rows (triggers); activation requires a different approver. This manifest covers repository artifacts only; no image digests (no registry)."
+}
