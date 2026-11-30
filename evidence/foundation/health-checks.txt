@@ -1,0 +1,22 @@
+== api /health
+{"status":"ok"}
+== api /ready
+{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+== ai /health
+{"status":"ok"}
+== ai /ready
+{"status":"ready","checks":{"qdrant":"ok"}}
+== web 3009
+200
+== gateway https 8449 /healthz, / and /api/ready
+ok
+200
+{"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+== private ports unreachable from host (expect fail)
+5432 closed
+6379 closed
+6333 closed
+== worker heartbeat
+1796024218984
+== host ollama bound address
+  TCP    127.0.0.1:11434        0.0.0.0:0              LISTENING       5080

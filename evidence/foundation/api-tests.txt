@@ -1,0 +1,28 @@
+
+ RUN  v5.1.2 /app
+
+ Vitest  fsModuleCache is enabled, but its directory "/app/node_modules/.vitest-cache" could not be created (EACCES: permission denied, mkdir '/app/node_modules/.vitest-cache'). Continuing without caching modules on disk. Set `fsModuleCache: false` to disable the cache and this warning.
+ ✓ test/foundation.test.ts > health > health and readiness 115ms
+ ✓ test/foundation.test.ts > authentication > rejects wrong password and unknown tenant with the same generic error 191ms
+ ✓ test/foundation.test.ts > authentication > rejects malformed login input with 400 and no stack 7ms
+ ✓ test/foundation.test.ts > authentication > rejects missing/forged tokens 9ms
+ ✓ test/foundation.test.ts > authentication > rotates refresh tokens and revokes the family on reuse 166ms
+ ✓ test/foundation.test.ts > authentication > logout revokes the refresh token 107ms
+ ✓ test/foundation.test.ts > authentication > rate limits repeated logins 878ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > builder/owner may create agents; operator/auditor may not 292ms
+ ✓ test/foundation.test.ts > RBAC (five roles) > only owner creates secrets; only owner/auditor read audit; only platform admin lists tenants 309ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant B cannot read, list or fetch tenant A's agent 248ms
+ ✓ test/foundation.test.ts > tenant isolation > tenant cannot be spoofed via body/query/header 115ms
+ ✓ test/foundation.test.ts > tenant isolation > cross-tenant audit visibility is empty of other tenants' actions 99ms
+ ✓ test/foundation.test.ts > secrets and API keys > encrypts secrets at rest and never returns the value 153ms
+ ✓ test/foundation.test.ts > secrets and API keys > scoped API key: allowed scope works, other endpoints forbidden, revoked key rejected 191ms
+ ✓ test/foundation.test.ts > secrets and API keys > api key from tenant A only sees tenant A agents 118ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > records auth and secret events 4ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > audit log is append-only at the database level 8ms
+ ✓ test/foundation.test.ts > audit logging and DB integrity > CHECK constraint rejects negative token usage 4ms
+
+ Test Files  1 passed (1)
+      Tests  18 passed (18)
+   Start at  07:39:42
+   Duration  4.04s (tests 78%, import 14%, transform 8%)
+

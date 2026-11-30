@@ -1,0 +1,8 @@
+/agentsphere-ai-1 mem=536870912 cpus=1000000000
+/agentsphere-api-1 mem=536870912 cpus=1000000000
+/agentsphere-gateway-1 mem=67108864 cpus=250000000
+/agentsphere-postgres-1 mem=536870912 cpus=1000000000
+/agentsphere-qdrant-1 mem=536870912 cpus=1000000000
+/agentsphere-redis-1 mem=167772160 cpus=500000000
+/agentsphere-web-1 mem=536870912 cpus=1000000000
+/agentsphere-worker-1 mem=268435456 cpus=500000000

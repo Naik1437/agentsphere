@@ -1,0 +1,9 @@
+NAME                     STATUS                    PORTS
+agentsphere-ai-1         Up 21 seconds (healthy)   127.0.0.1:8009->8009/tcp
+agentsphere-api-1        Up 26 seconds (healthy)   127.0.0.1:4009->4009/tcp
+agentsphere-gateway-1    Up 20 seconds (healthy)   127.0.0.1:8449->8449/tcp
+agentsphere-postgres-1   Up 32 seconds (healthy)   5432/tcp
+agentsphere-qdrant-1     Up 32 seconds (healthy)   6333-6334/tcp
+agentsphere-redis-1      Up 31 seconds (healthy)   6379/tcp
+agentsphere-web-1        Up 31 seconds (healthy)   127.0.0.1:3009->3009/tcp
+agentsphere-worker-1     Up 20 seconds (healthy)   4009/tcp

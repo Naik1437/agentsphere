@@ -1,0 +1,8 @@
+agentsphere-gateway-1 2.512MiB / 64MiB 0.00%
+agentsphere-worker-1 26.28MiB / 256MiB 0.12%
+agentsphere-api-1 31.63MiB / 512MiB 22.01%
+agentsphere-ai-1 41.48MiB / 512MiB 0.31%
+agentsphere-web-1 35.99MiB / 512MiB 0.00%
+agentsphere-postgres-1 38.64MiB / 512MiB 0.06%
+agentsphere-redis-1 4.961MiB / 160MiB 0.89%
+agentsphere-qdrant-1 13.93MiB / 512MiB 0.06%

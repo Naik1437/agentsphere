@@ -1,0 +1,14 @@
+# Deployment feasibility (₹0 constraint) — UNRESOLVED
+
+The brief requires a persistent, HTTPS-fronted deployment with PostgreSQL, Redis, Qdrant, a worker and a Python service, plus backups and monitoring.
+
+| Option | Verdict |
+|---|---|
+| Vercel / similar serverless | Can host the Next.js UI only. Cannot run Redis, Qdrant, BullMQ workers, Postgres or long-lived Express/FastAPI. **Not** a substitute for the full stack; not used. |
+| Free-tier PaaS / VM (various) | Free tiers change and often require a card or sleep idle services; not verified here. No account was created and no billing details supplied. |
+| Local machine + tunnel | Possible for demonstration (Docker Compose here: 16 GB RAM host, containers use ~200 MB total, Ollama on GPU). A free tunnel would expose a laptop-hosted URL and gives a non-persistent URL; not set up. |
+| Oracle/other always-free VM | Potentially suitable but needs account/card verification, which is outside the strict ₹0 / no-payment-details rule. Unverified. |
+
+**Status:** BLOCKED for the live URL, public DNS/HTTPS evidence and hosted backups. Local HTTPS with a self-signed certificate at https://localhost:8449 is demonstrated only. Ollama cannot run on a typical free VM (no GPU), so a hosted deployment would use the mock provider unless a human supplies an approved alternative.
+
+GitHub Actions on a private repo: free quota applies (2,000 min/month for personal accounts); the CI here runs four short jobs per push.

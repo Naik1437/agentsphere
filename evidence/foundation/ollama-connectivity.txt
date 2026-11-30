@@ -1,0 +1,8 @@
+== providers/health (ai container -> host.docker.internal:11434)
+{"mock":{"status":"ok"},"ollama":{"status":"ok","models":["nomic-embed-text:latest","qwen2.5:1.5b"],"chat_model_present":true,"embed_model_present":true}}
+== generate ollama (allow_fallback=false)
+{"provider":"ollama","model":"qwen2.5:1.5b","mock":false,"text":"Hello there!","usage":{"prompt_tokens":35,"completion_tokens":4}}
+== embed ollama dims
+{"provider":"ollama","mock":false,"model":"nomic-embed-text","dimensions":768,"embedding":[...]}
+== no token -> 401
+401
