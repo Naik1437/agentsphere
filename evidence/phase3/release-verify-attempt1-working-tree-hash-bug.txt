@@ -1,0 +1,11 @@
+{
+ "tag": "v0.3.0",
+ "tagCommit": "55821aa1",
+ "sourceCommit": "eb2271c2",
+ "onlyManifestDiffers": true,
+ "problems": [
+  "lockfile api hash mismatch",
+  "lockfile web hash mismatch",
+  "lockfile ai hash mismatch"
+ ]
+}
