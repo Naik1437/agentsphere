@@ -7,8 +7,9 @@ import { mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 
 const version = process.argv[2];
 if (!/^\d+\.\d+\.\d+$/.test(version ?? "")) { console.error("usage: release.mjs X.Y.Z"); process.exit(1); }
-const sha = (p) => createHash("sha256").update(readFileSync(p)).digest("hex");
 const git = (c) => execSync(`git ${c}`, { encoding: "utf8" }).trim();
+// hash the COMMITTED blob (not the working-tree file, whose line endings may differ on Windows)
+const sha = (p) => createHash("sha256").update(execSync(`git show HEAD:${p}`, { encoding: "buffer" })).digest("hex");
 if (git("status --porcelain").length > 0) { console.error("refusing: working tree is dirty. Commit everything first so the manifest describes a real commit."); process.exit(1); }
 const migDir = "apps/api/prisma/migrations";
 const migrations = Object.fromEntries(readdirSync(migDir).filter((d) => /^\d/.test(d)).sort().map((d) => [d, sha(`${migDir}/${d}/migration.sql`)]));
