@@ -78,7 +78,8 @@ test("AI_BUILDER: knowledge upload shows client-side validation and a real inges
 });
 
 test("WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; cannot see builder pages", async ({ page, request }) => {
-  // set up a paused run through the API as the builder
+  // set up a paused run through the API as the builder (unique input so leftovers from earlier runs cannot match)
+  const refundInput = `e2e refund ${Date.now()}`;
   const tok = async (tenant: string, email: string) => (await (await request.post(`${API}/v1/auth/login`, { data: { tenantSlug: tenant, email, password: PW } })).json()).accessToken;
   const b = await tok("acme", "builder@acme.test");
   const h = { Authorization: `Bearer ${b}` };
@@ -86,11 +87,11 @@ test("WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; ca
   const tools = (await (await request.get(`${API}/v1/tools?limit=100&q=issue_refund`, { headers: h })).json()).items.filter((t: any) => t.name === "issue_refund");
   await request.put(`${API}/v1/agents/${ag.id}/tools`, { headers: h, data: { toolIds: tools.map((t: any) => t.id) } });
   await request.patch(`${API}/v1/agents/${ag.id}`, { headers: h, data: { workflow: [{ type: "tool", tool: "issue_refund", args: { orderId: "A-1001" } }] } });
-  const ex = await (await request.post(`${API}/v1/executions`, { headers: h, data: { agentId: ag.id, input: "e2e refund" } })).json();
+  const ex = await (await request.post(`${API}/v1/executions`, { headers: h, data: { agentId: ag.id, input: refundInput } })).json();
   await login(page, "operator");
   await expect(nav(page).getByRole("link", { name: "Agents" })).toHaveCount(0);
   await nav(page).getByRole("link", { name: "Approvals" }).click();
-  const item = page.getByRole("list", { name: "Pending approvals" }).getByRole("listitem").filter({ hasText: "e2e refund" });
+  const item = page.getByRole("list", { name: "Pending approvals" }).getByRole("listitem").filter({ hasText: refundInput });
   await expect(item).toBeVisible({ timeout: 30_000 });
   await expect(item).toContainText("A-1001");
   await item.getByRole("button", { name: "Approve" }).click();

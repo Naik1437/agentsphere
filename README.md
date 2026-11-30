@@ -104,6 +104,7 @@ Why `SYSTEM_DATABASE_URL=$DATABASE_URL` for tests: the API runs with two least-p
 | `429 Too many requests` on login | Login is limited to 10/min/IP; wait a minute. |
 | Documents stay UPLOADED/PROCESSING | Worker needs Ollama embeddings; check `docker compose logs worker`. Failed ones can be retried in Knowledge. |
 | Alert never delivered | Alertmanager storage is ephemeral by design; recreate it: `docker compose ... rm -sfv alertmanager && up -d alertmanager`. |
+| Second stack uses the first stack's secrets / API URL | Variables exported in your shell override `.env` during compose interpolation. Run from a fresh shell or `env -u SEED_PASSWORD -u NEXT_PUBLIC_API_URL ... docker compose ...`. For a parallel stack set `WEB_PORT`, `API_PORT`, `AI_PORT`, `GATEWAY_PORT`, `NEXT_PUBLIC_API_URL`, `CORS_ORIGIN` in that clone's `.env` and use `docker compose -p <name>`. |
 | Playwright login 429 | Run spec files separately or wait a minute. |
 
 ## Limitations and honest status
@@ -111,4 +112,5 @@ Why `SYSTEM_DATABASE_URL=$DATABASE_URL` for tests: the API runs with two least-p
 - Mocks/sandboxes are labelled: provider `mock`; the order-lookup and refund sandboxes (no money moves); the **real** external integration is the public Frankfurter exchange-rate API.
 - Exactly-once external effects are **not** claimed: the engine persists intent, sends a stable idempotency key and relies on the receiver (the sandbox receiver is durable in PostgreSQL; third parties may not be).
 - GitHub branch protection / required reviewers need GitHub Pro or a public repo; repository visibility has not been changed (needs the owner's explicit approval).
+- Final evidence, human-action checklist and remaining limitations: [`docs/final-evidence.md`](docs/final-evidence.md).
 - Requirement-level status: [`docs/requirements-status.md`](docs/requirements-status.md). No marks are claimed.

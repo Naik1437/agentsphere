@@ -1,0 +1,19 @@
+
+Running 14 tests using 1 worker
+
+  ✓   1 e2e\audit6.spec.ts:14:1 › provider configuration: owner adds a config with an encrypted secret, a builder assigns it to an agent, a test prompt uses it (7.3s)
+  ✓   2 e2e\audit6.spec.ts:51:1 › auditor and operator see provider health but cannot add configurations (1.9s)
+  ✓   3 e2e\closure.spec.ts:15:1 › auth tokens are httpOnly cookies: invisible to JavaScript and absent from localStorage (1.9s)
+  ✓   4 e2e\closure.spec.ts:30:1 › tool configuration: builder registers an HTTP tool, unsafe URLs are refused, schema change needs a second approver (4.2s)
+  ✓   5 e2e\closure.spec.ts:65:1 › execution trace: a real tool run shows its steps, output and tool actions (2.1s)
+  ✓   6 e2e\closure.spec.ts:86:1 › tenant workflows: platform admin creates a tenant; its owner signs in, renames the org and sees only its own data (4.1s)
+  ✓   7 e2e\roles.spec.ts:24:1 › login validation and wrong password are visible, safe errors (1.8s)
+  ✓   8 e2e\roles.spec.ts:35:1 › ORG_OWNER: sees management menu, members, usage limits, can switch simulated plan (2.0s)
+  ✓   9 e2e\roles.spec.ts:47:1 › AI_BUILDER: builds an agent with the structured workflow builder, versions a prompt; cannot approve prompts or see approvals (2.4s)
+  ✓  10 e2e\roles.spec.ts:68:1 › AI_BUILDER: knowledge upload shows client-side validation and a real ingestion result (6.5s)
+  ✓  11 e2e\roles.spec.ts:80:1 › WORKFLOW_OPERATOR: approval inbox lets them approve a paused execution; cannot see builder pages (3.5s)
+  ✓  12 e2e\roles.spec.ts:103:1 › AUDITOR: read-only — audit log visible, no create/approve controls (2.0s)
+  ✓  13 e2e\roles.spec.ts:115:1 › PLATFORM_ADMIN: sees anomaly console; keyboard-only navigation reaches main content (2.0s)
+  ✓  14 e2e\roles.spec.ts:126:1 › session: sign out clears access to protected pages (1.9s)
+
+  14 passed (46.6s)

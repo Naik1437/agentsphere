@@ -1,0 +1,233 @@
+ Image agentsphere-clean2-api Building 
+ Image agentsphere-clean2-worker Building 
+ Image agentsphere-clean2-ai Building 
+ Image agentsphere-clean2-web Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 2.17kB done
+#1 DONE 0.0s
+
+#2 [ai internal] load build definition from Dockerfile
+#2 transferring dockerfile: 290B 0.0s done
+#2 DONE 0.0s
+
+#3 [api internal] load build definition from Dockerfile
+#3 transferring dockerfile: 436B 0.0s done
+#3 DONE 0.0s
+
+#4 [web internal] load build definition from Dockerfile
+#4 transferring dockerfile: 524B 0.0s done
+#4 DONE 0.0s
+
+#5 [ai internal] load metadata for docker.io/library/python:3.11-slim
+#5 DONE 0.1s
+
+#6 [web internal] load metadata for docker.io/library/node:22-slim
+#6 ...
+
+#7 [ai internal] load .dockerignore
+#7 transferring context: 2B done
+#7 DONE 0.0s
+
+#8 [ai 1/7] FROM docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34
+#8 resolve docker.io/library/python:3.11-slim@sha256:7032841967d07aa3353905945dc186901c89b6b319c61425f4439f677a4a8a34 0.0s done
+#8 DONE 0.0s
+
+#9 [ai internal] load build context
+#9 transferring context: 454B done
+#9 DONE 0.0s
+
+#10 [ai 5/7] COPY app app
+#10 CACHED
+
+#11 [ai 6/7] COPY tests tests
+#11 CACHED
+
+#12 [ai 2/7] WORKDIR /srv
+#12 CACHED
+
+#13 [ai 4/7] RUN pip install --no-cache-dir -r requirements.txt
+#13 CACHED
+
+#14 [ai 3/7] COPY requirements.txt .
+#14 CACHED
+
+#15 [ai 7/7] RUN useradd -m app
+#15 CACHED
+
+#16 [ai] exporting to image
+#16 exporting layers done
+#16 exporting manifest sha256:7605ebecac4a975380506289fa7eac524575baa91d4447bcc7c25d7134fe9da7 0.0s done
+#16 exporting config sha256:97ad3f45ec0430ccdbe1ed852a315fc4e1869d3324c731af2e9db863b9464d54 0.0s done
+#16 exporting attestation manifest sha256:44bde08c93d1c7342b4e774ca6ba023bf5946455ed239d963e9372036964d128 0.0s done
+#16 exporting manifest list sha256:b73ac41ef55cd731b9ab37a9249109c0e9f2e53a1410b9310be8f296e3b7b587 0.0s done
+#16 naming to docker.io/library/agentsphere-clean2-ai:latest done
+#16 unpacking to docker.io/library/agentsphere-clean2-ai:latest done
+#16 DONE 0.2s
+
+#6 [web internal] load metadata for docker.io/library/node:22-slim
+#6 ...
+
+#17 [ai] resolving provenance for metadata file
+#17 DONE 0.0s
+
+#6 [web internal] load metadata for docker.io/library/node:22-slim
+#6 DONE 1.9s
+
+#18 [web internal] load .dockerignore
+#18 transferring context: 64B done
+#18 DONE 0.0s
+
+#19 [worker internal] load .dockerignore
+#19 transferring context: 63B done
+#19 DONE 0.0s
+
+#20 [worker build 1/6] FROM docker.io/library/node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb
+#20 resolve docker.io/library/node:22-slim@sha256:be979e5523c76fa4d5ca4ebd3099078f220aa47ec39c48ad5b5df9314debd6eb 0.0s done
+#20 DONE 0.0s
+
+#21 [worker internal] load build context
+#21 transferring context: 2.75kB done
+#21 DONE 0.0s
+
+#22 [web internal] load build context
+#22 transferring context: 2.46kB done
+#22 DONE 0.0s
+
+#23 [api 5/7] RUN npm ci
+#23 CACHED
+
+#24 [api 4/7] COPY package.json package-lock.json ./
+#24 CACHED
+
+#25 [api 2/7] RUN apt-get update && apt-get install -y --no-install-recommends openssl ca-certificates && rm -rf /var/lib/apt/lists/*
+#25 CACHED
+
+#26 [api 3/7] WORKDIR /app
+#26 CACHED
+
+#27 [api 6/7] COPY . .
+#27 CACHED
+
+#28 [api 7/7] RUN npx prisma generate && npx tsc -p .
+#28 CACHED
+
+#29 [web build 4/6] RUN npm ci
+#29 CACHED
+
+#30 [web stage-1 3/4] COPY --from=build /app/.next/standalone ./
+#30 CACHED
+
+#31 [web build 2/6] WORKDIR /app
+#31 CACHED
+
+#32 [web build 3/6] COPY package.json package-lock.json ./
+#32 CACHED
+
+#33 [web build 5/6] COPY . .
+#33 CACHED
+
+#34 [web build 6/6] RUN npm run build
+#34 CACHED
+
+#35 [web stage-1 4/4] COPY --from=build /app/.next/static ./.next/static
+#35 CACHED
+
+#36 [worker] exporting to image
+#36 exporting layers done
+#36 exporting manifest sha256:6d2f64c2602ea44a8d1cc6fe642c52f06b301ca0eafc24c4dd9cfd0b0f9d877f 0.0s done
+#36 exporting config sha256:34f06a9e6125e866827220462b30f348753a67bc503f5f5622f72faa291aedd3
+#36 exporting config sha256:34f06a9e6125e866827220462b30f348753a67bc503f5f5622f72faa291aedd3 0.0s done
+#36 exporting attestation manifest sha256:a6a2c4638d0447f253739d7ea647fd1168449b3c59d7a714af946ce0170bacaf 0.1s done
+#36 exporting manifest list sha256:fd1f0089693ebb348df6524ac4e5e43a9a2aba5fab1fa52d7ca6ed636772cf06
+#36 ...
+
+#37 [api] exporting to image
+#37 exporting layers done
+#37 exporting manifest sha256:9cb56863ede5ff0c593471d63cb566270d7614b4cfc3e80509153f7dc8cc496e 0.0s done
+#37 exporting config sha256:a933ce141651697fdd47a932c3dfac9f50d6444df760a933a652e5d874caa5be 0.0s done
+#37 exporting attestation manifest sha256:0e315bd61069739bfff3cb3d1476c38d2353264307313a7f8ee2ffde32fa4fb3 0.1s done
+#37 exporting manifest list sha256:05fc43f62384dedb83929cca02ab4c19eee571219a4057634ed88697efe0610c 0.0s done
+#37 naming to docker.io/library/agentsphere-clean2-api:latest done
+#37 unpacking to docker.io/library/agentsphere-clean2-api:latest 0.0s done
+#37 DONE 0.3s
+
+#36 [worker] exporting to image
+#36 exporting manifest list sha256:fd1f0089693ebb348df6524ac4e5e43a9a2aba5fab1fa52d7ca6ed636772cf06 0.0s done
+#36 naming to docker.io/library/agentsphere-clean2-worker:latest 0.0s done
+#36 unpacking to docker.io/library/agentsphere-clean2-worker:latest 0.0s done
+#36 DONE 0.3s
+
+#38 [web] exporting to image
+#38 exporting layers done
+#38 exporting manifest sha256:c3c8f563bfe53009ca55106ebf40769a8b2b88ce12ed053ae257bfc5c121aedd 0.0s done
+#38 exporting config sha256:820939282051ab3c16cd9b6a15e87f18824191864b63979b9c278f87c87505a3 0.0s done
+#38 exporting attestation manifest sha256:e00b6268f9dbd971ad313605f819954f8d3205e85095d54ef5190bc110189d23 0.1s done
+#38 exporting manifest list sha256:0c4c5f27be75f2282d7ddf2c73f3ff4153f3a9a64ada0250e76d9a95706ba0b3 0.0s done
+#38 naming to docker.io/library/agentsphere-clean2-web:latest done
+#38 unpacking to docker.io/library/agentsphere-clean2-web:latest 0.0s done
+#38 DONE 0.3s
+
+#39 [web] resolving provenance for metadata file
+#39 DONE 0.1s
+
+#40 [worker] resolving provenance for metadata file
+#40 DONE 0.0s
+
+#41 [api] resolving provenance for metadata file
+#41 DONE 0.1s
+ Image agentsphere-clean2-worker Built 
+ Image agentsphere-clean2-ai Built 
+ Image agentsphere-clean2-web Built 
+ Image agentsphere-clean2-api Built 
+ Network agentsphere-clean2_edge Creating 
+ Volume agentsphere-clean2_pgdata Creating 
+ Volume agentsphere-clean2_qdrantdata Creating 
+ Network agentsphere-clean2_private Creating 
+ Volume agentsphere-clean2_redisdata Creating 
+ Volume agentsphere-clean2_pgdata Created 
+ Volume agentsphere-clean2_qdrantdata Created 
+ Volume agentsphere-clean2_redisdata Created 
+ Network agentsphere-clean2_edge Created 
+ Container agentsphere-clean2-web-1 Creating 
+ Network agentsphere-clean2_private Created 
+ Container agentsphere-clean2-postgres-1 Creating 
+ Container agentsphere-clean2-redis-1 Creating 
+ Container agentsphere-clean2-qdrant-1 Creating 
+ Container agentsphere-clean2-web-1 Created 
+ Container agentsphere-clean2-qdrant-1 Created 
+ Container agentsphere-clean2-ai-1 Creating 
+ Container agentsphere-clean2-redis-1 Created 
+ Container agentsphere-clean2-postgres-1 Created 
+ Container agentsphere-clean2-api-1 Creating 
+ Container agentsphere-clean2-ai-1 Created 
+ Container agentsphere-clean2-api-1 Created 
+ Container agentsphere-clean2-gateway-1 Creating 
+ Container agentsphere-clean2-worker-1 Creating 
+ Container agentsphere-clean2-worker-1 Created 
+ Container agentsphere-clean2-gateway-1 Created 
+ Container agentsphere-clean2-redis-1 Starting 
+ Container agentsphere-clean2-web-1 Starting 
+ Container agentsphere-clean2-qdrant-1 Starting 
+ Container agentsphere-clean2-postgres-1 Starting 
+ Container agentsphere-clean2-web-1 Started 
+ Container agentsphere-clean2-web-1 Waiting 
+ Container agentsphere-clean2-redis-1 Started 
+ Container agentsphere-clean2-redis-1 Waiting 
+ Container agentsphere-clean2-qdrant-1 Started 
+ Container agentsphere-clean2-qdrant-1 Waiting 
+ Container agentsphere-clean2-postgres-1 Started 
+ Container agentsphere-clean2-postgres-1 Waiting 
+ Container agentsphere-clean2-web-1 Healthy 
+ Container agentsphere-clean2-redis-1 Healthy 
+ Container agentsphere-clean2-postgres-1 Healthy 
+ Container agentsphere-clean2-api-1 Starting 
+ Container agentsphere-clean2-api-1 Started 
+ Container agentsphere-clean2-api-1 Waiting 
+ Container agentsphere-clean2-qdrant-1 Healthy 
+ Container agentsphere-clean2-ai-1 Starting 
+ Container agentsphere-clean2-ai-1 Started 
+ Container agentsphere-clean2-api-1 Healthy 
+ Container agentsphere-clean2-worker-1 Starting 
+ Container agentsphere-clean2-gateway-1 Starting 
+ Container agentsphere-clean2-worker-1 Started 
+ Container agentsphere-clean2-gateway-1 Started 

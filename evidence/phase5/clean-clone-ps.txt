@@ -1,0 +1,14 @@
+== clean clone (git clone of 1a4edf7), project agentsphere-clean2, README steps: gen-env, cert, compose up --build, seed
+agentsphere-clean2-ai-1 Up 13 seconds (healthy) 127.0.0.1:8109->8009/tcp
+agentsphere-clean2-api-1 Up 18 seconds (healthy) 127.0.0.1:4109->4009/tcp
+agentsphere-clean2-gateway-1 Up 12 seconds (healthy) 127.0.0.1:8549->8449/tcp
+agentsphere-clean2-postgres-1 Up 24 seconds (healthy) 5432/tcp
+agentsphere-clean2-qdrant-1 Up 24 seconds (healthy) 6333-6334/tcp
+agentsphere-clean2-redis-1 Up 24 seconds (healthy) 6379/tcp
+agentsphere-clean2-web-1 Up 25 seconds (healthy) 127.0.0.1:3109->3009/tcp
+agentsphere-clean2-worker-1 Up 12 seconds (healthy) 4009/tcp
+seed complete
+container secrets come from the clone's own .env
+login: 200
+ready: {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+https gateway: 200

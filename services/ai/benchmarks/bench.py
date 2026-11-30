@@ -96,7 +96,8 @@ def gateway():
             ts.append((time.perf_counter() - t) * 1000)
         res["generate_mock"] = {"median_ms": round(statistics.median(ts), 1), "usage_source": "estimate"}
         t0 = time.perf_counter(); first = None
-        with c.stream("POST", f"{base}/v1/generate/stream", json={"prompt": "Count to five.", "max_tokens": 32, "allow_fallback": False}, headers=H) as s:
+        stream_body = json.dumps({"prompt": "Count to five.", "max_tokens": 32, "allow_fallback": False}, separators=(",", ":")).encode()
+        with c.stream("POST", f"{base}/v1/generate/stream", content=stream_body, headers={"content-type": "application/json", **sign("POST", "/v1/generate/stream", stream_body)}) as s:  # stream() bypasses SignedHttp.request, so sign explicitly
             n = 0
             for line in s.iter_lines():
                 if line.startswith("data:") and '"token"' in line:

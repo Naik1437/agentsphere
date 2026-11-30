@@ -1,13 +1,11 @@
 # Requirement status
 
-Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it does not mean production-ready or fully complete. This is not a score and no marks are claimed.
-
-Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
+Generated from the private requirements matrix (not committed: it quotes confidential assessment text). IDs, statuses and evidence only. **VERIFIED means a test or check was actually executed**; it is not a score and no marks are claimed. Human actions for PENDING rows: `docs/final-evidence.md`.
 
 | Status | Count |
 |---|---|
-| VERIFIED | 228 |
-| IMPLEMENTED | 120 |
+| VERIFIED | 275 |
+| IMPLEMENTED | 73 |
 | PENDING | 33 |
 | BLOCKED | 12 |
 | Total | 393 |
@@ -31,58 +29,40 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | GLOBAL-035 | IMPLEMENTED | Mocks/sandboxes labeled in docs and API responses |
 | A01-007 | IMPLEMENTED | Simple bar list, no chart library |
 | A01-008 | IMPLEMENTED |  |
-| A01-011 | IMPLEMENTED |  |
-| A01-012 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A01-016 | PENDING | Requires the human learner/live review |
 | A01-018 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A01-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A02-009 | IMPLEMENTED |  |
-| A02-012 | IMPLEMENTED |  |
-| A02-013 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A02-017 | PENDING | Requires the human learner/live review |
 | A02-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A02-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A03-011 | IMPLEMENTED |  |
-| A03-015 | IMPLEMENTED |  |
-| A03-016 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A03-020 | PENDING | Requires the human learner/live review |
 | A03-022 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A03-024 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A04-007 | IMPLEMENTED |  |
-| A04-011 | IMPLEMENTED |  |
-| A04-012 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A04-016 | PENDING | Requires the human learner/live review |
 | A04-018 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A04-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A05-008 | IMPLEMENTED |  |
-| A05-012 | IMPLEMENTED |  |
-| A05-013 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A05-017 | PENDING | Requires the human learner/live review |
 | A05-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A05-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A06-008 | IMPLEMENTED |  |
-| A06-012 | IMPLEMENTED |  |
-| A06-013 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A06-017 | PENDING | Requires the human learner/live review |
 | A06-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A06-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A07-008 | IMPLEMENTED |  |
-| A07-012 | IMPLEMENTED |  |
-| A07-013 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A07-017 | PENDING | Requires the human learner/live review |
 | A07-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A07-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A08-006 | IMPLEMENTED |  |
-| A08-010 | IMPLEMENTED |  |
-| A08-011 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A08-015 | PENDING | Requires the human learner/live review |
 | A08-017 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A08-019 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A09-010 | IMPLEMENTED |  |
 | A09-012 | IMPLEMENTED |  |
 | A09-013 | IMPLEMENTED |  |
-| A09-014 | IMPLEMENTED |  |
-| A09-015 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A09-016 | IMPLEMENTED |  |
 | A09-017 | IMPLEMENTED |  |
 | A09-018 | IMPLEMENTED |  |
@@ -91,44 +71,20 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A09-023 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A10-004 | BLOCKED | GitHub returns 403 (Pro required) for branch protection on a private repo |
 | A10-006 | IMPLEMENTED |  |
-| A10-007 | IMPLEMENTED |  |
-| A10-008 | IMPLEMENTED |  |
-| A10-009 | IMPLEMENTED |  |
-| A10-010 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
-| A10-011 | IMPLEMENTED |  |
-| A10-012 | IMPLEMENTED |  |
-| A10-013 | IMPLEMENTED |  |
 | A10-014 | PENDING | Requires the human learner/live review |
 | A10-016 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A10-018 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
-| A11-003 | IMPLEMENTED |  |
 | A11-006 | BLOCKED | Environment 'production' created (main only) but required reviewers need GitHub Pro; no approvals fabricated |
 | A11-007 | IMPLEMENTED |  |
 | A11-008 | IMPLEMENTED | Staging/production-like configs validated with `compose config`, not deployed |
-| A11-009 | IMPLEMENTED |  |
-| A11-010 | IMPLEMENTED |  |
-| A11-011 | IMPLEMENTED |  |
-| A11-012 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
-| A11-013 | IMPLEMENTED |  |
-| A11-014 | IMPLEMENTED |  |
-| A11-015 | IMPLEMENTED |  |
 | A11-016 | PENDING | Requires the human learner/live review |
 | A11-018 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A11-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A12-009 | IMPLEMENTED |  |
-| A12-013 | IMPLEMENTED |  |
-| A12-014 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A12-018 | PENDING | Requires the human learner/live review |
 | A12-020 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A12-022 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A13-008 | IMPLEMENTED |  |
-| A13-009 | IMPLEMENTED |  |
-| A13-010 | IMPLEMENTED |  |
-| A13-011 | IMPLEMENTED |  |
-| A13-012 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
-| A13-013 | IMPLEMENTED |  |
-| A13-014 | IMPLEMENTED |  |
-| A13-015 | IMPLEMENTED |  |
 | A13-016 | PENDING | Requires the human learner/live review |
 | A13-018 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A13-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
@@ -142,8 +98,6 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A14-008 | IMPLEMENTED | Local, staging-profile and production-like stacks executed on this laptop; no remote staging/production host exists |
 | A14-009 | IMPLEMENTED |  |
 | A14-010 | IMPLEMENTED |  |
-| A14-011 | IMPLEMENTED |  |
-| A14-012 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A14-013 | IMPLEMENTED |  |
 | A14-014 | IMPLEMENTED |  |
 | A14-015 | IMPLEMENTED |  |
@@ -152,8 +106,6 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A14-019 | IMPLEMENTED |  |
 | A14-020 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
 | A15-008 | IMPLEMENTED |  |
-| A15-012 | IMPLEMENTED |  |
-| A15-013 | IMPLEMENTED | Run locally via Docker Compose; no public deployment |
 | A15-017 | PENDING | Requires the human learner/live review |
 | A15-019 | IMPLEMENTED | Shared docs rather than one README per assessment |
 | A15-021 | IMPLEMENTED | Logs/API collection provided; no screen recording; no live URL |
@@ -163,7 +115,6 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | GLOBAL-041 | IMPLEMENTED | RTL + Playwright keyboard checks; no formal accessibility audit |
 | GLOBAL-042 | IMPLEMENTED | TypeScript strict, lockfiles; no linter configured |
 | GLOBAL-046 | BLOCKED | No free persistent full-stack hosting verified |
-| GLOBAL-047 | IMPLEMENTED | README rewritten (install, Ollama models, Docker, accounts, tests, architecture, API docs, troubleshooting, evaluator path). Steps were executed piecemeal during development, not replayed from a clean clone |
 | GLOBAL-048 | IMPLEMENTED | Architecture + ER mermaid diagrams |
 | GLOBAL-052 | IMPLEMENTED | CI workflow runs on every push (api, ai, web, docker-build, security, non-blocking e2e). A deployment workflow exists (deploy.yml) but has never run: no target, no reviewers (plan) |
 | GLOBAL-053 | BLOCKED | Backup/restore evidence exists (evidence/phase2/restore-verify.txt); deployment and domain/HTTPS evidence blocked (no free public host) |
@@ -216,6 +167,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A01-006 | evidence/phase3/playwright.txt | Browser test opens a real execution trace (steps, output, tool actions) |
 | A01-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A01-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A01-011 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A01-012 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A01-013 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A01-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A01-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -231,6 +184,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A02-008 | evidence/phase2/regression/api-unit.txt | Simulation only; no payments |
 | A02-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A02-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A02-012 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A02-013 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A02-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A02-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A02-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -249,6 +204,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A03-012 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A03-013 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A03-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A03-015 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A03-016 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A03-017 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A03-018 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A03-019 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -263,6 +220,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A04-008 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A04-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A04-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A04-011 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A04-012 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A04-013 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A04-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A04-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -278,6 +237,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A05-009 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/benchmarks.json | Benchmarks run on one dev machine |
 | A05-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A05-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A05-012 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A05-013 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A05-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A05-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A05-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -293,6 +254,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A06-009 | evidence/phase2/regression/ai-pytest.txt; evidence/phase2/benchmarks.json | Benchmarks run on one dev machine |
 | A06-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A06-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A06-012 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A06-013 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A06-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A06-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A06-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -308,6 +271,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A07-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A07-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A07-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A07-012 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A07-013 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A07-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A07-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A07-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -321,6 +286,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A08-007 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A08-008 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A08-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A08-010 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A08-011 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A08-012 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A08-013 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A08-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -336,18 +303,35 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A09-008 | evidence/foundation/resource-limits.txt; evidence/foundation/docker-stats.txt |  |
 | A09-009 | evidence/foundation/compose-ps.txt; evidence/foundation/health-checks.txt |  |
 | A09-011 | evidence/phase4/staging-check.txt; evidence/phase3/rollback-rehearsal.txt | Local, staging-profile and production-like stacks all executed (staging/prod-like run on this laptop, not on separate hosts) |
+| A09-014 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A09-015 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A09-020 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A09-022 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A10-001 | evidence/phase2/regression/api-unit.txt |  |
 | A10-002 | evidence/phase2/regression/api-unit.txt |  |
 | A10-003 | evidence/phase3/api-unit.txt | Prompt versions and tool schema changes both require a different approver |
 | A10-005 | releases/0.3.0.json; scripts/verify-release.mjs | Verifiable scheme (tag commit = source commit + manifest); v0.2.0 left unchanged with documented inconsistency |
+| A10-007 | evidence/phase4/api-unit.txt (governance, prompt/tool approvals, release verify) |  |
+| A10-008 | evidence/phase4/api-unit.txt (governance, prompt/tool approvals, release verify) |  |
+| A10-009 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A10-010 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
+| A10-011 | evidence/phase4/api-unit.txt (governance, prompt/tool approvals, release verify) |  |
+| A10-012 | evidence/phase4/api-unit.txt (governance, prompt/tool approvals, release verify) |  |
+| A10-013 | evidence/phase4/api-unit.txt (governance, prompt/tool approvals, release verify) |  |
 | A10-015 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A10-017 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A11-001 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A11-002 | https://github.com/Naik1437/agentsphere/actions/runs/46390012328; evidence/phase3/ | CI security job (forbidden-file/secret scan, npm audit, pip-audit, Trivy) ran green; dependency/Trivy steps are non-blocking by design; local npm audit = 0 prod vulnerabilities |
+| A11-003 | https://github.com/Naik1437/agentsphere/actions (docker-build job); evidence/phase5/clean-clone-up.log | All images build in CI and from a clean clone |
 | A11-004 | evidence/phase2/regression/evals-mock.json |  |
 | A11-005 | evidence/phase2/regression/evals-schema.json |  |
+| A11-009 | CI runs (evals, security, docker-build, e2e); evidence/phase4/evals.txt |  |
+| A11-010 | CI runs (evals, security, docker-build, e2e); evidence/phase4/evals.txt |  |
+| A11-011 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A11-012 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
+| A11-013 | CI runs (evals, security, docker-build, e2e); evidence/phase4/evals.txt |  |
+| A11-014 | CI runs (evals, security, docker-build, e2e); evidence/phase4/evals.txt |  |
+| A11-015 | CI runs (evals, security, docker-build, e2e); evidence/phase4/evals.txt |  |
 | A11-017 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A11-019 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A12-001 | evidence/phase2/regression/api-unit.txt |  |
@@ -361,6 +345,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A12-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A12-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A12-012 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A12-013 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A12-014 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A12-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A12-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A12-017 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -373,8 +359,17 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A13-005 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
 | A13-006 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
 | A13-007 | docs/api/openapi.json; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI == registered routes (automated); Postman executed for core flows; streaming/ingestion examples not in the Newman run (covered by live tests) |
+| A13-009 | evidence/phase4/api-unit.txt (OpenAPI drift + contract tests); evidence/phase4/newman-report.json |  |
+| A13-010 | evidence/phase4/api-unit.txt (OpenAPI drift + contract tests); evidence/phase4/newman-report.json |  |
+| A13-011 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A13-012 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
+| A13-013 | evidence/phase4/api-unit.txt (OpenAPI drift + contract tests); evidence/phase4/newman-report.json |  |
+| A13-014 | evidence/phase4/api-unit.txt (OpenAPI drift + contract tests); evidence/phase4/newman-report.json |  |
+| A13-015 | evidence/phase4/api-unit.txt (OpenAPI drift + contract tests); evidence/phase4/newman-report.json |  |
 | A13-017 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A13-019 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
+| A14-011 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A14-012 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A14-017 | https://github.com/Naik1437/agentsphere/actions/runs/46383320336 | Single maintainer |
 | A15-001 | docs/incidents/README.md; evidence/phase2/incidents/inc-1.json | Controlled simulation |
 | A15-002 | docs/incidents/README.md; evidence/phase2/incidents/inc-2.json | Controlled simulation |
@@ -386,6 +381,8 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | A15-009 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt |  |
 | A15-010 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A15-011 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
+| A15-012 | README.md; docs/architecture.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | Setup steps verified by clean-clone replay; design decisions in docs/architecture.md |
+| A15-013 | evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt; evidence/phase4/api-live-incidents.txt | Replayed from a clean git clone in an isolated compose project (README steps; only host ports and project name changed); live demonstration by the learner still required separately |
 | A15-014 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
 | A15-015 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt; https://github.com/Naik1437/agentsphere/actions/runs/46383320336 |  |
 | A15-016 | evidence/phase2/regression/api-unit.txt; evidence/phase2/regression/api-live-incidents.txt; evidence/phase2/regression/ai-pytest.txt; evidence/phase2/regression/web-rtl.txt; evidence/phase2/regression/playwright.txt |  |
@@ -397,6 +394,7 @@ Latest CI: https://github.com/Naik1437/agentsphere/actions/runs/46426414007
 | GLOBAL-043 | evidence/phase3/alertmanager.txt; evidence/phase4/alert-path.txt | Metrics/health/logs verified; Alertmanager->API webhook verified with a direct alert; automatic Prometheus->Alertmanager->API delivery NOT reproduced in message 4 |
 | GLOBAL-044 | evidence/phase2/regression/api-unit.txt; evidence/phase2/restore-verify.txt |  |
 | GLOBAL-045 | https://github.com/Naik1437/agentsphere (private) | Private repo; ~7 commits |
+| GLOBAL-047 | README.md; evidence/phase5/clean-clone-ps.txt; evidence/phase5/playwright-consolidated.txt | README replayed from a clean clone. Pitfall found: shell-exported variables override .env in compose interpolation (documented) |
 | GLOBAL-049 | docs/api/; evidence/phase3/newman-report.json; evidence/phase3/api-unit.txt | OpenAPI matches code (drift test); Postman executed with Newman (27/27) |
 | GLOBAL-050 | evidence/phase2/regression/ |  |
 | GLOBAL-051 | evidence/foundation/compose-up.log; evidence/foundation/compose-ps.txt |  |
