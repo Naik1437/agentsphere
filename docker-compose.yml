@@ -130,7 +130,7 @@ services:
     build:
       context: ./apps/web
       args:
-        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:4009}
+        NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL-http://localhost:4009}
     ports: ["127.0.0.1:${WEB_PORT:-3009}:3009"]
     networks: [edge]
     mem_limit: 512m
