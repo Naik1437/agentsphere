@@ -24,3 +24,7 @@ apps/web/playwright-report/
 infra/alertmanager/webhook-token
 audit-brief.tmp
 *.tmp
+
+.vercel
+.env*
+!.env*.example

@@ -1,0 +1,33 @@
+# Clean-clone continuation 2026-12-01T02:03:21Z (project agentsphere-clean2, existing containers started with docker start; no rebuild, no volume changes)
+## clean2 containers
+agentsphere-clean2-web-1 Up About a minute (healthy)
+agentsphere-clean2-gateway-1 Up About a minute (healthy)
+agentsphere-clean2-worker-1 Up About a minute (healthy)
+agentsphere-clean2-api-1 Up About a minute (healthy)
+agentsphere-clean2-ai-1 Up About a minute (healthy)
+agentsphere-clean2-postgres-1 Up About a minute (healthy)
+agentsphere-clean2-redis-1 Up About a minute (healthy)
+agentsphere-clean2-qdrant-1 Up About a minute (healthy)
+## checks
+gateway https://localhost:8549/ -> 200
+api /health -> {"status":"ok"}
+api /ready -> {"status":"ready","checks":{"postgres":"ok","redis":"ok"}}
+login owner@acme.test -> 200 (accessToken issued; password read from clone .env, not recorded)
+agent workflow acme-support-agent execution 3e055989-9ab4-4e83-8001-d7b89faf8ab8 -> SUCCEEDED, tokensUsed 220, retrieval top hit = Acme handbook refund chunk (score 1.005), output: "Refunds are processed within five business days after approval."
+## main stack (agentsphere)
+agentsphere-worker-1 Up 8 hours (healthy)
+agentsphere-api-1 Up 8 hours (healthy)
+agentsphere-web-1 Up 8 hours (healthy)
+agentsphere-ai-1 Up 8 hours (healthy)
+agentsphere-gateway-1 Up 8 hours (healthy)
+agentsphere-postgres-1 Up 8 hours (healthy)
+agentsphere-redis-1 Up 8 hours (healthy)
+agentsphere-qdrant-1 Up 8 hours (healthy)
+main /health -> {"status":"ok"}  https://localhost:8449 -> 200
+## git
+## fix/final-lease-quota...origin/fix/final-lease-quota
+ M .gitignore
+?? evidence/phase5/clean-clone-continuation.txt
+c1e1143 Fence execution workers and account for in-flight inference
+ahead/behind origin/main: 1	1
+c1e1143308c9
