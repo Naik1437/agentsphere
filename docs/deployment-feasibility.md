@@ -43,3 +43,17 @@ Requirement: full persistent stack (Postgres, Redis, Qdrant, worker, FastAPI, Ne
 | Home/laptop + free tunnel | Technically possible (e.g. a free Cloudflare tunnel) but it would expose a personal machine, is not persistent, and would be a demo, not a production deployment. Not done. |
 **Conclusion:** no verified zero-cost, no-card, persistent host for the full stack. Nothing was deployed; there is no deployment URL. Ollama would additionally need a GPU/large-RAM host, so any hosted variant would run the mock provider.
 Sources: https://render.com/articles/platforms-with-a-real-free-tier-for-developers-in-2026 , https://flaviocopes.com/hosting-free-tiers/ , https://dev.to/snapdeploy/free-backend-hosting-7-platforms-that-wont-kill-your-api-2026-1i1g
+
+## Vercel hosting preparation (2026-12-04)
+
+The repository now includes a Vercel Services (beta) deployment definition for the actual Next.js frontend, Express API and private FastAPI service. The frontend uses same-origin API paths. The local Docker Compose configuration is unchanged. A ready Vercel build or reachable login page alone is **not** evidence of a working production stack.
+
+The following remain required before this can be considered a complete deployment:
+
+- An isolated PostgreSQL project and a verified migration, with separate application and system roles as specified by the existing RLS design. Configure `DATABASE_URL`, `APP_DATABASE_URL`, `SYSTEM_DATABASE_URL`, `APP_DB_PASSWORD` and `SYSTEM_DB_PASSWORD` securely.
+- An isolated, TLS-capable Redis instance (`REDIS_URL`) suitable for BullMQ; validate its command limits before enabling a continuously polling worker. The worker is deliberately not activated in this initial Vercel configuration.
+- An authenticated Qdrant endpoint (`QDRANT_URL`, `QDRANT_API_KEY`). Local unauthenticated Qdrant remains supported.
+- Deployment-generated, server-only `AI_SERVICE_TOKEN`, `INTERNAL_SIGNING_KEY`, `JWT_ACCESS_SECRET`, `ENCRYPTION_KEY` and an appropriate `CORS_ORIGIN`. Vercel supplies `AI_SERVICE_URL` through the private service binding; do not hardcode it.
+- A supported inference provider; mock inference is not real-model production evidence. Verify migrations, login, tenant isolation, RAG, queue processing, backups, monitoring and HTTPS on the hosted environment before claiming completion.
+
+Do not place credentials in source control. Do not share databases or queues with other assessment projects. This configuration does not activate paid resources or change the existing manual release workflow.
