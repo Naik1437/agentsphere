@@ -140,9 +140,9 @@ jobs:
         run: docker run --rm -v "$PWD:/src" aquasec/trivy:0.58.1 fs --scanners vuln --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --skip-dirs node_modules,.git /src
 
   e2e:
-    # Browser tests against the real compose stack WITHOUT Ollama (mock provider). Free runner; ~6 minutes.
-    # NON-BLOCKING until it has been proven stable on GitHub-hosted runners (it has only been run locally).
-    runs-on: ubuntu-latest
+    # Browser tests against the real compose stack WITHOUT Ollama (mock provider). Free runner.
+    # Pin the runner OS: Playwright dependency installation should not follow ubuntu-latest rollouts.
+    runs-on: ubuntu-24.04
     continue-on-error: true
     timeout-minutes: 20
     needs: [api, web, ai]
@@ -161,11 +161,17 @@ jobs:
           for i in $(seq 1 60); do [ "$(docker compose ps --format '{{.Status}}' | grep -vc healthy)" = 0 ] && break; sleep 5; done
           docker compose ps
           docker compose exec -T api npm run seed
-      - name: Playwright (flows that do not need Ollama)
+      - name: Install Playwright browser and dependencies
+        timeout-minutes: 5
         working-directory: apps/web
         run: |
           npm ci
+          # Bound individual mirror requests and enable transient-network retries.
+          printf 'Acquire::Retries "2";\nAcquire::http::Timeout "30";\nAcquire::https::Timeout "30";\n' | sudo tee /etc/apt/apt.conf.d/99-playwright-timeouts >/dev/null
           npx playwright install --with-deps chromium
+      - name: Playwright (flows that do not need Ollama)
+        working-directory: apps/web
+        run: |
           export SEED_PASSWORD=$(grep ^SEED_PASSWORD ../../.env | cut -d= -f2-)
           npx playwright test e2e/closure.spec.ts e2e/audit6.spec.ts -g "httpOnly|tool configuration|tenant workflows|provider configuration|operator and auditor|auditor and operator"
       - if: failure()
