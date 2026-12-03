@@ -7,4 +7,4 @@ COPY tests tests
 RUN useradd -m app
 USER app
 EXPOSE 8009
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8009"]
+CMD ["sh", "-c", "exec uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8009}"]
