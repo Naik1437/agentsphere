@@ -1,5 +1,5 @@
 import request from "supertest";
-import { afterAll, describe, expect, it } from "vitest";
+import { afterAll, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
 import { prisma, redis } from "../src/lib/infra";
 
@@ -59,9 +59,13 @@ describe("authentication", () => {
   });
   it("rate limits repeated logins", async () => {
     const ipx = nextIp();
-    let last = 0;
-    for (let i = 0; i < 12; i++) last = (await request(app).post("/v1/auth/login").set("X-Forwarded-For", ipx).send({ tenantSlug: "acme", email: "owner@acme.test", password: "bad-password-xx" })).status;
-    expect(last).toBe(429);
+    // Keep all requests in the same fixed-window bucket even if CI crosses a minute boundary.
+    const clock = vi.spyOn(Date, "now").mockReturnValue(Date.now());
+    try {
+      let last = 0;
+      for (let i = 0; i < 12; i++) last = (await request(app).post("/v1/auth/login").set("X-Forwarded-For", ipx).send({ tenantSlug: "acme", email: "owner@acme.test", password: "bad-password-xx" })).status;
+      expect(last).toBe(429);
+    } finally { clock.mockRestore(); }
   });
 });
 
