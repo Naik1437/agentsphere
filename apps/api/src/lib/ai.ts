@@ -6,11 +6,15 @@ import { currentTenant, redis, log } from "./infra";
 
 export const EMBED_PROVIDER = () => (process.env.EMBED_PROVIDER === "mock" ? "mock" : "ollama");
 
+export function aiRequestUrl(path: string): string {
+  return `${config.AI_SERVICE_URL.replace(/\/+$/, "")}${path}`;
+}
+
 export async function aiPost<T>(path: string, body: unknown, timeoutMs = 90_000, opts: { tenantId?: string; signal?: AbortSignal } = {}): Promise<{ status: number; body: T }> {
-  const url = `${config.AI_SERVICE_URL}${path}`, payload = JSON.stringify(body);
+  const url = aiRequestUrl(path), payload = JSON.stringify(body);
   const r = await fetch(url, {
     method: "POST", body: payload, signal: opts.signal ? AbortSignal.any([AbortSignal.timeout(timeoutMs), opts.signal]) : AbortSignal.timeout(timeoutMs),
-    headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, opts.tenantId) },
+    headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, opts.tenantId, path) },
   });
   return { status: r.status, body: (await r.json().catch(() => ({}))) as T };
 }

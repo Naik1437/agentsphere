@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { config } from "../config";
+import { aiRequestUrl } from "../lib/ai";
 import { signedHeaders } from "../lib/internal-auth";
 import { resolveProvider } from "../lib/provider";
 import { releaseInference, reserveInference, settleInference } from "../lib/quota";
@@ -25,10 +25,10 @@ apiRouter.post("/providers/generate/stream", requireAccess({ roles: ["ORG_OWNER"
     let provider = { provider: prov.provider as string, model: prov.model ?? "unknown" };
     let usage;
     try {
-      const url = `${config.AI_SERVICE_URL}/v1/generate/stream`;
+      const url = aiRequestUrl("/v1/generate/stream");
       const payload = JSON.stringify({ prompt: req.body.prompt, provider: prov.provider, max_tokens: req.body.maxTokens, ...(prov.model ? { model: prov.model } : {}), ...(prov.apiKey ? { api_key: prov.apiKey } : {}) });
       const signal = AbortSignal.any([ctl.signal, AbortSignal.timeout(60_000)]);
-      const up = await fetch(url, { method: "POST", signal, headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, tenantId) }, body: payload }).catch(() => null);
+      const up = await fetch(url, { method: "POST", signal, headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, tenantId, "/v1/generate/stream") }, body: payload }).catch(() => null);
       if (!up || !up.ok || !up.body) throw new HttpError(502, "provider_unavailable", "AI service unavailable");
       res.status(200).set({ "content-type": "text/event-stream", "cache-control": "no-cache", "x-accel-buffering": "no" });
       const decoder = new TextDecoder();

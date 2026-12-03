@@ -1,7 +1,7 @@
 import { Router } from "express";
 import { z } from "zod";
-import { config } from "../config";
 import { signedHeaders } from "../lib/internal-auth";
+import { aiRequestUrl } from "../lib/ai";
 import { resolveProvider } from "../lib/provider";
 import { reserveInference, settleInference } from "../lib/quota";
 import { promptTokenBound, reportedUsage } from "../lib/metering";
@@ -113,9 +113,9 @@ apiRouter.get("/tenants", requireAccess({ roles: [] }), async (req, res, next) =
 // ---- Provider gateway proxy (FastAPI). Ollama is real; "mock" is a deterministic fallback. ----
 let tenantIdForAi = "-";
 async function ai(path: string, init?: RequestInit) {
-  const url = `${config.AI_SERVICE_URL}${path}`;
-  const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...signedHeaders((init?.method as string) ?? "GET", url, (init?.body as string) ?? "", tenantIdForAi) }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
-  if (!r) throw new HttpError(502, "provider_unavailable", "AI service unreachable");
+  const url = aiRequestUrl(path);
+  const r = await fetch(url, { ...init, headers: { "content-type": "application/json", ...signedHeaders((init?.method as string) ?? "GET", url, (init?.body as string) ?? "", tenantIdForAi, path) }, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+  if (!r || r.status === 401 || r.status === 403) throw new HttpError(502, "provider_unavailable", "AI service unavailable");
   return r;
 }
 apiRouter.get("/providers/health", requireAccess({ roles: ["ORG_OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR", "AUDITOR"] }), async (_req, res, next) => {
@@ -131,10 +131,10 @@ apiRouter.post("/providers/generate", requireAccess({ roles: ["ORG_OWNER", "AI_B
     let provider = { provider: prov.provider as string, model: prov.model ?? "unknown" };
     let usage;
     try {
-      const url = `${config.AI_SERVICE_URL}/v1/generate`;
+      const url = aiRequestUrl("/v1/generate");
       const payload = JSON.stringify({ prompt: req.body.prompt, provider: prov.provider, max_tokens: req.body.maxTokens, ...(prov.model ? { model: prov.model } : {}), ...(prov.apiKey ? { api_key: prov.apiKey } : {}) });
-      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, tenantId) }, body: payload, signal: AbortSignal.timeout(60_000) }).catch(() => null);
-      if (!r) throw new HttpError(502, "provider_unavailable", "AI service unreachable");
+      const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json", ...signedHeaders("POST", url, payload, tenantId, "/v1/generate") }, body: payload, signal: AbortSignal.timeout(60_000) }).catch(() => null);
+      if (!r || r.status === 401 || r.status === 403) throw new HttpError(502, "provider_unavailable", "AI service unavailable");
       const body = await r.json();
       if (r.ok && !body.fallback_from) {
         provider = { provider: body.provider, model: body.model };

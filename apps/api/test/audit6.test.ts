@@ -6,7 +6,7 @@ import { afterAll, describe, expect, it } from "vitest";
 import { config } from "../src/config";
 import { advance } from "../src/lib/engine";
 import { decrypt, encrypt, prisma, redis, runInTenant } from "../src/lib/infra";
-import { signedHeaders } from "../src/lib/internal-auth";
+import { signedHeaders, verifyInternal } from "../src/lib/internal-auth";
 import { reserveInference, releaseInference, settleInference } from "../src/lib/quota";
 import { callHttpTool } from "../src/lib/tools";
 import { app, bearer, gen, login, makeAgent, newExec, nextIp, stubDeps, tenantId, uniq } from "./helpers";
@@ -467,4 +467,16 @@ describe("P0-1 streaming: interrupted streams keep their accounting — LIVE", (
     expect(await owner.inferenceReservation.count({ where: { tenantId: t.id, status: "RESERVED" } })).toBe(0);
     expect(rows[0].source).toMatch(/estimate|provider/);
   }, 40000);
+});
+
+
+describe("private service routing", () => {
+  it("signs the receiver path, not the deployment binding prefix", () => {
+    const path = "/v1/generate";
+    const payload = JSON.stringify({prompt: "demo"});
+    const headers = signedHeaders("POST", "https://example.test/binding-prefix" + path, payload, "tenant-demo", path);
+    expect(verifyInternal(headers, "POST", "/v1/other", payload)).toBeNull();
+    expect(verifyInternal(headers, "POST", path, payload)).toBe("tenant-demo");
+    expect(verifyInternal(headers, "POST", path, payload)).toBeNull();
+  });
 });
