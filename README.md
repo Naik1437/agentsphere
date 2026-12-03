@@ -1,7 +1,7 @@
 # AgentSphere
 
 Multi-tenant AI agent, knowledge and workflow automation platform: tenants configure agents, versioned prompts and tool schemas, knowledge sources (TXT/PDF/DOCX), model providers, usage limits and human approval, with execution traces and simulated billing.
-Educational, **synthetic data only**, with a local Docker + Ollama evaluation stack. Local application and remote CI verification are established; full public-stack deployment is not verified (see [Limitations](#limitations-and-honest-status)).
+Educational, **synthetic data only**, with a local Docker + Ollama evaluation stack. Local application and remote CI verification are established. A free hosted assessment demo has verified the frontend, API, PostgreSQL, Redis and authenticated organization-owner login; full persistent production-stack acceptance remains incomplete (see [Limitations](#limitations-and-honest-status)).
 
 ## Evaluator verification — 3 December 2026
 
@@ -10,6 +10,12 @@ Educational, **synthetic data only**, with a local Docker + Ollama evaluation st
 - All six CI jobs passed: security, API, web, AI, Docker build and browser E2E. CI uses the deterministic mock provider for its gateway/browser cases; documented real Ollama retrieval and execution tests ran locally.
 - Repository is public; `main` has the six required status checks, as recorded in [governance](docs/governance.md). No independent GitHub review or production release approval is claimed.
 - Vercel reported successful deployment status for the latest application commit. That status alone does not prove a remotely functional Ollama/Qdrant/worker stack or a persistent public application. The verified local setup remains the reproducible evaluation path.
+
+## Live assessment demo — 4 December 2026
+
+- [Live AgentSphere](https://agentsphere-iota.vercel.app/) · [API readiness](https://agentsphere-iota.vercel.app/ready) · [GitHub Actions](https://github.com/Naik1437/agentsphere/actions).
+- Production Vercel deployment: verified successful build, seven database migrations, PostgreSQL and Redis `ok`, and synthetic organization-owner login. Qdrant Cloud cluster is provisioned on its free tier. Hosted synthetic demo credentials are provided privately, not committed here.
+- Hosted mock inference and an on-demand BullMQ worker are intentionally distinct from local Ollama and the continuously running Compose worker. Hosted AI/retrieval/queue verification is not yet claimed. No real customer data or paid resources are used.
 
 ## Stack
 Next.js 15 (App Router, React 19, TypeScript, Tailwind, TanStack Query, Zod) · Express 4 + Prisma 6 + PostgreSQL 16 (RLS) · FastAPI + Pydantic + HTTPX + pytest · Redis 7 + BullMQ worker · Qdrant · Nginx (HTTPS) · Ollama on the host (`qwen2.5:1.5b`, `nomic-embed-text`) with a deterministic mock provider.
@@ -116,7 +122,7 @@ Why `SYSTEM_DATABASE_URL=$DATABASE_URL` for tests: the API runs with two least-p
 | Playwright login 429 | Run spec files separately or wait a minute. |
 
 ## Limitations and honest status
-- **Full public-stack deployment remains unverified.** The Vercel deployment status is not evidence of all application services running together. Local HTTPS uses a self-signed certificate; persistent hosting and the manually gated deployment workflow still require verified runtime/release evidence. See [`docs/deployment-feasibility.md`](docs/deployment-feasibility.md).
+- **Full persistent public-stack deployment remains unverified.** The Vercel deployment status is not evidence of all application services running together. Local HTTPS uses a self-signed certificate; persistent hosting and the manually gated deployment workflow still require verified runtime/release evidence. See [`docs/deployment-feasibility.md`](docs/deployment-feasibility.md).
 - Mocks/sandboxes are labelled: provider `mock`; the order-lookup and refund sandboxes (no money moves); the **real** external integration is the public Frankfurter exchange-rate API.
 - Exactly-once external effects are **not** claimed: the engine persists intent, sends a stable idempotency key and relies on the receiver (the sandbox receiver is durable in PostgreSQL; third parties may not be).
 - The repository is now public and has required status checks; the older private-repository notes in final-evidence are historical. Independent review, deployment environment approval and complete remote-stack acceptance remain unverified.

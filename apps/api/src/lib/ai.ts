@@ -2,7 +2,7 @@ import { Queue } from "bullmq";
 import { config } from "../config";
 import { signedHeaders } from "./internal-auth";
 import { Deps, GenOut, Hit } from "./engine";
-import { redis } from "./infra";
+import { currentTenant, redis, log } from "./infra";
 
 export const EMBED_PROVIDER = () => (process.env.EMBED_PROVIDER === "mock" ? "mock" : "ollama");
 
@@ -33,6 +33,21 @@ let _ing: Queue | undefined, _exe: Queue | undefined;
 export const ingestionQueue = () => (_ing ??= new Queue("ingestion", { connection: redis.duplicate() }));
 export const executionsQueue = () => (_exe ??= new Queue("executions", { connection: redis.duplicate() }));
 const off = () => process.env.QUEUE_DISABLED === "1"; // tests drive the engine directly
-export const enqueueIngestion = async (jobId: string) => off() ? undefined : ingestionQueue().add("ingest", { jobId }, { ...opts, jobId: `ing-${jobId}` });
+export const queueIngestion = (jobId: string) => ingestionQueue().add("ingest", { jobId }, { ...opts, jobId: `ing-${jobId}` });
+async function hostedDrain() {
+  if (process.env.AGENTSPHERE_HOSTED_DRAIN !== "1") return;
+  const tenantId = currentTenant();
+  if (!tenantId) return;
+  try { const { drainHostedQueues } = await import("../hosted-worker"); await drainHostedQueues(tenantId); }
+  catch (e) { log("error", "hosted queue drain failed; work remains queued for retry", { err: (e as Error).message }); }
+}
+export const enqueueIngestion = async (jobId: string) => {
+  if (off()) return;
+  const job = await queueIngestion(jobId); await hostedDrain(); return job;
+};
 // unique job id per enqueue: a resumed execution must be allowed to run again
-export const enqueueExecution = async (executionId: string) => off() ? undefined : executionsQueue().add("run", { executionId }, { ...opts, jobId: `exe-${executionId}-${Date.now()}` });
+export const queueExecution = (executionId: string) => executionsQueue().add("run", { executionId }, { ...opts, jobId: `exe-${executionId}-${Date.now()}` });
+export const enqueueExecution = async (executionId: string) => {
+  if (off()) return;
+  const job = await queueExecution(executionId); await hostedDrain(); return job;
+};

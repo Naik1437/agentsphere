@@ -23,6 +23,14 @@ const pageQ = z.object({ limit: z.coerce.number().int().min(1).max(100).default(
 const wrap = (fn: (req: any, res: any) => Promise<unknown>) => (req: any, res: any, next: any) => fn(req, res).catch(next);
 const uuidParam = (v: string) => { if (!/^[0-9a-f-]{36}$/i.test(v)) throw new HttpError(404, "not_found", "Not found"); return v; };
 
+// Hosted assessment recovery: bounded tenant-triggered queue drain, not an unrestricted admin endpoint.
+r.post("/worker/drain", g(RUN), wrap(async (req, res) => {
+  if (process.env.AGENTSPHERE_HOSTED_DRAIN !== "1") throw new HttpError(404, "not_found", "Not found");
+  const { drainHostedQueues } = await import("../hosted-worker");
+  await drainHostedQueues(tid(req));
+  res.json({ status: "batch_attempted" });
+}));
+
 // ======== Members ========
 const memberIn = z.object({ email: z.string().email().max(254), role: z.enum(["ORG_OWNER", "AI_BUILDER", "WORKFLOW_OPERATOR", "AUDITOR"]), password: z.string().min(12).max(200) });
 r.get("/members", g(["ORG_OWNER", "AUDITOR"]), validate(pageQ, "query"), wrap(async (req, res) => {

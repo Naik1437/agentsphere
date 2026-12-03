@@ -197,7 +197,7 @@ async def ready():
     checks = {}
     async with httpx.AsyncClient(timeout=3) as c:
         try:
-            checks["qdrant"] = "ok" if (await c.get(f"{settings.qdrant_url}/readyz")).status_code == 200 else "down"
+            checks["qdrant"] = "ok" if (await c.get(f"{settings.qdrant_url}/readyz", headers={"api-key": settings.qdrant_api_key} if settings.qdrant_api_key else {})).status_code == 200 else "down"
         except httpx.HTTPError:
             checks["qdrant"] = "down"
     ok = all(v == "ok" for v in checks.values())
