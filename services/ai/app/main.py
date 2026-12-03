@@ -71,13 +71,16 @@ async def require_token(request: Request):
     tenant = request.headers.get("x-internal-tenant", "")
     kid = request.headers.get("x-internal-kid", "")
     if not (ts.isdigit() and 8 <= len(nonce) <= 64 and len(sig) == 64 and tenant):
+        log.warning("internal auth malformed fields path=%s missing=%s", request.url.path, ",".join(k for k in ("x-internal-ts", "x-internal-nonce", "x-internal-sig", "x-internal-tenant", "x-internal-kid") if not request.headers.get(k)))
         raise HTTPException(status_code=401, detail="unauthorized")
     if abs(time.time() - int(ts)) > SKEW_SECONDS:
+        log.warning("internal auth stale timestamp path=%s", request.url.path)
         raise HTTPException(status_code=401, detail="unauthorized")
     body = await request.body()
     canon = "\n".join([request.method.upper(), request.url.path, ts, nonce, tenant, hashlib.sha256(body).hexdigest()])
     keys = [k for k in _keys() if not kid or hashlib.sha256(k.encode()).hexdigest()[:8] == kid]
     if not any(hmac.compare_digest(hmac.new(k.encode(), canon.encode(), hashlib.sha256).hexdigest(), sig) for k in keys):
+        log.warning("internal auth %s path=%s", "signature mismatch" if keys else "key id mismatch", request.url.path)
         METRICS["ai_internal_auth_failures_total"] += 1
         raise HTTPException(status_code=401, detail="unauthorized")
     now = time.time()

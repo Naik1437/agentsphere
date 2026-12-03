@@ -7,10 +7,11 @@ const canonical = (method: string, path: string, ts: string, nonce: string, tena
 
 /** Integrity-protected internal request: HMAC-SHA256 over method, path, timestamp, nonce, the TENANT the request acts for and the SHA-256 of
  *  the exact body. The receiver additionally requires the tenant header to equal any tenant id inside the body. */
-export function signedHeaders(method: string, url: string, body = "", tenantId = "-"): Record<string, string> {
+// Service bindings can rewrite a routing prefix; sign the logical receiver path when explicitly provided.
+export function signedHeaders(method: string, url: string, body = "", tenantId = "-", servicePath?: string): Record<string, string> {
   const ts = Math.floor(Date.now() / 1000).toString();
   const nonce = crypto.randomUUID();
-  const sig = crypto.createHmac("sha256", config.INTERNAL_SIGNING_KEY).update(canonical(method, new URL(url).pathname, ts, nonce, tenantId, body)).digest("hex");
+  const sig = crypto.createHmac("sha256", config.INTERNAL_SIGNING_KEY).update(canonical(method, servicePath ?? new URL(url).pathname, ts, nonce, tenantId, body)).digest("hex");
   return { "x-internal-ts": ts, "x-internal-nonce": nonce, "x-internal-sig": sig, "x-internal-tenant": tenantId, "x-internal-kid": kidOf(config.INTERNAL_SIGNING_KEY) };
 }
 
