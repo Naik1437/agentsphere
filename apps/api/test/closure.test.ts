@@ -156,11 +156,12 @@ describe("encryption key rotation", () => {
       (config as any).ENCRYPTION_KEY = oldKey;
       expect(() => decrypt(after)).toThrow(); // old key alone no longer works
       expect(encrypt("x").keyId).toBe(keyIdOf(oldKey));
-      // restore the DB so later runs/other keys keep working
-      (config as any).ENCRYPTION_KEY = newKey; (config as any).ENCRYPTION_KEY_PREVIOUS = oldKey;
+    } finally {
+      // Restore the shared test database even if an assertion above failed midway through rotation.
       (config as any).ENCRYPTION_KEY = oldKey; (config as any).ENCRYPTION_KEY_PREVIOUS = newKey;
-      await rotateSecrets();
-    } finally { (config as any).ENCRYPTION_KEY = oldKey; (config as any).ENCRYPTION_KEY_PREVIOUS = undefined; }
+      try { await rotateSecrets(); }
+      finally { (config as any).ENCRYPTION_KEY = oldKey; (config as any).ENCRYPTION_KEY_PREVIOUS = undefined; }
+    }
     const restored = await system.secret.findUniqueOrThrow({ where: { id: sec.body.id } });
     expect(restored.keyId).toBe(keyIdOf(oldKey));
     expect(decrypt(restored)).toBe("rotate-me-please");
