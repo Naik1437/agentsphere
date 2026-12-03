@@ -33,16 +33,27 @@ class Vectors:
             r = await c.request(method, f"{self.base}{path}", **kw)
         return r
 
-    async def ensure(self, tenant_id: str):
+    async def ensure(self, tenant_id: str, create: bool = True) -> bool:
+        """Ensure all filtered payload fields are indexed, including existing collections.
+        Qdrant Cloud strict mode rejects unindexed retrieval and update filters.
+        """
         name = collection(tenant_id)
         r = await self._req("GET", f"/collections/{name}")
-        if r.status_code == 200:
-            return
-        r = await self._req("PUT", f"/collections/{name}", json={"vectors": {"size": DIM, "distance": "Cosine"}})
-        if r.status_code not in (200, 409):
-            r.raise_for_status()
-        await self._req("PUT", f"/collections/{name}/index", json={"field_name": "tenantId", "field_schema": "keyword"})
-        await self._req("PUT", f"/collections/{name}/index", json={"field_name": "documentId", "field_schema": "keyword"})
+        if r.status_code == 404:
+            if not create:
+                return False
+            r = await self._req("PUT", f"/collections/{name}", json={"vectors": {"size": DIM, "distance": "Cosine"}})
+            if r.status_code not in (200, 409):
+                r.raise_for_status()
+            # Inspect the actual schema, also when a concurrent request created it.
+            r = await self._req("GET", f"/collections/{name}")
+        r.raise_for_status()
+        indexes = r.json()["result"].get("payload_schema", {})
+        for field, schema in (("tenantId", "keyword"), ("documentId", "keyword"), ("provider", "keyword"), ("index_version", "integer")):
+            if field not in indexes:
+                result = await self._req("PUT", f"/collections/{name}/index?wait=true", json={"field_name": field, "field_schema": schema})
+                result.raise_for_status()
+        return True
 
     async def delete_document(self, tenant_id: str, document_id: str, below_version: int | None = None, version: int | None = None):
         """Delete a document's points: all of them, only older versions (after a successful swap), or exactly one version (rollback of a partial write)."""
@@ -66,6 +77,8 @@ class Vectors:
         return [p["id"] for p in pts]
 
     async def search(self, tenant_id: str, vector: list[float], k: int, provider: str, fetch: int | None = None):
+        if not await self.ensure(tenant_id, create=False):
+            return []
         flt = {"must": [{"key": "tenantId", "match": {"value": check_id(tenant_id)}}, {"key": "provider", "match": {"value": provider}}]}
         r = await self._req("POST", f"/collections/{collection(tenant_id)}/points/search",
                             json={"vector": vector, "limit": fetch or k * 4, "with_payload": True, "filter": flt})
