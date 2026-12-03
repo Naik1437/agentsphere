@@ -1,7 +1,15 @@
 # AgentSphere
 
 Multi-tenant AI agent, knowledge and workflow automation platform: tenants configure agents, versioned prompts and tool schemas, knowledge sources (TXT/PDF/DOCX), model providers, usage limits and human approval, with execution traces and simulated billing.
-Educational, **synthetic data only**, ₹0 infrastructure (local Docker + local Ollama). **Status: implemented and verified locally; not publicly deployed** (see [Limitations](#limitations-and-honest-status)).
+Educational, **synthetic data only**, with a local Docker + Ollama evaluation stack. Local application and remote CI verification are established; full public-stack deployment is not verified (see [Limitations](#limitations-and-honest-status)).
+
+## Evaluator verification — 3 December 2026
+
+- **Verified baseline:** [GitHub Actions run 46582604829](https://github.com/Naik1437/agentsphere/actions/runs/46582604829) passed on commit `e307340`.
+- **Current checks:** [GitHub Actions](https://github.com/Naik1437/agentsphere/actions).
+- All six CI jobs passed: security, API, web, AI, Docker build and browser E2E. CI uses the deterministic mock provider for its gateway/browser cases; documented real Ollama retrieval and execution tests ran locally.
+- Repository is public; `main` has the six required status checks, as recorded in [governance](docs/governance.md). No independent GitHub review or production release approval is claimed.
+- Vercel reported successful deployment status for the latest application commit. That status alone does not prove a remotely functional Ollama/Qdrant/worker stack or a persistent public application. The verified local setup remains the reproducible evaluation path.
 
 ## Stack
 Next.js 15 (App Router, React 19, TypeScript, Tailwind, TanStack Query, Zod) · Express 4 + Prisma 6 + PostgreSQL 16 (RLS) · FastAPI + Pydantic + HTTPX + pytest · Redis 7 + BullMQ worker · Qdrant · Nginx (HTTPS) · Ollama on the host (`qwen2.5:1.5b`, `nomic-embed-text`) with a deterministic mock provider.
@@ -108,9 +116,9 @@ Why `SYSTEM_DATABASE_URL=$DATABASE_URL` for tests: the API runs with two least-p
 | Playwright login 429 | Run spec files separately or wait a minute. |
 
 ## Limitations and honest status
-- **Not deployed publicly.** No verified zero-cost, no-card, persistent host exists for this stack ([`docs/deployment-feasibility.md`](docs/deployment-feasibility.md)). Local HTTPS uses a self-signed certificate. `.github/workflows/deploy.yml` is a manually dispatched, approval-gated workflow that needs secrets and reviewers that do not exist here.
+- **Full public-stack deployment remains unverified.** The Vercel deployment status is not evidence of all application services running together. Local HTTPS uses a self-signed certificate; persistent hosting and the manually gated deployment workflow still require verified runtime/release evidence. See [`docs/deployment-feasibility.md`](docs/deployment-feasibility.md).
 - Mocks/sandboxes are labelled: provider `mock`; the order-lookup and refund sandboxes (no money moves); the **real** external integration is the public Frankfurter exchange-rate API.
 - Exactly-once external effects are **not** claimed: the engine persists intent, sends a stable idempotency key and relies on the receiver (the sandbox receiver is durable in PostgreSQL; third parties may not be).
-- GitHub branch protection / required reviewers need GitHub Pro or a public repo; repository visibility has not been changed (needs the owner's explicit approval).
+- The repository is now public and has required status checks; the older private-repository notes in final-evidence are historical. Independent review, deployment environment approval and complete remote-stack acceptance remain unverified.
 - Final evidence, human-action checklist and remaining limitations: [`docs/final-evidence.md`](docs/final-evidence.md).
 - Requirement-level status: [`docs/requirements-status.md`](docs/requirements-status.md). No marks are claimed.
