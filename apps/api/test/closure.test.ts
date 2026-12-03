@@ -1,4 +1,4 @@
-import { PrismaClient } from "@prisma/client";
+import { Prisma, PrismaClient } from "@prisma/client";
 import request from "supertest";
 import { afterAll, describe, expect, it } from "vitest";
 import { config } from "../src/config";
@@ -7,7 +7,7 @@ import { app, bearer, login, nextIp, PW, tenantId, uniq } from "./helpers";
 
 afterAll(async () => { await prisma.$disconnect(); redis.disconnect(); });
 const appDb = () => new PrismaClient({ datasources: { db: { url: config.APP_DATABASE_URL! } } });
-const ctx = (c: PrismaClient, t: string) => c.$executeRaw`SELECT set_config('app.tenant_id', ${t}, false)`;
+const ctx = (c: Prisma.TransactionClient, t: string) => c.$executeRaw`SELECT set_config('app.tenant_id', ${t}, true)`;
 
 describe("PostgreSQL row-level security", () => {
   it("is active on the request path, and the application role cannot bypass it", async () => {
@@ -25,29 +25,51 @@ describe("PostgreSQL row-level security", () => {
     await c.$disconnect();
   });
   it("a missing WHERE clause cannot leak: reads, updates and deletes only touch the bound tenant", async () => {
-    const a = await tenantId("acme"), g = await tenantId("globex");
-    const totalGlobex = await system.agent.count({ where: { tenantId: g } });
+    // Isolated fixtures prevent other parallel test files from changing the expected row counts.
+    const owner = new PrismaClient({ datasources: { db: { url: config.DATABASE_URL } } });
+    const ids: string[] = [];
     const c = appDb();
-    await ctx(c, a);
-    const mine = await c.agent.findMany();
-    expect(mine.length).toBeGreaterThan(0);
-    expect(mine.every((x) => x.tenantId === a)).toBe(true);
-    expect((await c.agent.updateMany({ data: { description: "pwned" } })).count).toBe(mine.length); // all rows it could see, none of globex
-    expect(await system.agent.count({ where: { tenantId: g, description: "pwned" } })).toBe(0);
-    expect((await c.tenant.findMany()).map((t) => t.id)).toEqual([a]);
-    // explicitly targeting the other tenant's rows still sees nothing
-    expect(await c.agent.count({ where: { tenantId: g } })).toBe(0);
-    expect((await c.agent.deleteMany({ where: { tenantId: g } })).count).toBe(0);
-    expect(await system.agent.count({ where: { tenantId: g } })).toBe(totalGlobex);
-    await c.$disconnect();
+    try {
+      const a = (await owner.tenant.create({ data: { slug: uniq("rls-a"), name: "RLS fixture A", agents: { create: { name: "a-agent" } } } })).id;
+      ids.push(a);
+      const g = (await owner.tenant.create({ data: { slug: uniq("rls-g"), name: "RLS fixture G", agents: { create: { name: "g-agent" } } } })).id;
+      ids.push(g);
+      // Keep set_config and all RLS assertions on the same pooled connection and transaction.
+      await c.$transaction(async (tx) => {
+        await ctx(tx, a);
+        const mine = await tx.agent.findMany();
+        expect(mine.length).toBe(1);
+        expect(mine.every((x) => x.tenantId === a)).toBe(true);
+        expect((await tx.agent.updateMany({ data: { description: "pwned" } })).count).toBe(mine.length);
+        expect((await tx.tenant.findMany()).map((t) => t.id)).toEqual([a]);
+        // Explicitly targeting the other tenant still sees nothing.
+        expect(await tx.agent.count({ where: { tenantId: g } })).toBe(0);
+        expect((await tx.agent.deleteMany({ where: { tenantId: g } })).count).toBe(0);
+      });
+      expect(await owner.agent.count({ where: { tenantId: a, description: "pwned" } })).toBe(1);
+      expect(await owner.agent.count({ where: { tenantId: g, description: "pwned" } })).toBe(0);
+      expect(await owner.agent.count({ where: { tenantId: g } })).toBe(1);
+      // A later unbound transaction must not inherit the tenant context.
+      expect(await c.agent.count()).toBe(0);
+    } finally {
+      await c.$disconnect();
+      try { await owner.tenant.deleteMany({ where: { id: { in: ids } } }); }
+      finally { await owner.$disconnect(); }
+    }
   });
   it("inserting a row for another tenant is rejected by the policy", async () => {
     const a = await tenantId("acme"), g = await tenantId("globex");
     const c = appDb();
-    await ctx(c, a);
-    await expect(c.agent.create({ data: { tenantId: g, name: uniq("evil") } })).rejects.toThrow();
-    await expect(c.apiKey.create({ data: { tenantId: g, name: "x", prefix: uniq("p").slice(0, 10), keyHash: "h", scopes: [] } })).rejects.toThrow();
-    await c.$disconnect();
+    try {
+      await expect(c.$transaction(async (tx) => {
+        await ctx(tx, a);
+        await tx.agent.create({ data: { tenantId: g, name: uniq("evil") } });
+      })).rejects.toThrow();
+      await expect(c.$transaction(async (tx) => {
+        await ctx(tx, a);
+        await tx.apiKey.create({ data: { tenantId: g, name: "x", prefix: uniq("p").slice(0, 10), keyHash: "h", scopes: [] } });
+      })).rejects.toThrow();
+    } finally { await c.$disconnect(); }
   });
   it("the app-level proxy routes through RLS: an unfiltered query inside a bound request sees only its tenant", async () => {
     const g = await tenantId("globex");
