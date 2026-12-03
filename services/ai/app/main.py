@@ -32,12 +32,13 @@ class Settings(BaseSettings):
     ollama_timeout_s: float = 60.0
     ollama_max_attempts: int = 2  # bounded retry: generation has no side effects
     qdrant_url: str = "http://qdrant:6333"
+    qdrant_api_key: str = Field(default="", repr=False)
     max_output_chars: int = 4000
 
 
 settings = Settings()
 app = FastAPI(title="AgentSphere AI service", version="0.2.0")
-vectors = Vectors(settings.qdrant_url)
+vectors = Vectors(settings.qdrant_url, api_key=settings.qdrant_api_key)
 
 METRICS: dict = collections.Counter()
 

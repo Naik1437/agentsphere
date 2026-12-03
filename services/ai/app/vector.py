@@ -24,11 +24,12 @@ def point_id(document_id: str, ordinal: int, version: int = 1) -> str:
 
 
 class Vectors:
-    def __init__(self, base_url: str, timeout: float = 15.0):
+    def __init__(self, base_url: str, timeout: float = 15.0, api_key: str = ""):
+        self.headers = {"api-key": api_key} if api_key else {}
         self.base, self.timeout = base_url.rstrip("/"), timeout
 
     async def _req(self, method: str, path: str, **kw):
-        async with httpx.AsyncClient(timeout=self.timeout) as c:
+        async with httpx.AsyncClient(timeout=self.timeout, headers=self.headers) as c:
             r = await c.request(method, f"{self.base}{path}", **kw)
         return r
 
